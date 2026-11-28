@@ -21,7 +21,7 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tv
-import androidx.compose.material.icons.filled.Videogame
+import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.Wallpaper
@@ -145,7 +145,7 @@ private fun rootPage(c: PageCtx): List<SettingItem> {
         SettingItem.Action("Scraper", "Descargar carátulas, capturas y descripciones", Icons.Filled.CloudDownload) { c.nav.navigate(Routes.SCRAPER) },
         SettingItem.Action("Interfaz", "Vistas, animaciones, reloj, ordenación…", Icons.Filled.ViewCarousel) { c.go("ui") },
         SettingItem.Action("Tema y aspecto", "Paletas, temas externos, fondo, letra", Icons.Filled.Palette) { c.go("theme") },
-        SettingItem.Action("Sistemas", "Mostrar, ocultar y ordenar", Icons.Filled.Videogame) { c.go("systems") },
+        SettingItem.Action("Sistemas", "Mostrar, ocultar y ordenar", Icons.Filled.VideogameAsset) { c.go("systems") },
         SettingItem.Action("Colecciones", "Favoritos, recientes y propias", Icons.Filled.Collections) { c.go("collections") },
         SettingItem.Action("Emuladores", "Emulador por sistema y RetroArch", Icons.Filled.Gamepad) { c.go("emulators") },
         SettingItem.Action("Biblioteca y carpetas", "Carpetas de ROMs, escaneo y medios", Icons.Filled.Folder) { c.go("library") },
