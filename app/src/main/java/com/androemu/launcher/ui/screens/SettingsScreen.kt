@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.Folder
@@ -151,6 +152,7 @@ private fun rootPage(c: PageCtx): List<SettingItem> {
         SettingItem.Action("Biblioteca y carpetas", "Carpetas de ROMs, escaneo y medios", Icons.Filled.Folder) { c.go("library") },
         SettingItem.Action("Apps y juegos Android", "Qué apps aparecen como sistema", Icons.Filled.Android) { c.go("apps") },
         SettingItem.Action("Mandos y botones", "Reasignar botones del mando", Icons.Filled.Gamepad) { c.go("controller") },
+        SettingItem.Action("Mandos Bluetooth", "Buscar, emparejar y ver mandos conectados", Icons.Filled.Bluetooth) { c.nav.navigate(Routes.BLUETOOTH) },
         SettingItem.Action("Sonido", icon = Icons.Filled.VolumeUp) { c.go("sound") },
         SettingItem.Action("Salvapantallas", icon = Icons.Filled.Wallpaper) { c.go("screensaver") },
         SettingItem.Action("Modo de interfaz y control parental", c.s.uiMode.label, Icons.Filled.Lock) { c.go("mode") },
@@ -423,6 +425,7 @@ private fun scraperPage(c: PageCtx): List<SettingItem> = with(c) {
 
 private fun controllerPage(c: PageCtx): List<SettingItem> = with(c) {
     listOf(
+        SettingItem.Action("Emparejar mandos Bluetooth", "Buscar y conectar mandos sin salir de Andro-EMU", Icons.Filled.Bluetooth) { nav.navigate(Routes.BLUETOOTH) },
         SettingItem.Action("Reasignar botones", "Elige qué botón hace cada acción", Icons.Filled.Gamepad) { nav.navigate(Routes.CONTROLLER) },
         SettingItem.Toggle("Intercambiar A y B", s.swapAcceptBack, "Distribución estilo Nintendo (A a la derecha confirma)") { v -> set { it.copy(swapAcceptBack = v) } },
         SettingItem.Slider("Salto con L/R (juegos)", s.fastScrollStep.toFloat(), 5f, 50f, 5f) { v -> set { it.copy(fastScrollStep = v.toInt()) } },
@@ -466,7 +469,8 @@ private fun androidPage(c: PageCtx): List<SettingItem> = with(c) {
         SettingItem.Action("Permiso de acceso a archivos", if (hasStorageAccess(context)) "Concedido" else "Pendiente", Icons.Filled.Folder) { requestStorageAccess(context) },
         SettingItem.Action("Ajustes de Android", icon = Icons.Filled.Android) { open(Intent(Settings.ACTION_SETTINGS)) },
         SettingItem.Action("Ajustes de Wi-Fi", icon = Icons.Filled.Tv) { open(Intent(Settings.ACTION_WIFI_SETTINGS)) },
-        SettingItem.Action("Ajustes de Bluetooth (mandos)", icon = Icons.Filled.Gamepad) { open(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
+        SettingItem.Action("Mandos Bluetooth", icon = Icons.Filled.Bluetooth) { nav.navigate(Routes.BLUETOOTH) },
+        SettingItem.Action("Ajustes de Bluetooth de Android", icon = Icons.Filled.Gamepad) { open(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
         SettingItem.Action("Información de esta app") { open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) },
     )
 }

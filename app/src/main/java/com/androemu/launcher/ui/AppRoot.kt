@@ -34,6 +34,7 @@ import com.androemu.launcher.input.InputAction
 import com.androemu.launcher.model.ANDROID_SYSTEM_ID
 import com.androemu.launcher.ui.components.LocalApp
 import com.androemu.launcher.ui.components.LocalSettings
+import com.androemu.launcher.ui.screens.BluetoothScreen
 import com.androemu.launcher.ui.screens.ControllerScreen
 import com.androemu.launcher.ui.screens.GameEditScreen
 import com.androemu.launcher.ui.screens.GamesScreen
@@ -52,6 +53,7 @@ object Routes {
     const val SCRAPER = "scraper"
     fun scraper(systemId: String) = "scraper?system=${Uri.encode(systemId)}"
     const val CONTROLLER = "controller"
+    const val BLUETOOTH = "bluetooth"
     fun edit(gameId: String) = "edit/${Uri.encode(gameId)}"
 }
 
@@ -138,6 +140,7 @@ private fun AppNavHost(nav: NavHostController) {
             arguments = listOf(navArgument("system") { type = NavType.StringType; nullable = true; defaultValue = null }),
         ) { e -> ScraperScreen(nav, e.arguments?.getString("system")?.let(Uri::decode)) }
         composable(Routes.CONTROLLER) { ControllerScreen(nav) }
+        composable(Routes.BLUETOOTH) { BluetoothScreen(nav) }
         composable("edit/{id}") { e -> GameEditScreen(nav, Uri.decode(e.arguments?.getString("id") ?: "")) }
     }
 }

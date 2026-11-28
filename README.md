@@ -16,6 +16,7 @@ Diseño propio (no usa recursos de ES-DE ni de Batocera).
   carátulas de SteamGridDB / IGDB.
 - **Scraper**: ScreenScraper (con hash CRC/MD5) y TheGamesDB para ROMs; SteamGridDB e IGDB para apps.
   Elige qué medios y qué metadatos descargar, regiones, idioma, hilos, reintentos, solo Wi‑Fi…
+- **Mandos Bluetooth**: buscar, emparejar, reconectar y olvidar mandos sin salir de la app, y ver qué mandos hay conectados.
 - **Se puede usar como pantalla de inicio** (launcher HOME), también en Android TV.
 - **Colecciones**: favoritos, recientes, todos, más jugados, sin jugar y colecciones propias.
 - **Ajustes al estilo Batocera** (unas 120 opciones), entre ellas:
