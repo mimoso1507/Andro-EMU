@@ -119,7 +119,7 @@ class BluetoothControllers(private val context: Context) {
         if (hidProxy == null && adapter != null && hasPermissions()) {
             runCatching {
                 // 4 = BluetoothProfile.HID_HOST (constante oculta); permite reconectar mandos ya emparejados.
-                adapter.getProfileProxy(context, object : BluetoothProfile.ServiceListener {
+                adapter?.getProfileProxy(context, object : BluetoothProfile.ServiceListener {
                     override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) { hidProxy = proxy; refresh() }
                     override fun onServiceDisconnected(profile: Int) { hidProxy = null }
                 }, 4)
