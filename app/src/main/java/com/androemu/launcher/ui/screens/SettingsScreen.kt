@@ -187,7 +187,7 @@ private fun rootPage(c: PageCtx): List<SettingItem> {
         SettingItem.Action("Emuladores", "Emulador por sistema y RetroArch", Icons.Filled.Gamepad) { c.go("emulators") },
         SettingItem.Action("Ajustes por consola", "Mando, proporción, resolución… de cada sistema", Icons.Filled.Tune) { c.go("consoles") },
         SettingItem.Action("RetroArch: Por defecto", "Lo que usan las consolas sin ajuste propio", Icons.Filled.Tune) { c.go("retroarch") },
-        SettingItem.Action("Jugadores y mandos", "Asignar mando a cada jugador (J1–J4)", Icons.Filled.Gamepad) { c.go("players") },
+        SettingItem.Action("Jugadores y mandos", "Asignar mando a cada jugador (J1–J8)", Icons.Filled.Gamepad) { c.go("players") },
         SettingItem.Action("Remapear botones del mando", "Todos los botones, por jugador (juegos de RetroArch)", Icons.Filled.Gamepad) { c.go("remap:1") },
         SettingItem.Action("Teclas rápidas (hotkeys)", "Home (o Select) + botón: salir, guardar, cargar, menú…", Icons.Filled.Keyboard) { c.go("hotkeys") },
         SettingItem.Action("Netplay (jugar en red)", "BOX anfitrión, laptops y celular", Icons.Filled.Wifi) { c.go("netplay") },
