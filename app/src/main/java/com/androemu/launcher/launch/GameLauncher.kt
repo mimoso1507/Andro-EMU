@@ -1,0 +1,132 @@
+package com.androemu.launcher.launch
+
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.webkit.MimeTypeMap
+import androidx.core.content.FileProvider
+import com.androemu.launcher.data.AppSettings
+import com.androemu.launcher.data.BuiltInEmulators
+import com.androemu.launcher.data.LibraryState
+import com.androemu.launcher.model.EmulatorDef
+import com.androemu.launcher.model.Game
+import com.androemu.launcher.model.LaunchAction
+import java.io.File
+
+class GameLauncher(private val context: Context) {
+
+    fun emulatorsFor(game: Game, lib: LibraryState): List<EmulatorDef> {
+        val system = lib.system(game.systemId) ?: return emptyList()
+        return BuiltInEmulators.forSystem(system, lib.customEmulators)
+    }
+
+    fun isInstalled(emu: EmulatorDef, settings: AppSettings): Boolean {
+        if (emu.spec.chooser) return true
+        return resolvePackage(emu, settings) != null
+    }
+
+    private fun resolvePackage(emu: EmulatorDef, settings: AppSettings): String? {
+        val main = emu.spec.packageName.replace("%RAPKG%", settings.retroarchPackage)
+        val candidates = listOf(main) + emu.altPackages +
+            if (emu.spec.packageName == "%RAPKG%") BuiltInEmulators.retroarchPackages else emptyList()
+        return candidates.firstOrNull { pkg ->
+            pkg.isNotBlank() && runCatching { context.packageManager.getPackageInfo(pkg, 0); true }.getOrDefault(false)
+        }
+    }
+
+    /** Emulador que se usará: override del juego > elección del sistema > primero instalado > primero de la lista. */
+    fun chooseEmulator(game: Game, lib: LibraryState, settings: AppSettings): EmulatorDef? {
+        val options = emulatorsFor(game, lib)
+        if (options.isEmpty()) return null
+        val wanted = game.emulatorOverride ?: settings.systemEmulator[game.systemId]
+        wanted?.let { id -> options.firstOrNull { it.id == id }?.let { return it } }
+        return options.firstOrNull { !it.spec.chooser && isInstalled(it, settings) } ?: options.first()
+    }
+
+    /** Devuelve null si se lanzó bien, o un mensaje de error para mostrar al usuario. */
+    fun launch(game: Game, lib: LibraryState, settings: AppSettings, forced: EmulatorDef? = null): String? {
+        if (game.isAndroidApp) {
+            val intent = context.packageManager.getLaunchIntentForPackage(game.packageName!!)
+                ?: context.packageManager.getLeanbackLaunchIntentForPackage(game.packageName)
+                ?: return "La app ${game.name} ya no está instalada"
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            return start(intent, game.name)
+        }
+        val emu = forced ?: chooseEmulator(game, lib, settings) ?: return "No hay emuladores definidos para este sistema"
+        val pkg = if (emu.spec.chooser) "" else resolvePackage(emu, settings)
+            ?: return "${emu.name} no está instalado (${emu.spec.packageName.replace("%RAPKG%", settings.retroarchPackage)})"
+        val intent = buildIntent(emu, pkg, game, settings)
+        return start(intent, emu.name)
+    }
+
+    private fun start(intent: Intent, what: String): String? = try {
+        context.startActivity(intent)
+        null
+    } catch (e: ActivityNotFoundException) {
+        "No se pudo abrir $what: actividad no encontrada"
+    } catch (e: SecurityException) {
+        "Android bloqueó el lanzamiento de $what: ${e.message}"
+    } catch (e: Exception) {
+        "Error al lanzar $what: ${e.message}"
+    }
+
+    fun buildIntent(emu: EmulatorDef, pkg: String, game: Game, settings: AppSettings): Intent {
+        val spec = emu.spec
+        val file = File(game.path)
+        val providerUri: Uri? = runCatching {
+            FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+        }.getOrNull()
+        val vars = mapOf(
+            "%ROM%" to file.absolutePath,
+            "%ROMURI%" to (providerUri?.toString() ?: Uri.fromFile(file).toString()),
+            "%ROMSAF%" to safUri(file.absolutePath),
+            "%ROMFILE%" to Uri.fromFile(file).toString(),
+            "%BASENAME%" to file.nameWithoutExtension,
+            "%FILENAME%" to file.name,
+            "%ROMDIR%" to (file.parent ?: ""),
+            "%CORE%" to (emu.core ?: ""),
+            "%RAPKG%" to pkg.ifEmpty { settings.retroarchPackage },
+        )
+        fun expand(t: String) = vars.entries.fold(t) { acc, (k, v) -> acc.replace(k, v) }
+
+        val intent = Intent(spec.action.intentAction)
+        spec.categories.forEach { intent.addCategory(it) }
+        if (!spec.chooser) {
+            if (spec.activity != null) intent.component = ComponentName(pkg, expand(spec.activity))
+            else intent.setPackage(pkg)
+        }
+        spec.data?.let { d ->
+            val uri = Uri.parse(expand(d))
+            val mime = spec.mimeType ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase())
+            if (mime != null && spec.action == LaunchAction.VIEW) intent.setDataAndType(uri, mime) else intent.data = uri
+        }
+        spec.extras.forEach { (k, v) -> intent.putExtra(k, expand(v)) }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (spec.clearTask) intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        if (spec.grantUri) {
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            if (providerUri != null && !spec.chooser) {
+                runCatching { context.grantUriPermission(pkg, providerUri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            }
+        }
+        return if (spec.chooser) Intent.createChooser(intent, "Abrir ${game.name} con…").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) else intent
+    }
+
+    companion object {
+        /** /storage/emulated/0/ROMs/x.iso -> content://com.android.externalstorage.documents/document/primary%3AROMs%2Fx.iso */
+        fun safUri(path: String): String {
+            val (volume, rel) = when {
+                path.startsWith("/storage/emulated/0/") -> "primary" to path.removePrefix("/storage/emulated/0/")
+                path.startsWith("/sdcard/") -> "primary" to path.removePrefix("/sdcard/")
+                path.startsWith("/storage/") -> {
+                    val rest = path.removePrefix("/storage/")
+                    rest.substringBefore('/') to rest.substringAfter('/', "")
+                }
+                else -> return Uri.fromFile(File(path)).toString()
+            }
+            return "content://com.android.externalstorage.documents/document/" + Uri.encode("$volume:$rel")
+        }
+    }
+}

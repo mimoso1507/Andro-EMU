@@ -1,0 +1,183 @@
+package com.androemu.launcher
+
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import com.androemu.launcher.data.AppSettings
+import com.androemu.launcher.input.InputAction
+import com.androemu.launcher.ui.AndroEmuRoot
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+/** Estado compartido de la actividad que leen las pantallas (salvapantallas, botón Home). */
+object ActivityEvents {
+    val lastInteraction = MutableStateFlow(System.currentTimeMillis())
+    val homePressed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    /** Pantalla de salvapantallas visible: la próxima tecla solo la cierra. */
+    @Volatile var screensaverActive = false
+}
+
+class MainActivity : ComponentActivity() {
+    private val app get() = application as AndroEmuApp
+    private var tone: ToneGenerator? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        // Callback de menor prioridad: como launcher, "Atrás" en la pantalla raíz no cierra la app.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isDefaultHome()) return
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+                isEnabled = true
+            }
+        })
+        setContent { AndroEmuRoot(app) }
+
+        lifecycleScope.launch {
+            app.library.loadCached()
+            if (app.settings.current.scanOnStartup || app.library.state.value.games.isEmpty()) app.library.rescan()
+        }
+        lifecycleScope.launch {
+            app.settings.state.collect { s ->
+                app.input.configure(s.keyMap, s.swapAcceptBack)
+                applyWindowSettings(s)
+            }
+        }
+        lifecycleScope.launch {
+            app.settings.state.map { it.navSounds to it.navSoundVolume }.distinctUntilChanged().collect { (on, vol) ->
+                tone?.release()
+                tone = if (on) runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, vol.coerceIn(0, 100)) }.getOrNull() else null
+            }
+        }
+    }
+
+    private fun applyWindowSettings(s: AppSettings) {
+        if (s.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        if (s.immersiveMode) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else controller.show(WindowInsetsCompat.Type.systemBars())
+        requestedOrientation = if (s.forceLandscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ActivityEvents.lastInteraction.value = System.currentTimeMillis()
+        lifecycleScope.launch { app.library.refreshApps() }
+        applyWindowSettings(app.settings.current)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) ActivityEvents.homePressed.tryEmit(Unit)
+    }
+
+    private val swallowed = HashSet<Int>()
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val wasSaver = ActivityEvents.screensaverActive
+        ActivityEvents.lastInteraction.value = System.currentTimeMillis()
+        if (wasSaver) {
+            ActivityEvents.screensaverActive = false
+            return true
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        ActivityEvents.lastInteraction.value = System.currentTimeMillis()
+        val code = event.keyCode
+        // Las teclas de volumen y similares siempre las gestiona el sistema.
+        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE ||
+            code == KeyEvent.KEYCODE_HOME || code == KeyEvent.KEYCODE_POWER
+        ) return super.dispatchKeyEvent(event)
+
+        if (ActivityEvents.screensaverActive && event.action == KeyEvent.ACTION_DOWN) {
+            ActivityEvents.screensaverActive = false
+            swallowed += code
+            return true
+        }
+        if (code in swallowed) {
+            if (event.action == KeyEvent.ACTION_UP) swallowed -= code
+            return true
+        }
+
+        app.input.capture?.let { cb ->
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                app.input.capture = null
+                cb(code)
+            }
+            return true
+        }
+
+        val action = app.input.actionFor(code)
+        if (event.action == KeyEvent.ACTION_DOWN && isNavKey(code)) beep(ToneGenerator.TONE_PROP_BEEP, 20)
+        return when (action) {
+            null -> super.dispatchKeyEvent(event)
+            InputAction.ACCEPT -> {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) beep(ToneGenerator.TONE_PROP_ACK, 60)
+                if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                    super.dispatchKeyEvent(event)
+                } else {
+                    // Botón A (u otro) -> se traduce a "centro de la cruceta" para que lo entienda Compose.
+                    super.dispatchKeyEvent(
+                        KeyEvent(event.downTime, event.eventTime, event.action, KeyEvent.KEYCODE_DPAD_CENTER, event.repeatCount,
+                            event.metaState, event.deviceId, event.scanCode, event.flags, event.source)
+                    )
+                }
+            }
+            InputAction.BACK -> {
+                if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                    beep(ToneGenerator.TONE_PROP_NACK, 40)
+                    onBackPressedDispatcher.onBackPressed()
+                }
+                true
+            }
+            else -> {
+                if (event.action == KeyEvent.ACTION_DOWN && (event.repeatCount == 0 || action.repeats())) app.input.emit(action)
+                true
+            }
+        }
+    }
+
+    private fun InputAction.repeats() = this == InputAction.PAGE_UP || this == InputAction.PAGE_DOWN ||
+        this == InputAction.LETTER_UP || this == InputAction.LETTER_DOWN
+
+    private fun isNavKey(code: Int) = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN ||
+        code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
+
+    private fun beep(type: Int, ms: Int) {
+        runCatching { tone?.startTone(type, ms) }
+    }
+
+    fun isDefaultHome(): Boolean {
+        val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val res = packageManager.resolveActivity(i, 0)
+        return res?.activityInfo?.packageName == packageName
+    }
+
+    override fun onDestroy() {
+        tone?.release()
+        super.onDestroy()
+    }
+}
