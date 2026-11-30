@@ -30,6 +30,21 @@ Diseño propio (no usa recursos de ES-DE ni de Batocera).
   - Edición de metadatos (los campos editados quedan protegidos frente al scraper), carátula desde archivo.
   - Exportar/importar ajustes.
 
+## Novedades: gran actualización
+
+- **Discos externos**: pendrive, SD y disco USB/SATA se detectan solos (carpeta `ROMs`, `Juegos`… o sistemas en la raíz). Reescaneo al conectar; los juegos de un disco desconectado conservan favoritos y estadísticas.
+- **Nuevos sistemas**: PS3 (aPS3e, carpeta o ISO), Wii U (Cemu), Windows (Winlator Cmod con accesos `.desktop`). Intenciones de lanzamiento corregidas para PPSSPP, DuckStation, Azahar, DraStic, Eden, Dolphin (TV), MAME4droid y melonDS.
+- **Ajustes de RetroArch por consola y "Por defecto"**: tipo de mando (Wiimote vertical/horizontal, + Nunchuk, Classic, Wiimote real…), proporción, resolución interna (nativa, 2x, 3x, 4x), latencia, partidas, combos… y cualquier clave de `retroarch.cfg` u opción de core. Lo de la consola manda sobre lo global. Andro-EMU genera un `.cfg` por lanzamiento con `#include` de tu `retroarch.cfg` (no lo modifica).
+- **Jugadores y mandos**: automático por orden de conexión o manual J1–J4 (reserva de mandos de RetroArch 1.17+).
+- **Netplay**: "Jugar en red (anfitrión)" en las opciones de cada juego, con IP de la BOX, auto-anfitrión y **kit** (`netplay-kit.zip`) con `.bat` para laptops Windows, guía para el celular y enlaces oficiales de la misma versión de RetroArch.
+- **Vistas por consola**: lista con detalles, lista compacta, cuadrícula, carrusel horizontal y vertical, con "Por defecto".
+- **Sistemas visibles**: SELECT en el carrusel principal.
+- **10 temas completos** (colores, vista de juegos, tamaños de carátula/vídeo, letra) + **editor**, guardar, exportar `.zip` e importar.
+- **Imágenes y vídeos locales** por nombre del ROM (`juego.png`, `juego.mp4`, `media/covers/`, `media/videos/`, `<config>/media/<sistema>/<tipo>/`) y **vídeo en el detalle** del juego.
+- **Instalar emuladores**: qué falta por consola y enlace oficial (Google Play o web); tú confirmas.
+- **Comprobar BIOS** por MD5 (no se descargan BIOS).
+- **Paquete de configuraciones X5 Pro** en [`config-pack/`](config-pack/LEEME.md) (Dolphin importable, PPSSPP, guías de NetherSX2, aPS3e, Eden, Cemu, Winlator, mandos…).
+
 ## Organización de carpetas
 
 ```
