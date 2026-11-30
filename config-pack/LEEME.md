@@ -18,7 +18,7 @@ Pensado para la TV box **X5 Pro** (Rockchip RK3588S, Mali-G610 MP4, 8 GB RAM, An
 | `cemu/` | Cemu (Wii U) | Guía de ajustes |
 | `winlator/` | Winlator Cmod (juegos de Windows) | Guía + cómo crear accesos para Andro-EMU |
 | `otros/` | Redream, Flycast, MAME4droid, DraStic, melonDS, M64Plus FZ, Yaba Sanshiro | Consejos rápidos |
-| `mandos/` | Joy-Con, DualShock 4, mandos PS3 genéricos, DolphinBar, BlueRetro | Guía de mandos por emulador |
+| `mandos/` | Joy-Con, DualShock 4, mandos PS3 genéricos, DolphinBar, BlueRetro + teclas rápidas (`hotkeys.md`) | Guía de mandos y hotkeys |
 
 ## Importante sobre Android 11 o superior
 Android no deja que otras apps (ni Andro-EMU) escriban dentro de `Android/data/<emulador>`.

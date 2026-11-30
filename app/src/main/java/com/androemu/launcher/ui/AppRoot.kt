@@ -36,6 +36,7 @@ import com.androemu.launcher.ui.components.LocalApp
 import com.androemu.launcher.ui.components.LocalSettings
 import com.androemu.launcher.ui.screens.BluetoothScreen
 import com.androemu.launcher.ui.screens.ControllerScreen
+import com.androemu.launcher.ui.screens.RemapWizardScreen
 import com.androemu.launcher.ui.screens.GameEditScreen
 import com.androemu.launcher.ui.screens.GamesScreen
 import com.androemu.launcher.ui.screens.Screensaver
@@ -148,6 +149,7 @@ private fun AppNavHost(nav: NavHostController) {
             arguments = listOf(navArgument("system") { type = NavType.StringType; nullable = true; defaultValue = null }),
         ) { e -> ScraperScreen(nav, e.arguments?.getString("system")?.let(Uri::decode)) }
         composable(Routes.CONTROLLER) { ControllerScreen(nav) }
+        composable("remapWizard/{player}") { e -> RemapWizardScreen(nav, e.arguments?.getString("player")?.toIntOrNull() ?: 1) }
         composable(Routes.BLUETOOTH) { BluetoothScreen(nav) }
         composable("edit/{id}") { e -> GameEditScreen(nav, Uri.decode(e.arguments?.getString("id") ?: "")) }
     }

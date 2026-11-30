@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -27,3 +29,21 @@ jobs:
         with:
           name: Andro-EMU-config-pack-X5Pro
           path: config-pack/
+      - name: Publicar APK en GitHub Releases
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-${GITHUB_REF_NAME//\//-}"
+          cp app/build/outputs/apk/debug/*.apk Andro-EMU-debug.apk
+          cp app/build/outputs/apk/release/*.apk Andro-EMU-release.apk
+          (cd config-pack && zip -qr ../Andro-EMU-config-pack-X5Pro.zip . -x 'dolphin/user/*')
+          cp tools/descargas-standalone.html Andro-EMU-descargas.html
+          TITLE="Andro-EMU · $GITHUB_REF_NAME · $(date -u +%Y-%m-%d) · ${GITHUB_SHA::7}"
+          NOTES="Compilación automática de la rama $GITHUB_REF_NAME (commit ${GITHUB_SHA::7}). Instala Andro-EMU-debug.apk en la BOX. Sin ROMs ni BIOS."
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES"
+          else
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "$TITLE" --notes "$NOTES"
+          fi
+          gh release upload "$TAG" Andro-EMU-debug.apk Andro-EMU-release.apk Andro-EMU-config-pack-X5Pro.zip Andro-EMU-descargas.html --clobber -R "$GITHUB_REPOSITORY"
