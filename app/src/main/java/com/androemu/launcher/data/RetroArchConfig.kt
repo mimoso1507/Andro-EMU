@@ -102,6 +102,42 @@ object RaCatalog {
 
     val sections: List<String> get() = all.map { it.section }.distinct()
 
+    /** Botones del mando en RetroArch para Android (son los keycodes de Android). */
+    val buttons: List<Pair<String, String>> = listOf(
+        "109" to "Select", "108" to "Start", "110" to "Home / PS / Guía",
+        "96" to "A (abajo)", "97" to "B (derecha)", "99" to "X (arriba)", "100" to "Y (izquierda)",
+        "102" to "L1", "103" to "R1", "104" to "L2", "105" to "R2", "106" to "L3", "107" to "R3",
+        "h0up" to "Cruceta arriba", "h0down" to "Cruceta abajo", "h0left" to "Cruceta izquierda", "h0right" to "Cruceta derecha",
+    )
+
+    fun buttonLabel(v: String?) = buttons.firstOrNull { it.first == v }?.second ?: (v ?: "Nada")
+
+    /** Acciones de tecla rápida (input_<acción>_btn) con su combinación por defecto estilo Batocera. */
+    data class Hotkey(val action: String, val label: String, val default: String?)
+
+    val hotkeys: List<Hotkey> = listOf(
+        Hotkey("exit_emulator", "Salir del juego", "108"),
+        Hotkey("menu_toggle", "Menú de RetroArch", "99"),
+        Hotkey("save_state", "Guardar partida (estado)", "103"),
+        Hotkey("load_state", "Cargar partida (estado)", "102"),
+        Hotkey("state_slot_increase", "Ranura siguiente", "h0right"),
+        Hotkey("state_slot_decrease", "Ranura anterior", "h0left"),
+        Hotkey("toggle_fast_forward", "Avance rápido (on/off)", "105"),
+        Hotkey("rewind", "Rebobinar (mantener)", "104"),
+        Hotkey("pause_toggle", "Pausa", "96"),
+        Hotkey("reset", "Reiniciar juego", "97"),
+        Hotkey("screenshot", "Captura de pantalla", "100"),
+        Hotkey("disk_next", "Cambiar disco", "h0down"),
+        Hotkey("netplay_host_toggle", "Netplay: hospedar / parar", "h0up"),
+        Hotkey("fps_toggle", "Mostrar FPS", null),
+        Hotkey("shader_toggle", "Shaders on/off", null),
+        Hotkey("audio_mute", "Silenciar", null),
+        Hotkey("toggle_slowmotion", "Cámara lenta", null),
+        Hotkey("runahead_toggle", "Run-ahead on/off", null),
+    )
+
+    val defaultHotkeys: Map<String, String> = hotkeys.mapNotNull { h -> h.default?.let { h.action to it } }.toMap()
+
     /** Tipos de mando por core (input_libretro_device_pN). */
     data class Device(val id: Int, val label: String)
 
@@ -192,6 +228,16 @@ object RetroArchConfig {
                     lines["input_player${p}_reserved_device"] = d
                 }
             }
+        }
+        if (s.hotkeysEnabled) {
+            lines["input_enable_hotkey_btn"] = s.hotkeyButton
+            RaCatalog.hotkeys.forEach { h ->
+                val b = s.hotkeyMap[h.action]
+                // "nul" deja la acción sin botón para que no choque con otra.
+                lines["input_${h.action}_btn"] = b ?: "nul"
+            }
+            // Que el botón de hotkey no haga nada en el juego mientras se mantiene (evita pulsar Select sin querer).
+            lines["input_hotkey_block_delay"] = "5"
         }
         val coreOpts = LinkedHashMap<String, String>()
         prof.resolution?.let { coreOpts.putAll(RaCatalog.resolutionOptions(core, it)) }

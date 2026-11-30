@@ -111,6 +111,7 @@ internal fun retroarchGlobalPage(c: PageCtx): List<SettingItem> = with(c) {
         })
         add(SettingItem.Action("Ajustes por consola", "Lo de cada consola manda sobre esto", Icons.Filled.Tune) { go("consoles") })
         add(SettingItem.Action("Jugadores y mandos", s.playerAssign.label, Icons.Filled.Gamepad) { go("players") })
+        add(SettingItem.Action("Teclas rápidas (hotkeys)", if (s.hotkeysEnabled) "Activadas · ${RaCatalog.buttonLabel(s.hotkeyButton)} + botón" else "Desactivadas", Icons.Filled.Gamepad) { go("hotkeys") })
         addAll(profileItems(s.raGlobal, null, emptyList()) { f -> set { it.copy(raGlobal = f(it.raGlobal)) } })
         add(SettingItem.Action("Restablecer todo a lo de RetroArch") { set { it.copy(raGlobal = RaProfile()) } })
     }
@@ -361,5 +362,29 @@ internal fun installPage(c: PageCtx): List<SettingItem> = with(c) {
             }
         }
         add(SettingItem.Action("Comprobar BIOS", "Algunas consolas necesitan BIOS de tu propia consola") { go("bios") })
+    }
+}
+
+internal fun hotkeysPage(c: PageCtx): List<SettingItem> = with(c) {
+    val hk = RaCatalog.buttonLabel(s.hotkeyButton)
+    buildList {
+        add(SettingItem.Toggle("Teclas rápidas de Andro-EMU", s.hotkeysEnabled,
+            "Mantén el botón de hotkey y pulsa otro. Se aplican en RetroArch al lanzar desde Andro-EMU. Funcionan con el mando del Jugador 1.") { v -> set { it.copy(hotkeysEnabled = v) } })
+        add(SettingItem.Choice("Botón de hotkey", s.hotkeyButton, RaCatalog.buttons.filter { it.first in setOf("109", "110", "106", "107", "108") }) { v -> set { it.copy(hotkeyButton = v) } })
+        add(SettingItem.Header("$hk + …"))
+        val used = s.hotkeyMap.values.groupingBy { it }.eachCount()
+        RaCatalog.hotkeys.forEach { h ->
+            val cur = s.hotkeyMap[h.action]
+            val clash = cur != null && (used[cur] ?: 0) > 1
+            add(SettingItem.Choice<String?>(
+                h.label, cur,
+                listOf<Pair<String?, String>>(null to "Nada") + RaCatalog.buttons.filter { it.first != s.hotkeyButton }.map { it.first to it.second },
+                if (clash) "⚠ Ese botón ya se usa en otra tecla rápida" else null,
+            ) { v -> set { it.copy(hotkeyMap = if (v == null) it.hotkeyMap - h.action else it.hotkeyMap + (h.action to v)) } })
+        }
+        add(SettingItem.Action("Restablecer estilo Batocera", "Select + Start salir, R1 guardar, L1 cargar, X menú…") {
+            set { it.copy(hotkeysEnabled = true, hotkeyButton = "109", hotkeyMap = RaCatalog.defaultHotkeys) }
+        })
+        add(SettingItem.Info("Emuladores aparte", "Dolphin, NetherSX2, aPS3e, PPSSPP… tienen sus propias teclas rápidas: ver mandos/hotkeys.md en el paquete de configuraciones."))
     }
 }

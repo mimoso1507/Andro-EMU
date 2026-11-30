@@ -167,6 +167,10 @@ data class AppSettings(
     val raSystems: Map<String, RaProfile> = emptyMap(),
     val playerAssign: PlayerAssign = PlayerAssign.AUTO,
     val playerDevices: Map<Int, String> = emptyMap(),
+    // Teclas rápidas (hotkeys) de RetroArch: botón de hotkey + otro botón
+    val hotkeysEnabled: Boolean = true,
+    val hotkeyButton: String = "109",
+    val hotkeyMap: Map<String, String> = RaCatalog.defaultHotkeys,
     // Netplay (BOX anfitrión en la red local)
     val netplayNick: String = "BOX",
     val netplayPort: Int = 55435,

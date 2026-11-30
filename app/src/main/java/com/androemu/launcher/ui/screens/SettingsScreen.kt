@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Memory
@@ -154,6 +155,7 @@ fun SettingsScreen(nav: NavHostController, page: String) {
         "bios" -> "Comprobar BIOS" to biosPage(ctx)
         "themeEditor" -> "Editor de tema" to themeEditorPage(ctx)
         "install" -> "Instalar emuladores" to installPage(ctx)
+        "hotkeys" -> "Teclas rápidas (hotkeys)" to hotkeysPage(ctx)
         else -> if (page.startsWith("system:")) systemPageTitle(ctx, page.removePrefix("system:")) to systemPage(ctx, page.removePrefix("system:")) else
             "Ajustes" to rootPage(ctx)
     }
@@ -185,6 +187,7 @@ private fun rootPage(c: PageCtx): List<SettingItem> {
         SettingItem.Action("Ajustes por consola", "Mando, proporción, resolución… de cada sistema", Icons.Filled.Tune) { c.go("consoles") },
         SettingItem.Action("RetroArch: Por defecto", "Lo que usan las consolas sin ajuste propio", Icons.Filled.Tune) { c.go("retroarch") },
         SettingItem.Action("Jugadores y mandos", "Asignar mando a cada jugador (J1–J4)", Icons.Filled.Gamepad) { c.go("players") },
+        SettingItem.Action("Teclas rápidas (hotkeys)", "Select + botón: salir, guardar, cargar, menú…", Icons.Filled.Keyboard) { c.go("hotkeys") },
         SettingItem.Action("Netplay (jugar en red)", "BOX anfitrión, laptops y celular", Icons.Filled.Wifi) { c.go("netplay") },
         SettingItem.Action("Instalar emuladores", "Qué falta por consola y enlaces oficiales", Icons.Filled.Download) { c.go("install") },
         SettingItem.Action("Comprobar BIOS", "Qué BIOS faltan y si son correctas (MD5)", Icons.Filled.Memory) { c.go("bios") },
