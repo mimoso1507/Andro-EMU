@@ -13,6 +13,25 @@ import com.androemu.launcher.model.GameSystem
 import com.androemu.launcher.model.SystemKind
 import kotlinx.coroutines.launch
 
+/** Valores de partida para la X5 Pro (RK3588S + Mali-G610). */
+private object X5Pro {
+    val global = RaProfile(
+        cfg = mapOf(
+            "video_driver" to "vulkan", "video_threaded" to "false", "video_vsync" to "true", "aspect_ratio_index" to "22",
+            "audio_latency" to "64", "input_menu_toggle_gamepad_combo" to "2", "input_quit_gamepad_combo" to "7",
+            "input_autodetect_enable" to "true", "input_overlay_enable" to "false", "pause_nonactive" to "true", "autosave_interval" to "10",
+        ),
+    )
+    val systems: Map<String, RaProfile> = mapOf(
+        "psx" to RaProfile(resolution = 4, coreOptions = mapOf("swanstation_GPU_PGXPEnable" to "true")),
+        "n64" to RaProfile(resolution = 2),
+        "dreamcast" to RaProfile(resolution = 3),
+        "psp" to RaProfile(resolution = 3),
+        "gc" to RaProfile(resolution = 2),
+        "wii" to RaProfile(resolution = 1),
+    )
+}
+
 private val resolutionLabels = mapOf(1 to "Nativa", 2 to "2x", 3 to "3x", 4 to "4x")
 
 /** "k=v; k2=v2" <-> mapa. */
@@ -86,6 +105,10 @@ internal fun retroarchGlobalPage(c: PageCtx): List<SettingItem> = with(c) {
             "retroarch.cfg base", s.raBaseConfig,
             "%RAPKG% = paquete de RetroArch. Cámbialo si guardas la configuración en otra carpeta.",
         ) { v -> set { it.copy(raBaseConfig = v.ifBlank { RetroArchConfig.defaultBase("%RAPKG%") }) } })
+        add(SettingItem.Action("Ajustes recomendados X5 Pro", "Vulkan, combos de menú/salida y resolución por consola (RK3588S)") {
+            set { it.copy(raGlobal = X5Pro.global, raSystems = X5Pro.systems.mapValues { (k, v) -> (it.raSystems[k] ?: RaProfile()).copy(resolution = v.resolution, coreOptions = (it.raSystems[k]?.coreOptions ?: emptyMap()) + v.coreOptions) } + it.raSystems.filterKeys { k -> k !in X5Pro.systems }) }
+            toast("Aplicados. Puedes cambiar cualquier valor después.")
+        })
         add(SettingItem.Action("Ajustes por consola", "Lo de cada consola manda sobre esto", Icons.Filled.Tune) { go("consoles") })
         add(SettingItem.Action("Jugadores y mandos", s.playerAssign.label, Icons.Filled.Gamepad) { go("players") })
         addAll(profileItems(s.raGlobal, null, emptyList()) { f -> set { it.copy(raGlobal = f(it.raGlobal)) } })
