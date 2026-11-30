@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -87,15 +88,27 @@ fun RemapWizardScreen(nav: NavHostController, player: Int) {
     var heldSince by remember { mutableLongStateOf(0L) }
     var now by remember { mutableLongStateOf(0L) }
     val done = deviceId >= 0 && step >= steps.size
+    var confirmAccept by remember { mutableStateOf(false) }
+
+    fun save() {
+        val map = result.toMap()
+        app.settings.update { st -> st.copy(padRemap = if (map.isEmpty()) st.padRemap - player else st.padRemap + (player to map)) }
+        nav.popBackStack()
+    }
 
     fun advance() { step++; message = null }
 
-    DisposableEffect(done) {
-        if (!done) app.input.raw = { e ->
+    DisposableEffect(done, confirmAccept) {
+        if (!done && !confirmAccept) app.input.raw = { e ->
+            val fromOther = deviceId >= 0 && e.deviceId != deviceId
             // Atrás desde otro mando o el control remoto de la TV = cancelar.
             if (e.keyCode == KeyEvent.KEYCODE_BACK && e.action == KeyEvent.ACTION_UP &&
-                (deviceId < 0 && e.eventTime - e.downTime < 1000 || deviceId >= 0 && e.deviceId != deviceId)
+                (deviceId < 0 && e.eventTime - e.downTime < 1000 || fromOther)
             ) nav.popBackStack()
+            // OK / Menú desde el control remoto = aceptar lo mapeado hasta ahora (pide confirmación).
+            else if (fromOther && e.action == KeyEvent.ACTION_UP && e.keyCode in setOf(
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MENU)
+            ) confirmAccept = true
             else if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) {
                 if (deviceId < 0 || e.deviceId == deviceId) {
                     heldCode = e.keyCode; heldDevice = e.deviceId; heldSince = e.eventTime
@@ -193,13 +206,7 @@ fun RemapWizardScreen(nav: NavHostController, player: Int) {
                             }
                             Spacer(Modifier.height(16.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Button(onClick = {
-                                    val map = result.toMap()
-                                    app.settings.update { st ->
-                                        st.copy(padRemap = if (map.isEmpty()) st.padRemap - player else st.padRemap + (player to map))
-                                    }
-                                    nav.popBackStack()
-                                }) { Text("Guardar") }
+                                Button(onClick = { save() }) { Text("Guardar") }
                                 OutlinedButton(onClick = { result.clear(); names.clear(); step = 0; message = null }) { Text("Repetir") }
                                 OutlinedButton(onClick = { nav.popBackStack() }) { Text("Cancelar") }
                             }
@@ -214,11 +221,36 @@ fun RemapWizardScreen(nav: NavHostController, player: Int) {
             ) {
                 Text(
                     if (deviceId < 0) "Solo se escuchará el mando que mantengas pulsado. Atrás (pulsación corta) = cancelar."
-                    else "Saltar: mantén pulsado cualquier botón 2 s · Cancelar: Atrás del control remoto" + if (step < steps.size) "  ·  Ahora salta: ${steps[step].second}" else "",
+                    else "Saltar: mantén cualquier botón 2 s · Control remoto: OK = aceptar, Atrás = cancelar" + if (step < steps.size) "  ·  Ahora salta: ${steps[step].second}" else "",
                     color = p.text, modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(12.dp))
+                if (deviceId >= 0) {
+                    Button(onClick = { confirmAccept = true }) { Text("Aceptar") }
+                    Spacer(Modifier.width(8.dp))
+                }
                 OutlinedButton(onClick = { nav.popBackStack() }) { Text("Cancelar") }
+            }
+        }
+        if (confirmAccept) {
+            val first = remember { androidx.compose.ui.focus.FocusRequester() }
+            LaunchedEffect(Unit) { delay(50); runCatching { first.requestFocus() } }
+            BackHandler { confirmAccept = false }
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.65f)), contentAlignment = Alignment.Center) {
+                Column(
+                    Modifier.widthIn(max = 520.dp).clip(RoundedCornerShape(16.dp)).background(p.surface).padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text("¿Guardar el mapeo ahora?", color = p.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Se guardan ${result.size} de ${steps.size} botones. Los que falten quedan \"Por defecto\".",
+                        color = p.textDim, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(20.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Button(onClick = { save() }, modifier = Modifier.focusRequester(first)) { Text("Sí, guardar") }
+                        OutlinedButton(onClick = { confirmAccept = false }) { Text("Seguir mapeando") }
+                    }
+                }
             }
         }
     }
