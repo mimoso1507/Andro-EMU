@@ -164,6 +164,10 @@ class MainActivity : ComponentActivity() {
             return true
         }
 
+        app.input.raw?.let { cb ->
+            cb(event)
+            return true
+        }
         app.input.capture?.let { cb ->
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                 app.input.capture = null

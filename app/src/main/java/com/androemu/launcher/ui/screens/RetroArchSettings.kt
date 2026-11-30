@@ -404,6 +404,9 @@ internal fun remapPage(c: PageCtx, player: Int): List<SettingItem> = with(c) {
             nav.popBackStack(); go("remap:$v")
         })
         add(SettingItem.Info("Cómo funciona", "Para cada botón del juego elige qué botón de tu mando lo hace. \"Por defecto\" = lo que RetroArch detecta solo. Se aplica en todos los juegos de RetroArch lanzados desde Andro-EMU."))
+        add(SettingItem.Action("Mapear pulsando botones", "Asistente: mantén un botón 4 s para elegir el mando y luego pulsa cada botón", Icons.Filled.Gamepad) {
+            nav.navigate("remapWizard/$player")
+        })
         add(SettingItem.Action("Estilo Nintendo (A a la derecha)", "Intercambia A↔B y X↔Y") { upd { it + RaCatalog.nintendoLayout } })
         add(SettingItem.Header("Botones"))
         RaCatalog.retroPad.forEach { (id, label) ->

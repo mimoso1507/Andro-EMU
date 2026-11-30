@@ -53,6 +53,10 @@ class InputMapper {
     @Volatile
     var capture: ((Int) -> Unit)? = null
 
+    /** Si no es null, recibe TODAS las teclas sin traducir (asistente de mapeo). */
+    @Volatile
+    var raw: ((android.view.KeyEvent) -> Unit)? = null
+
     private var lookup: Map<Int, InputAction> = buildLookup(emptyMap(), false)
 
     fun configure(custom: Map<InputAction, List<Int>>, swapAcceptBack: Boolean) {

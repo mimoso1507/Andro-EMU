@@ -159,12 +159,12 @@ object RaCatalog {
         Device(2305, "Wiimote + MotionPlus + Nunchuk"), Device(1536, "Wiimote real (DolphinBar)"),
         Device(1537, "Mando de GameCube"),
     )
-    private val retroPad = listOf(Device(1, "Mando (RetroPad)"), Device(5, "Mando analógico"))
+    private val retroPadDevices = listOf(Device(1, "Mando (RetroPad)"), Device(5, "Mando analógico"))
 
     fun devicesFor(systemId: String, core: String?): List<Device> = when {
         core == "dolphin" && systemId == "wii" -> dolphinWii
         core == "dolphin" -> listOf(Device(1, "Mando de GameCube"))
-        else -> retroPad
+        else -> retroPadDevices
     }
 
     /** Opciones de core que aplican el multiplicador de resolución. Vacío si el core no lo admite. */
