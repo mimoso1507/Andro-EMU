@@ -1,0 +1,270 @@
+<title>Andro-EMU Descargas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/spark-md5/3.0.2/spark-md5.min.js"></script>
+<style>
+/* Layout: una columna de lectura con secciones por consola; tablas compactas; comprobador de BIOS al final. */
+:root {
+  --bg: #f3f4f8; --panel: #ffffff; --line: #dcdfea; --fg: #171a2b; --dim: #5d6380;
+  --accent: #5b3df5; --ok: #138a52; --warn: #b26a00; --bad: #c62d3d; --chip: #eceaff;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1020; --panel: #171a30; --line: #2a2e4d; --fg: #eef0ff; --dim: #9aa0c3;
+  --accent: #8f7bff; --ok: #3ddc97; --warn: #ffb547; --bad: #ff6b7a; --chip: #262949; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1020; --panel: #171a30; --line: #2a2e4d; --fg: #eef0ff; --dim: #9aa0c3;
+  --accent: #8f7bff; --ok: #3ddc97; --warn: #ffb547; --bad: #ff6b7a; --chip: #262949; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); letter-spacing: .01em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 40px); }
+h2 { font-size: 22px; margin-top: 40px; }
+h3 { font-size: 17px; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--dim); margin-top: 8px; }
+.notes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 20px; }
+.note { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.note b { display: block; font-family: var(--display); margin-bottom: 2px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; }
+.bar input[type=search] { flex: 1 1 220px; min-width: 0; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: inherit; }
+.prog { font-family: var(--mono); font-size: 13px; color: var(--dim); }
+.sys { margin-top: 22px; }
+.sys header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.sys header .folder { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+.rows { display: grid; gap: 6px; margin-top: 8px; }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 14px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.row.done { opacity: .62; }
+.row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+.row .name { font-weight: 600; }
+.row .meta { color: var(--dim); font-size: 13px; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--chip); color: var(--accent); margin-left: 6px; vertical-align: 1px; }
+.tag.community { color: var(--warn); }
+.tag.paid { color: var(--bad); }
+.links { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+a.btn { display: inline-block; padding: 6px 12px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 13px; white-space: nowrap; }
+a.btn.alt { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+a.btn:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 560px) { .row { grid-template-columns: auto minmax(0, 1fr); } .links { grid-column: 1 / -1; justify-content: flex-start; } }
+
+.drop { margin-top: 14px; border: 2px dashed var(--line); border-radius: 12px; padding: 22px; text-align: center; background: var(--panel); }
+.drop.over { border-color: var(--accent); }
+.drop button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+.tablewrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--display); font-size: 13px; color: var(--dim); font-weight: 500; }
+td.mono { font-family: var(--mono); font-size: 12px; word-break: break-all; font-variant-numeric: tabular-nums; }
+.st { font-weight: 600; white-space: nowrap; }
+.st.ok { color: var(--ok); } .st.bad { color: var(--bad); } .st.miss { color: var(--dim); } .st.warn { color: var(--warn); }
+.foot { margin-top: 36px; color: var(--dim); font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { .row { transition: opacity .15s; } }
+</style>
+
+<div class="wrap">
+  <h1>Andro-EMU · Descargas y archivos</h1>
+  <p class="lead">Emuladores aparte de RetroArch para la X5 Pro, con su página oficial o comunitaria, y un comprobador de BIOS que revisa tus archivos aquí mismo, sin subirlos a ningún sitio.</p>
+
+  <div class="notes">
+    <div class="note"><b>Nada se descarga solo</b>Cada botón abre la página oficial. Tú eliges la versión y confirmas la instalación en la BOX.</div>
+    <div class="note"><b>Sin ROMs ni BIOS</b>Aquí no hay juegos ni BIOS. Las BIOS y claves se sacan de tus propias consolas.</div>
+    <div class="note"><b>Marca lo instalado</b>Las casillas se guardan solo en este navegador para que veas qué te falta.</div>
+  </div>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="Buscar consola o emulador…" aria-label="Buscar consola o emulador">
+    <span class="prog" id="prog"></span>
+  </div>
+
+  <div id="list"></div>
+
+  <h2 id="bios">Comprobar BIOS y archivos necesarios</h2>
+  <p class="lead">Arrastra aquí tus archivos de BIOS (o elígelos). Se calcula su MD5 en tu equipo y se compara con los valores de referencia de libretro. Es lo mismo que hace Andro-EMU en Ajustes › Comprobar BIOS.</p>
+  <div class="drop" id="drop">
+    <p>Suelta aquí los archivos <span style="color:var(--dim)">(scph5501.bin, dc_boot.bin, bios_CD_U.bin…)</span></p>
+    <p style="margin-top:10px"><button type="button" id="pick">Elegir archivos</button></p>
+    <input type="file" id="files" multiple hidden>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Sistema</th><th>Archivo</th><th>Estado</th><th>Nota</th><th>MD5 esperado</th></tr></thead>
+      <tbody id="biosrows"></tbody>
+    </table>
+  </div>
+
+  <h2>Firmware y claves</h2>
+  <div class="rows" id="firm"></div>
+
+  <p class="foot">Las direcciones apuntan a las páginas oficiales o a los repositorios de cada proyecto. Si alguna cambió, búscala por el nombre del emulador. Revisado el 30/11/2026.</p>
+</div>
+
+<script>
+const EMUS = [
+  { sys: "Casi todas las consolas retro", folder: "nes, snes, psx, n64, gba, megadrive…", items: [
+    { name: "RetroArch", note: "Versión Android 64 bits (aarch64). Los cores se bajan dentro: Actualizador en línea.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] } ] },
+  { sys: "PlayStation (PS1)", folder: "ROMs/psx", items: [
+    { name: "DuckStation", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation"], ["Web", "https://www.duckstation.org/"]] } ] },
+  { sys: "PlayStation 2", folder: "ROMs/ps2", items: [
+    { name: "NetherSX2", tag: "community", note: "Versión comunitaria de AetherSX2 sin anuncios.", links: [["GitHub", "https://github.com/Trixarian/NetherSX2-classic/releases"]] } ] },
+  { sys: "PlayStation 3", folder: "ROMs/ps3", items: [
+    { name: "aPS3e", tag: "community", note: "Necesita el firmware oficial PS3UPDAT.PUP (abajo).", links: [["GitHub", "https://github.com/aenu1/aps3e/releases"]] } ] },
+  { sys: "PSP", folder: "ROMs/psp", items: [
+    { name: "PPSSPP", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.ppsspp.ppsspp"], ["Web", "https://www.ppsspp.org/download/"]] },
+    { name: "PPSSPP Gold", tag: "paid", note: "Igual que la gratuita; apoya al autor.", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.ppsspp.ppssppgold"]] } ] },
+  { sys: "GameCube y Wii", folder: "ROMs/gc · ROMs/wii", items: [
+    { name: "Dolphin", note: "Usa la versión de desarrollo más reciente. Importa dolphin-x5pro.zip del paquete.", links: [["Web oficial", "https://dolphin-emu.org/download/"], ["Google Play", "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu"]] } ] },
+  { sys: "Wii U", folder: "ROMs/wiiu", items: [
+    { name: "Cemu (Android)", tag: "community", note: "Experimental en Mali.", links: [["GitHub", "https://github.com/SSimco/Cemu/releases"]] } ] },
+  { sys: "Nintendo 3DS", folder: "ROMs/n3ds", items: [
+    { name: "Azahar", links: [["Web oficial", "https://azahar-emu.org/"]] } ] },
+  { sys: "Nintendo Switch", folder: "ROMs/switch", items: [
+    { name: "Eden", tag: "community", note: "Necesita prod.keys y firmware de tu Switch.", links: [["Web", "https://eden-emu.dev/"]] } ] },
+  { sys: "Nintendo DS", folder: "ROMs/nds", items: [
+    { name: "DraStic", tag: "paid", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.dsemu.drastic"]] },
+    { name: "melonDS", links: [["GitHub", "https://github.com/rafaelvcaetano/melonDS-android/releases"]] } ] },
+  { sys: "Nintendo 64", folder: "ROMs/n64", items: [
+    { name: "M64Plus FZ", note: "Opcional: RetroArch (mupen64plus_next) suele ir mejor.", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita"]] } ] },
+  { sys: "Dreamcast", folder: "ROMs/dreamcast", items: [
+    { name: "Redream", links: [["Google Play", "https://play.google.com/store/apps/details?id=io.recompiled.redream"], ["Web", "https://redream.io/download"]] },
+    { name: "Flycast", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.flycast.emulator"], ["GitHub", "https://github.com/flyinghead/flycast/releases"]] } ] },
+  { sys: "Saturn", folder: "ROMs/saturn", items: [
+    { name: "Yaba Sanshiro 2", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.devmiyax.yabasanshioro2"]] } ] },
+  { sys: "Arcade", folder: "ROMs/arcade", items: [
+    { name: "MAME4droid 2024", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.seleuco.mame4d2024"], ["GitHub", "https://github.com/seleuco/MAME4droid-2024/releases"]] } ] },
+  { sys: "Juegos de Windows", folder: "ROMs/windows (.desktop)", items: [
+    { name: "Winlator Cmod", tag: "community", note: "Mejor soporte de mandos. Ver winlator/LEEME.md del paquete.", links: [["GitHub", "https://github.com/coffincolors/winlator/releases"]] } ] },
+  { sys: "Netplay en las laptops (Windows 10)", folder: "netplay-kit.zip", items: [
+    { name: "RetroArch para Windows 64 bits", note: "Misma versión exacta que en la BOX.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"], ["Versiones estables", "https://buildbot.libretro.com/stable/"]] } ] },
+];
+
+const BIOS = [
+  ["psx", "PlayStation", "scph5501.bin", "490f666e1afb15b7362b406ed1cea246", true, "PS1 América"],
+  ["psx", "PlayStation", "scph5500.bin", "8dd7d5296a650fac7319bce665a6a53c", false, "PS1 Japón"],
+  ["psx", "PlayStation", "scph5502.bin", "32736f17079d0b2b7024407c39bd3050", false, "PS1 Europa"],
+  ["psx", "PlayStation", "scph1001.bin", "924e392ed05558ffdb115408c263dccf", false, "PS1 América (alternativa)"],
+  ["psx", "PlayStation", "psxonpsp660.bin", "c53ca5908936d412331790f4426c6c33", false, "Alternativa para PCSX-ReARMed / SwanStation"],
+  ["dreamcast", "Dreamcast", "dc_boot.bin", "e10c53c2f8b90bab96ead2d368858623", true, "Carpeta system/dc/"],
+  ["dreamcast", "Dreamcast", "dc_flash.bin", "0a93f7940c455905bea6e392dfde92a4", false, "Carpeta system/dc/"],
+  ["saturn", "Saturn", "saturn_bios.bin", "af5828fdff51384f99b3c4926be27762", false, "Mejora compatibilidad en YabaSanshiro"],
+  ["segacd", "Sega CD", "bios_CD_U.bin", "2efd74e3232ff260e371b99f84024f7f", true, "América"],
+  ["segacd", "Sega CD", "bios_CD_E.bin", "e66fa1dc5820d254611fdcdba0662372", false, "Europa"],
+  ["segacd", "Sega CD", "bios_CD_J.bin", "278a9397d192149e84e820ac621a8edd", false, "Japón"],
+  ["gba", "Game Boy Advance", "gba_bios.bin", "a860e8c0b6d573d191e4ec7db1b1e4f6", false, "Opcional"],
+  ["nds", "Nintendo DS", "bios7.bin", "df692a80a5b1bc90728bc3dfc76cd948", false, "melonDS (opcional)"],
+  ["nds", "Nintendo DS", "bios9.bin", "a392174eb3e572fed6447e956bde4b25", false, "melonDS (opcional)"],
+  ["nes", "Famicom Disk System", "disksys.rom", "ca30b50f880eb660a320674ed365ef7a", false, "Solo para juegos FDS"],
+  ["pcengine", "PC Engine CD", "syscard3.pce", "38179df8f4ac870017db21ebcbf53114", false, "Solo para juegos en CD"],
+];
+
+const FIRM = [
+  { name: "Firmware de PS3 (PS3UPDAT.PUP)", note: "Oficial y gratuito. Se instala dentro de aPS3e.", links: [["PlayStation (oficial)", "https://www.playstation.com/support/hardware/ps3/system-software/"]] },
+  { name: "BIOS de PS2", note: "Sácala de tu PS2. NetherSX2 la pide al primer arranque.", links: [] },
+  { name: "prod.keys y firmware de Switch", note: "Solo de tu propia consola. Se instalan dentro de Eden.", links: [] },
+  { name: "keys.txt de Wii U", note: "Solo para juegos cifrados (.wud/.wux) en Cemu.", links: [] },
+  { name: "neogeo.zip, naomi.zip, awbios.zip", note: "Van con los ROMs de arcade; la versión debe coincidir con tu romset.", links: [] },
+];
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+let done = store.get("androemu-installed") || {};
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+function linkRow(item, key) {
+  const row = el("div", { class: "row" + (key && done[key] ? " done" : "") });
+  if (key) {
+    const cb = el("input", { type: "checkbox", id: "cb-" + key, "aria-label": "Instalado: " + item.name });
+    cb.checked = !!done[key];
+    cb.addEventListener("change", () => { done[key] = cb.checked; store.set("androemu-installed", done); row.classList.toggle("done", cb.checked); progress(); });
+    row.append(cb);
+  } else row.append(el("span"));
+  const tagText = { community: "comunitario", paid: "de pago" }[item.tag];
+  const name = el("div", {}, el("span", { class: "name", text: item.name }), tagText ? el("span", { class: "tag " + item.tag, text: tagText }) : null,
+    item.note ? el("div", { class: "meta", text: item.note }) : null);
+  row.append(name);
+  const links = el("div", { class: "links" });
+  item.links.forEach(([label, href], i) => links.append(el("a", { class: "btn" + (i ? " alt" : ""), href, target: "_blank", rel: "noopener", text: label })));
+  if (!item.links.length) links.append(el("span", { class: "meta", text: "De tu consola" }));
+  row.append(links);
+  return row;
+}
+function render() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const list = document.getElementById("list"); list.replaceChildren();
+  EMUS.forEach(g => {
+    const items = g.items.filter(i => !q || (g.sys + " " + i.name + " " + (i.note || "")).toLowerCase().includes(q));
+    if (!items.length) return;
+    const sec = el("section", { class: "sys" }, el("header", {}, el("h3", { text: g.sys }), el("span", { class: "folder", text: g.folder })));
+    const rows = el("div", { class: "rows" });
+    items.forEach(i => rows.append(linkRow(i, i.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"))));
+    sec.append(rows); list.append(sec);
+  });
+  progress();
+}
+function progress() {
+  const all = EMUS.flatMap(g => g.items).length;
+  const n = Object.values(done).filter(Boolean).length;
+  document.getElementById("prog").textContent = `${n} de ${all} marcados como instalados`;
+}
+document.getElementById("q").addEventListener("input", render);
+render();
+const firm = document.getElementById("firm");
+FIRM.forEach(f => firm.append(linkRow(f, null)));
+
+// ---- Comprobador de BIOS ----
+const results = {}; // nombre en minúsculas -> {md5}
+function renderBios() {
+  const tb = document.getElementById("biosrows"); tb.replaceChildren();
+  BIOS.forEach(([id, sys, file, md5, req, note]) => {
+    const r = results[file.toLowerCase()];
+    let cls = "miss", txt = req ? "Falta (obligatoria)" : "No revisada (opcional)";
+    if (r) { if (r.md5 === md5) { cls = "ok"; txt = "Correcta ✓"; } else { cls = "bad"; txt = "MD5 distinto ✗"; } }
+    tb.append(el("tr", {}, el("td", { text: sys }), el("td", { class: "mono", text: file }),
+      el("td", {}, el("span", { class: "st " + cls, text: txt })), el("td", { text: note + (r && r.md5 !== md5 ? " · el tuyo: " + r.md5 : "") }),
+      el("td", { class: "mono", text: md5 })));
+  });
+  Object.entries(results).filter(([n]) => !BIOS.some(b => b[2].toLowerCase() === n)).forEach(([n, r]) => {
+    const match = BIOS.find(b => b[3] === r.md5);
+    tb.append(el("tr", {}, el("td", { text: match ? match[1] : "—" }), el("td", { class: "mono", text: r.name }),
+      el("td", {}, el("span", { class: "st " + (match ? "warn" : "miss"), text: match ? "Correcta, pero renómbrala" : "Desconocida" })),
+      el("td", { text: match ? "Debe llamarse " + match[2] : "No está en la lista" }), el("td", { class: "mono", text: r.md5 })));
+  });
+}
+function hashFile(file) {
+  return new Promise((resolve, reject) => {
+    const chunk = 2 * 1024 * 1024, spark = new SparkMD5.ArrayBuffer(), reader = new FileReader();
+    let off = 0;
+    reader.onload = e => { spark.append(e.target.result); off += chunk; off < file.size ? next() : resolve(spark.end()); };
+    reader.onerror = () => reject(reader.error);
+    const next = () => reader.readAsArrayBuffer(file.slice(off, off + chunk));
+    next();
+  });
+}
+async function handle(files) {
+  for (const f of files) {
+    if (f.size > 64 * 1024 * 1024) continue;
+    try { results[f.name.toLowerCase()] = { name: f.name, md5: await hashFile(f) }; } catch {}
+  }
+  renderBios();
+}
+const drop = document.getElementById("drop"), input = document.getElementById("files");
+document.getElementById("pick").addEventListener("click", () => input.click());
+input.addEventListener("change", () => handle(input.files));
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => handle(e.dataTransfer.files));
+renderBios();
+</script>
