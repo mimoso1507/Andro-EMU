@@ -82,7 +82,7 @@ data class AppSettings(
     val maxScanDepth: Int = 4,
     val scanHiddenFiles: Boolean = false,
     val hideMultiDiscFiles: Boolean = true,
-    val ignoredFolders: List<String> = listOf("media", "images", "videos", "manuals", "downloaded_images", "bios"),
+    val ignoredFolders: List<String> = listOf("media", "images", "videos", "manuals", "downloaded_images", "downloaded_media", "bios", "covers", "screenshots", "snaps", "wheel", "marquees", "fanart"),
     val useLocalArt: Boolean = true,
     val hideEmptySystems: Boolean = true,
     val hiddenSystems: Set<String> = emptySet(),

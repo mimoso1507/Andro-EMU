@@ -411,7 +411,7 @@ private fun libraryPage(c: PageCtx): List<SettingItem> = with(c) {
         SettingItem.Slider("Profundidad máxima", s.maxScanDepth.toFloat(), 0f, 8f, 1f) { v -> set { it.copy(maxScanDepth = v.toInt()) } },
         SettingItem.Toggle("Incluir archivos ocultos", s.scanHiddenFiles) { v -> set { it.copy(scanHiddenFiles = v) } },
         SettingItem.Toggle("Ocultar discos de juegos multidisco", s.hideMultiDiscFiles, "Oculta lo que ya incluye un .m3u o .cue") { v -> set { it.copy(hideMultiDiscFiles = v) } },
-        SettingItem.Toggle("Usar imágenes junto al ROM", s.useLocalArt, "juego.png, images/juego-image.png…") { v -> set { it.copy(useLocalArt = v) } },
+        SettingItem.Toggle("Imágenes y vídeos locales por nombre", s.useLocalArt, "juego.png / juego.mp4 junto al ROM, carpetas covers, screenshots, wheel, marquees, fanart, videos (también dentro de media/) y <config>/media/<sistema>/<tipo>/. Se aplica al reescanear.") { v -> set { it.copy(useLocalArt = v) } },
         SettingItem.TextValue("Carpetas ignoradas", s.ignoredFolders.joinToString(", ")) { v ->
             set { it.copy(ignoredFolders = v.split(',').map { f -> f.trim() }.filter { f -> f.isNotEmpty() }) }
         },

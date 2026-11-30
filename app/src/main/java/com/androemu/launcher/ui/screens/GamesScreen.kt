@@ -1,6 +1,7 @@
 package com.androemu.launcher.ui.screens
 
 import android.content.Context
+import com.androemu.launcher.ui.components.GameVideo
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.androemu.launcher.data.RaProfile
@@ -598,13 +599,19 @@ private fun DetailPane(g: Game, modifier: Modifier, showCover: Boolean = true) {
     val s = LocalSettings.current
     val corner = LocalLook.current.corner
     Column(modifier.padding(vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 300.dp)) {
+        Row(Modifier.fillMaxWidth().fillMaxHeight(LocalLook.current.mediaSize)) {
             if (showCover) {
                 GameArt(g, MediaType.BOX_FRONT, Modifier.fillMaxHeight().aspectRatio(s.coverAspect.ratio).clip(RoundedCornerShape(corner.dp)), contentScale = ContentScale.Crop)
                 Spacer(Modifier.width(14.dp))
             }
-            if (g.media[MediaType.SCREENSHOT] != null && File(g.media[MediaType.SCREENSHOT]!!).exists()) {
-                GameArt(g, MediaType.SCREENSHOT, Modifier.fillMaxHeight().weight(1f).clip(RoundedCornerShape(corner.dp)))
+            val video = g.media[MediaType.VIDEO]?.takeIf { s.showVideoInDetail && File(it).exists() }
+            val shot = g.media[MediaType.SCREENSHOT]?.takeIf { File(it).exists() } ?: g.media[MediaType.TITLE_SCREEN]?.takeIf { File(it).exists() }
+            if (video != null || shot != null) {
+                Box(Modifier.fillMaxHeight().weight(1f).clip(RoundedCornerShape(corner.dp))) {
+                    var playing by remember(g.id) { mutableStateOf(false) }
+                    if (shot != null && !playing) GameArt(g, if (g.media[MediaType.SCREENSHOT] != null) MediaType.SCREENSHOT else MediaType.TITLE_SCREEN, Modifier.fillMaxSize())
+                    if (video != null) GameVideo(video, Modifier.fillMaxSize(), s.videoMuted, s.videoDelayMs) { playing = it }
+                }
             }
         }
         Spacer(Modifier.height(12.dp))

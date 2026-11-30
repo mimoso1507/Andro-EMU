@@ -107,7 +107,7 @@ class LibraryRepository(
                     fileSize = fresh.fileSize,
                     path = fresh.path,
                     fileName = fresh.fileName,
-                    media = fresh.media + prev.media,
+                    media = fresh.media + prev.media.filterValues { java.io.File(it).exists() },
                     name = if (fresh.isAndroidApp && "name" !in prev.lockedFields && !prev.scraped) fresh.name else prev.name,
                     offline = false,
                 )

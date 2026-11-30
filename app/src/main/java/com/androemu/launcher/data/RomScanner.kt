@@ -8,7 +8,6 @@ import java.io.File
 /** Recorre las carpetas de ROMs y devuelve los juegos encontrados por sistema. */
 class RomScanner(private val settings: AppSettings, private val extraRoots: List<String> = emptyList()) {
 
-    private val imageExt = listOf("png", "jpg", "jpeg", "webp")
 
     fun scan(systems: List<GameSystem>): Map<String, List<Game>> {
         val result = HashMap<String, MutableList<Game>>()
@@ -37,7 +36,7 @@ class RomScanner(private val settings: AppSettings, private val extraRoots: List
             accepted.isEmpty() && ext in setOf("zip", "7z") || ext in accepted || (f.isDirectory && "ps3" in accepted)
         }
         if (settings.hideMultiDiscFiles) candidates = hideReferencedFiles(candidates)
-        return candidates.map { f -> toGame(system, f) }
+        return candidates.map { f -> toGame(system, f, dir) }
     }
 
     private fun collect(dir: File, depth: Int, out: MutableList<File>, accepted: Set<String>) {
@@ -79,9 +78,8 @@ class RomScanner(private val settings: AppSettings, private val extraRoots: List
         return files.filter { it.absolutePath !in hidden }
     }
 
-    private fun toGame(system: GameSystem, f: File): Game {
-        val media = HashMap<MediaType, String>()
-        if (settings.useLocalArt) findLocalArt(f)?.let { media[MediaType.BOX_FRONT] = it }
+    private fun toGame(system: GameSystem, f: File, systemDir: File): Game {
+        val media = if (settings.useLocalArt) mediaFinder.find(system.id, f, systemDir) else emptyMap()
         return Game(
             id = f.absolutePath,
             systemId = system.id,
@@ -93,20 +91,9 @@ class RomScanner(private val settings: AppSettings, private val extraRoots: List
         )
     }
 
-    private fun findLocalArt(f: File): String? {
-        val base = f.nameWithoutExtension
-        val parent = f.parentFile ?: return null
-        val candidates = buildList {
-            imageExt.forEach { e ->
-                add(File(parent, "$base.$e"))
-                add(File(parent, "images/$base-image.$e"))
-                add(File(parent, "images/$base.$e"))
-                add(File(parent, "media/covers/$base.$e"))
-                add(File(parent, "media/box2dfront/$base.$e"))
-            }
-        }
-        return candidates.firstOrNull { it.isFile }?.absolutePath
-    }
+    private val mediaFinder = LocalMediaFinder(
+        listOfNotNull(settings.mediaDir.ifBlank { null }, File(settings.configDir, "media").absolutePath).map(::File),
+    )
 
     companion object {
         private val TAGS = Regex("""\s*[\(\[][^\)\]]*[\)\]]""")
@@ -116,5 +103,74 @@ class RomScanner(private val settings: AppSettings, private val extraRoots: List
             val cleaned = raw.replace(TAGS, "").replace('_', ' ').trim()
             return cleaned.ifEmpty { raw }
         }
+    }
+}
+
+/**
+ * Asigna imágenes y vídeos locales a un juego si coinciden con el nombre del ROM. Busca:
+ *  - junto al ROM: `juego.png`, `juego.mp4`
+ *  - `<carpeta>/<tipo>/juego.ext` y `<carpeta>/media/<tipo>/juego.ext` (carpeta del ROM y del sistema)
+ *  - estilo clásico: `images/juego-image.png`, `images/juego-marquee.png`, `videos/juego-video.mp4`
+ *  - carpeta global: `<medios>/<sistema>/<tipo>/juego.ext`
+ * Cada carpeta se lista una sola vez y se guarda en caché (rápido con miles de juegos en disco USB).
+ */
+class LocalMediaFinder(private val globalRoots: List<File>) {
+
+    private val imageExt = setOf("png", "jpg", "jpeg", "webp", "gif")
+    private val videoExt = setOf("mp4", "mkv", "webm", "avi", "mov")
+
+    private val typeFolders: Map<MediaType, List<String>> = mapOf(
+        MediaType.BOX_FRONT to listOf("covers", "box2dfront", "boxart", "box_front", "boxfront", "cover", "boxes"),
+        MediaType.BOX_BACK to listOf("backcovers", "box2dback", "box_back", "boxback"),
+        MediaType.SCREENSHOT to listOf("screenshots", "screenshot", "snaps", "snap", "snapshots"),
+        MediaType.TITLE_SCREEN to listOf("titlescreens", "titles", "title_screen", "titlescreen"),
+        MediaType.LOGO to listOf("wheel", "wheels", "logos", "logo"),
+        MediaType.MARQUEE to listOf("marquees", "marquee"),
+        MediaType.FANART to listOf("fanart", "fanarts", "backgrounds", "background"),
+        MediaType.VIDEO to listOf("videos", "video", "snap", "snaps"),
+    )
+
+    /** carpeta -> (nombre sin extensión en minúsculas -> archivos) */
+    private val cache = HashMap<String, Map<String, List<File>>>()
+
+    private fun index(dir: File): Map<String, List<File>> = cache.getOrPut(dir.absolutePath) {
+        dir.listFiles()?.filter { it.isFile }?.groupBy { it.nameWithoutExtension.lowercase() } ?: emptyMap()
+    }
+
+    private fun lookup(dir: File, name: String, video: Boolean): File? {
+        val exts = if (video) videoExt else imageExt
+        return index(dir)[name.lowercase()]?.firstOrNull { it.extension.lowercase() in exts }
+    }
+
+    fun find(systemId: String, rom: File, systemDir: File): Map<MediaType, String> {
+        val base = rom.nameWithoutExtension
+        val bases = listOfNotNull(base, rom.name.takeIf { rom.isDirectory }).distinct()
+        val dirs = listOfNotNull(rom.parentFile, systemDir).distinctBy { it.absolutePath }
+        val out = LinkedHashMap<MediaType, String>()
+        fun put(t: MediaType, f: File?) { if (f != null && t !in out) out[t] = f.absolutePath }
+
+        for (d in dirs) {
+            for (b in bases) {
+                put(MediaType.BOX_FRONT, lookup(d, b, false))
+                put(MediaType.VIDEO, lookup(d, b, true))
+                put(MediaType.BOX_FRONT, lookup(File(d, "images"), "$b-image", false) ?: lookup(File(d, "images"), "$b-thumbnail", false) ?: lookup(File(d, "images"), b, false))
+                put(MediaType.MARQUEE, lookup(File(d, "images"), "$b-marquee", false))
+                put(MediaType.VIDEO, lookup(File(d, "videos"), "$b-video", true))
+                typeFolders.forEach { (type, folders) ->
+                    val video = type == MediaType.VIDEO
+                    folders.forEach { fo ->
+                        put(type, lookup(File(d, fo), b, video))
+                        put(type, lookup(File(d, "media/$fo"), b, video))
+                    }
+                }
+            }
+        }
+        for (g in globalRoots) {
+            val sysDir = File(g, systemId)
+            typeFolders.forEach { (type, folders) ->
+                folders.forEach { fo -> bases.forEach { b -> put(type, lookup(File(sysDir, fo), b, type == MediaType.VIDEO)) } }
+            }
+        }
+        return out
     }
 }
