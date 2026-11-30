@@ -54,6 +54,7 @@ class GameLauncher(private val context: Context) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             return start(intent, game.name)
         }
+        if (game.offline || !File(game.path).exists()) return "${game.name} está en una unidad que no está conectada"
         val emu = forced ?: chooseEmulator(game, lib, settings) ?: return "No hay emuladores definidos para este sistema"
         val pkg = if (emu.spec.chooser) "" else resolvePackage(emu, settings)
             ?: return "${emu.name} no está instalado (${emu.spec.packageName.replace("%RAPKG%", settings.retroarchPackage)})"

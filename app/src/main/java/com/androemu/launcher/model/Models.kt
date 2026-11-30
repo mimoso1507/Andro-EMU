@@ -69,6 +69,8 @@ data class Game(
     val packageName: String? = null,
     /** Campos editados a mano: el scraper no los pisa. */
     val lockedFields: Set<String> = emptySet(),
+    /** El juego está en una unidad externa que ahora no está conectada. */
+    val offline: Boolean = false,
 ) {
     val isAndroidApp: Boolean get() = packageName != null
     val sortName: String get() = name.lowercase()

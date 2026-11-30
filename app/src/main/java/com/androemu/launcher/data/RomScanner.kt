@@ -6,7 +6,7 @@ import com.androemu.launcher.model.MediaType
 import java.io.File
 
 /** Recorre las carpetas de ROMs y devuelve los juegos encontrados por sistema. */
-class RomScanner(private val settings: AppSettings) {
+class RomScanner(private val settings: AppSettings, private val extraRoots: List<String> = emptyList()) {
 
     private val imageExt = listOf("png", "jpg", "jpeg", "webp")
 
@@ -15,7 +15,7 @@ class RomScanner(private val settings: AppSettings) {
         val byFolder = HashMap<String, GameSystem>()
         systems.forEach { s -> s.folders.forEach { byFolder.putIfAbsent(it.lowercase(), s) } }
 
-        for (root in settings.romRoots) {
+        for (root in (settings.romRoots + extraRoots).distinct()) {
             val rootDir = File(root)
             val children = rootDir.listFiles() ?: continue
             for (dir in children) {

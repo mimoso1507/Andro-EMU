@@ -62,6 +62,14 @@ enum class TransitionStyle(val label: String) { SLIDE("Deslizar"), FADE("Fundido
 data class AppSettings(
     // --- Biblioteca / carpetas ---
     val romRoots: List<String> = listOf("/storage/emulated/0/ROMs"),
+    // Unidades externas (SD, pendrive, disco USB/SATA)
+    val autoDetectExternal: Boolean = true,
+    val externalRomFolderNames: List<String> = listOf("ROMs", "roms", "Roms", "Juegos", "Games"),
+    val scanExternalRoot: Boolean = true,
+    val scanInternalAuto: Boolean = false,
+    val rescanOnMount: Boolean = true,
+    val keepOfflineGames: Boolean = true,
+    val showOfflineGames: Boolean = false,
     val configDir: String = "/storage/emulated/0/Andro-EMU",
     val mediaDir: String = "",
     val scanOnStartup: Boolean = true,
