@@ -27,3 +27,8 @@ se juegan a pantalla partida en la BOX con varios mandos.
 - Ambos: hasta 8 jugadores.
 Luego asigna cada mando a su ranura en ese mismo menú. Actívalo solo en juegos que lo admiten
 (TimeSplitters 2, Crash Nitro Kart, FIFA, Bomberman Kart…): algunos no arrancan con el multitap puesto.
+
+## ¿Por qué no hay archivo para pegar?
+Este emulador guarda sus ajustes dentro de la app (preferencias internas, base de datos o una carpeta a la que
+otras apps no pueden escribir sin root), así que no hay un archivo que se pueda copiar y pegar de forma segura.
+Sigue los pasos de arriba dentro del emulador: se hace una sola vez.
