@@ -1,24 +1,25 @@
 # Teclas rápidas (hotkeys)
 
 ## RetroArch (desde Andro-EMU)
-Andro-EMU › Ajustes › **Teclas rápidas (hotkeys)**. Por defecto, estilo Batocera, manteniendo **Select**:
+Andro-EMU › Ajustes › **Teclas rápidas (hotkeys)**. Por defecto, manteniendo **Home** (PS / Guía / botón casa del Joy-Con derecho).
+Si tu mando principal no tiene Home (Joy-Con izquierdo, algunos genéricos), cambia la base a **Select**: Andro-EMU te avisa si detecta un mando sin Home.
 
-| Select + | Acción |
+| Home + | Acción |
 |---|---|
 | Start | Salir del juego (vuelve a Andro-EMU) |
-| X (arriba) | Menú de RetroArch |
+| Y · △ (arriba) | Menú de RetroArch |
 | R1 | Guardar partida (estado) |
 | L1 | Cargar partida (estado) |
 | Derecha / Izquierda | Cambiar ranura de guardado |
 | R2 | Avance rápido |
 | L2 | Rebobinar (si está activado) |
-| A (abajo) | Pausa |
-| B (derecha) | Reiniciar juego |
-| Y (izquierda) | Captura de pantalla |
+| A · ✕ (abajo) | Pausa |
+| B · ○ (derecha) | Reiniciar juego |
+| X · □ (izquierda) | Captura de pantalla |
 | Abajo | Cambiar disco (juegos de varios CD) |
 | Arriba | Netplay: hospedar / parar |
 
-Puedes cambiar el botón de hotkey (Select, Home, L3, R3) y cada combinación.
+Puedes cambiar el botón base (Home, Select, L3, R3, Start) y cada combinación.
 Solo el mando del **Jugador 1** activa las hotkeys.
 
 ## Emuladores aparte

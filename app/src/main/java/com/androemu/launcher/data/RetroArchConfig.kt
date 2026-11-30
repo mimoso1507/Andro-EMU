@@ -105,7 +105,7 @@ object RaCatalog {
     /** Botones del mando en RetroArch para Android (son los keycodes de Android). */
     val buttons: List<Pair<String, String>> = listOf(
         "109" to "Select", "108" to "Start", "110" to "Home / PS / Guía",
-        "96" to "A (abajo)", "97" to "B (derecha)", "99" to "X (arriba)", "100" to "Y (izquierda)",
+        "96" to "A · ✕ (abajo)", "97" to "B · ○ (derecha)", "99" to "X · □ (izquierda)", "100" to "Y · △ (arriba)",
         "102" to "L1", "103" to "R1", "104" to "L2", "105" to "R2", "106" to "L3", "107" to "R3",
         "h0up" to "Cruceta arriba", "h0down" to "Cruceta abajo", "h0left" to "Cruceta izquierda", "h0right" to "Cruceta derecha",
     )
@@ -117,7 +117,7 @@ object RaCatalog {
 
     val hotkeys: List<Hotkey> = listOf(
         Hotkey("exit_emulator", "Salir del juego", "108"),
-        Hotkey("menu_toggle", "Menú de RetroArch", "99"),
+        Hotkey("menu_toggle", "Menú de RetroArch", "100"),
         Hotkey("save_state", "Guardar partida (estado)", "103"),
         Hotkey("load_state", "Cargar partida (estado)", "102"),
         Hotkey("state_slot_increase", "Ranura siguiente", "h0right"),
@@ -126,7 +126,7 @@ object RaCatalog {
         Hotkey("rewind", "Rebobinar (mantener)", "104"),
         Hotkey("pause_toggle", "Pausa", "96"),
         Hotkey("reset", "Reiniciar juego", "97"),
-        Hotkey("screenshot", "Captura de pantalla", "100"),
+        Hotkey("screenshot", "Captura de pantalla", "99"),
         Hotkey("disk_next", "Cambiar disco", "h0down"),
         Hotkey("netplay_host_toggle", "Netplay: hospedar / parar", "h0up"),
         Hotkey("fps_toggle", "Mostrar FPS", null),
@@ -135,6 +135,17 @@ object RaCatalog {
         Hotkey("toggle_slowmotion", "Cámara lenta", null),
         Hotkey("runahead_toggle", "Run-ahead on/off", null),
     )
+
+    /** Botones del RetroPad que se pueden remapear (input_playerN_<id>_btn). */
+    val retroPad: List<Pair<String, String>> = listOf(
+        "b" to "B (abajo)", "a" to "A (derecha)", "y" to "Y (izquierda)", "x" to "X (arriba)",
+        "l" to "L1", "r" to "R1", "l2" to "L2", "r2" to "R2", "l3" to "L3", "r3" to "R3",
+        "start" to "Start", "select" to "Select",
+        "up" to "Arriba", "down" to "Abajo", "left" to "Izquierda", "right" to "Derecha",
+    )
+
+    /** Intercambio estilo Nintendo: el botón de la derecha confirma. */
+    val nintendoLayout: Map<String, String> = mapOf("a" to "96", "b" to "97", "x" to "99", "y" to "100")
 
     val defaultHotkeys: Map<String, String> = hotkeys.mapNotNull { h -> h.default?.let { h.action to it } }.toMap()
 
@@ -196,6 +207,11 @@ object RetroArchConfig {
         )
     }
 
+    /** Nombre del primer mando conectado que no tiene botón Home/PS/Guía, o null. */
+    fun padWithoutHome(): String? = InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }
+        .filter { d -> !d.isVirtual && (d.sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD) }
+        .firstOrNull { d -> !d.hasKeys(android.view.KeyEvent.KEYCODE_BUTTON_MODE)[0] }?.name
+
     /** Mandos de juego conectados, en el formato de reserva de RetroArch. */
     fun connectedPads(): List<PadInfo> = InputDevice.getDeviceIds().toList().mapNotNull { id ->
         val d = InputDevice.getDevice(id) ?: return@mapNotNull null
@@ -228,6 +244,9 @@ object RetroArchConfig {
                     lines["input_player${p}_reserved_device"] = d
                 }
             }
+        }
+        s.padRemap.forEach { (player, binds) ->
+            binds.forEach { (btn, phys) -> lines["input_player${player}_${btn}_btn"] = phys }
         }
         if (s.hotkeysEnabled) {
             lines["input_enable_hotkey_btn"] = s.hotkeyButton
