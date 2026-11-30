@@ -177,7 +177,7 @@ private fun rootPage(c: PageCtx): List<SettingItem> {
         SettingItem.Action("Scraper", "Descargar carátulas, capturas y descripciones", Icons.Filled.CloudDownload) { c.nav.navigate(Routes.SCRAPER) },
         SettingItem.Action("Interfaz", "Vistas, animaciones, reloj, ordenación…", Icons.Filled.ViewCarousel) { c.go("ui") },
         SettingItem.Action("Tema y aspecto", "Paletas, temas externos, fondo, letra", Icons.Filled.Palette) { c.go("theme") },
-        SettingItem.Action("Sistemas", "Mostrar, ocultar y ordenar", Icons.Filled.VideogameAsset) { c.go("systems") },
+        SettingItem.Action("Sistemas visibles", "Qué consolas salen en el carrusel, y su orden", Icons.Filled.VideogameAsset) { c.go("systems") },
         SettingItem.Action("Colecciones", "Favoritos, recientes y propias", Icons.Filled.Collections) { c.go("collections") },
         SettingItem.Action("Emuladores", "Emulador por sistema y RetroArch", Icons.Filled.Gamepad) { c.go("emulators") },
         SettingItem.Action("Ajustes por consola", "Mando, proporción, resolución… de cada sistema", Icons.Filled.Tune) { c.go("consoles") },

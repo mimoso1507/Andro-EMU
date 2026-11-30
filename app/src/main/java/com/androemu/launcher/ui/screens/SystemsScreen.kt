@@ -71,6 +71,11 @@ import com.androemu.launcher.input.InputAction
 import com.androemu.launcher.model.GameSystem
 import com.androemu.launcher.model.SystemKind
 import com.androemu.launcher.ui.OnInputAction
+import com.androemu.launcher.ui.components.MenuEntry
+import com.androemu.launcher.ui.components.OverlayMenu
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ViewCarousel
+import androidx.compose.material.icons.filled.Visibility
 import com.androemu.launcher.ui.Routes
 import com.androemu.launcher.ui.components.FocusCard
 import com.androemu.launcher.ui.components.HelpBar
@@ -124,9 +129,11 @@ fun SystemsScreen(nav: NavHostController) {
         nav.navigate(Routes.games(e.system.id))
     }
 
-    OnInputAction { a ->
+    var menu by remember { mutableIntStateOf(0) } // 0 nada, 1 opciones, 2 sistemas visibles
+    OnInputAction(enabled = menu == 0) { a ->
         when (a) {
             InputAction.MENU -> nav.navigate(Routes.settings("root"))
+            InputAction.OPTIONS -> menu = 1
             InputAction.RANDOM -> if (entries.isNotEmpty()) open(entries.random())
             InputAction.PAGE_DOWN -> if (entries.isNotEmpty()) { selected = (selected + 1) % entries.size; runCatching { focusers[selected].requestFocus() } }
             InputAction.PAGE_UP -> if (entries.isNotEmpty()) { selected = (selected - 1 + entries.size) % entries.size; runCatching { focusers[selected].requestFocus() } }
@@ -174,7 +181,34 @@ fun SystemsScreen(nav: NavHostController) {
                     SystemViewStyle.LIST -> VerticalSystems(entries, selected, focusers, compact = true, onFocus = { selected = it }, onOpen = ::open)
                 }
             }
-            HelpBar(listOf("A" to "Abrir", "START" to "Menú", "L/R" to "Sistema", "L3" to "Aleatorio"))
+            HelpBar(listOf("A" to "Abrir", "START" to "Menú", "SELECT" to "Opciones", "L/R" to "Sistema", "L3" to "Aleatorio"))
+        }
+    }
+    when (menu) {
+        1 -> OverlayMenu("Opciones", buildList {
+            add(MenuEntry("Sistemas visibles", "Elegir qué consolas salen en el carrusel", Icons.Filled.Visibility) { menu = 2 })
+            add(MenuEntry("Vista de sistemas", s.systemViewStyle.label, Icons.Filled.ViewCarousel) {
+                val all = SystemViewStyle.entries
+                app.settings.update { it.copy(systemViewStyle = all[(all.indexOf(it.systemViewStyle) + 1) % all.size]) }
+            })
+            current?.let { e ->
+                if (e.system.kind == com.androemu.launcher.model.SystemKind.ROMS) add(MenuEntry("Ajustes de ${e.system.shortName}", "Mando, pantalla, resolución, emulador", Icons.Filled.Tune) {
+                    menu = 0; nav.navigate(Routes.settings("system:${e.system.id}"))
+                })
+            }
+            add(MenuEntry("Reescanear juegos", icon = Icons.Filled.Refresh) { menu = 0; scope.launch { app.library.rescan() } })
+            add(MenuEntry("Ajustes", icon = Icons.Filled.Menu) { menu = 0; nav.navigate(Routes.settings("root")) })
+        }, onDismiss = { menu = 0 })
+        2 -> {
+            val all = lib.systems
+            OverlayMenu("Sistemas visibles", all.map { sys ->
+                val n = lib.games[sys.id]?.size ?: 0
+                val visible = sys.id !in s.hiddenSystems
+                MenuEntry(sys.name, (if (visible) "✓ visible" else "oculto") + if (n == 0 && sys.kind != com.androemu.launcher.model.SystemKind.ANDROID_APPS) " · sin juegos" else " · $n") {
+                    app.settings.update { it.copy(hiddenSystems = if (visible) it.hiddenSystems + sys.id else it.hiddenSystems - sys.id) }
+                }
+            } + MenuEntry("Mostrar todos", icon = Icons.Filled.Visibility) { app.settings.update { it.copy(hiddenSystems = emptySet()) } } +
+                MenuEntry("Listo") { menu = 0 }, onDismiss = { menu = 1 }, subtitle = if (s.hideEmptySystems) "Los sistemas sin juegos se ocultan solos (Ajustes › Sistemas)" else null)
         }
     }
     LaunchedEffect(entries.size) {
