@@ -28,5 +28,5 @@ La BOX solo ve el **adaptador USB de PS2**, como un mando genérico.
 * Así puedes usar cualquier mando Bluetooth que BlueRetro admita (incluidos Wiimotes como mando clásico).
 
 ## Asignar jugadores
-Andro-EMU › Ajustes › **Jugadores y mandos**: Automático (por orden de conexión) o Manual (J1–J4 por mando).
+Andro-EMU › Ajustes › **Jugadores y mandos**: Automático (por orden de conexión) o Manual (J1–J8 por mando).
 Requiere RetroArch 1.17 o posterior.

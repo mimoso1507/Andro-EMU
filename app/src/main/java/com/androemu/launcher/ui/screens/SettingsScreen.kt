@@ -257,7 +257,6 @@ private fun uiPage(c: PageCtx): List<SettingItem> = with(c) {
         SettingItem.Header("Pantalla"),
         SettingItem.Toggle("Pantalla completa (ocultar barras)", s.immersiveMode) { v -> set { it.copy(immersiveMode = v) } },
         SettingItem.Toggle("Mantener pantalla encendida", s.keepScreenOn) { v -> set { it.copy(keepScreenOn = v) } },
-        SettingItem.Toggle("Forzar horizontal", s.forceLandscape) { v -> set { it.copy(forceLandscape = v) } },
     )
 }
 
@@ -517,6 +516,9 @@ private fun soundPage(c: PageCtx): List<SettingItem> = with(c) {
     listOf(
         SettingItem.Toggle("Sonidos de navegación", s.navSounds) { v -> set { it.copy(navSounds = v) } },
         SettingItem.Slider("Volumen", s.navSoundVolume.toFloat(), 0f, 100f, 5f, { "${it.toInt()}%" }) { v -> set { it.copy(navSoundVolume = v.toInt()) } },
+        SettingItem.Toggle("Sonido de cada consola", s.consoleSounds, "Melodía propia de cada consola en el carrusel de mandos") { v -> set { it.copy(consoleSounds = v) } },
+        SettingItem.Slider("Volumen de las consolas", s.consoleSoundVolume.toFloat(), 0f, 100f, 5f, { "${it.toInt()}%" }) { v -> set { it.copy(consoleSoundVolume = v.toInt()) } },
+        SettingItem.Info("Sonidos e imágenes propias", "Pon <id>.ogg/.mp3/.wav (sonido) o <id>.png (imagen del mando) / <id>-consola.png (imagen de la consola) en ${s.configDir}/media/systems/. Ej.: psx.png, snes.ogg"),
     )
 }
 

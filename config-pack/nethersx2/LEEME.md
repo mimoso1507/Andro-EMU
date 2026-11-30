@@ -19,4 +19,16 @@
    (Gran Turismo 4, God of War II, Shadow of the Colossus).
 
 **LAN/Netplay:** NetherSX2 no tiene juego en red. Los juegos de PS2 con multijugador local
-se juegan a pantalla partida en la BOX con varios mandos (activa el multitap en Ajustes › Controles).
+se juegan a pantalla partida en la BOX con varios mandos.
+
+**Multitap (más de 2 jugadores):** Ajustes › Controladores (Controller Settings) › Multitap.
+- Puerto 1: jugadores 1A, 1B, 1C, 1D + el mando del puerto 2 (hasta 5).
+- Puerto 2: el mando del puerto 1 + 2A, 2B, 2C, 2D (hasta 5).
+- Ambos: hasta 8 jugadores.
+Luego asigna cada mando a su ranura en ese mismo menú. Actívalo solo en juegos que lo admiten
+(TimeSplitters 2, Crash Nitro Kart, FIFA, Bomberman Kart…): algunos no arrancan con el multitap puesto.
+
+## ¿Por qué no hay archivo para pegar?
+Este emulador guarda sus ajustes dentro de la app (preferencias internas, base de datos o una carpeta a la que
+otras apps no pueden escribir sin root), así que no hay un archivo que se pueda copiar y pegar de forma segura.
+Sigue los pasos de arriba dentro del emulador: se hace una sola vez.

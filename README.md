@@ -35,7 +35,8 @@ Diseño propio (no usa recursos de ES-DE ni de Batocera).
 - **Discos externos**: pendrive, SD y disco USB/SATA se detectan solos (carpeta `ROMs`, `Juegos`… o sistemas en la raíz). Reescaneo al conectar; los juegos de un disco desconectado conservan favoritos y estadísticas.
 - **Nuevos sistemas**: PS3 (aPS3e, carpeta o ISO), Wii U (Cemu), Windows (Winlator Cmod con accesos `.desktop`). Intenciones de lanzamiento corregidas para PPSSPP, DuckStation, Azahar, DraStic, Eden, Dolphin (TV), MAME4droid y melonDS.
 - **Ajustes de RetroArch por consola y "Por defecto"**: tipo de mando (Wiimote vertical/horizontal, + Nunchuk, Classic, Wiimote real…), proporción, resolución interna (nativa, 2x, 3x, 4x), latencia, partidas, combos… y cualquier clave de `retroarch.cfg` u opción de core. Lo de la consola manda sobre lo global. Andro-EMU genera un `.cfg` por lanzamiento con `#include` de tu `retroarch.cfg` (no lo modifica).
-- **Remapeo de todos los botones** por jugador (J1–J4) para RetroArch, con atajo estilo Nintendo.
+- **Multijugador por consola**: número de jugadores (hasta 8) y multitap de PS1 en el puerto 1, 2 o ambos (SwanStation, PCSX-ReARMed, Beetle PSX) y Super Multitap de SNES. En PS2 se activa dentro de NetherSX2 (guía en el paquete).
+- **Remapeo de todos los botones** por jugador (J1–J8) para RetroArch, con atajo estilo Nintendo.
 - **Teclas rápidas (hotkeys)** estilo Batocera: Home (o Select) + botón para salir, guardar, cargar, menú, avance rápido…, configurables; guía para emuladores aparte en `config-pack/mandos/hotkeys.md`.
 - **Jugadores y mandos**: automático por orden de conexión o manual J1–J4 (reserva de mandos de RetroArch 1.17+).
 - **Netplay**: "Jugar en red (anfitrión)" en las opciones de cada juego, con IP de la BOX, auto-anfitrión y **kit** (`netplay-kit.zip`) con `.bat` para laptops Windows, guía para el celular y enlaces oficiales de la misma versión de RetroArch.

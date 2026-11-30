@@ -18,3 +18,8 @@
 
 4. La primera vez cada juego compila (PPU/SPU): puede tardar varios minutos. Es normal.
 5. La compatibilidad en Mali-G610 es limitada: prueba juegos 2D y de PS3 "ligeros" primero.
+
+## ¿Por qué no hay archivo para pegar?
+Este emulador guarda sus ajustes dentro de la app (preferencias internas, base de datos o una carpeta a la que
+otras apps no pueden escribir sin root), así que no hay un archivo que se pueda copiar y pegar de forma segura.
+Sigue los pasos de arriba dentro del emulador: se hace una sola vez.

@@ -110,6 +110,8 @@ fun systemColor(system: GameSystem): Color {
     return parseColor(pack?.pack?.systems?.get(system.id)?.color) ?: parseColor(system.color) ?: LocalLook.current.palette.primary
 }
 
+private val carouselStyles = setOf(SystemViewStyle.CONTROLLERS, SystemViewStyle.CONSOLES)
+
 @Composable
 fun SystemsScreen(nav: NavHostController) {
     val app = LocalApp.current
@@ -135,8 +137,8 @@ fun SystemsScreen(nav: NavHostController) {
             InputAction.MENU -> nav.navigate(Routes.settings("root"))
             InputAction.OPTIONS -> menu = 1
             InputAction.RANDOM -> if (entries.isNotEmpty()) open(entries.random())
-            InputAction.PAGE_DOWN -> if (entries.isNotEmpty()) { selected = (selected + 1) % entries.size; runCatching { focusers[selected].requestFocus() } }
-            InputAction.PAGE_UP -> if (entries.isNotEmpty()) { selected = (selected - 1 + entries.size) % entries.size; runCatching { focusers[selected].requestFocus() } }
+            InputAction.PAGE_DOWN -> if (entries.isNotEmpty()) { selected = (selected + 1) % entries.size; if (s.systemViewStyle !in carouselStyles) runCatching { focusers[selected].requestFocus() } }
+            InputAction.PAGE_UP -> if (entries.isNotEmpty()) { selected = (selected - 1 + entries.size) % entries.size; if (s.systemViewStyle !in carouselStyles) runCatching { focusers[selected].requestFocus() } }
             else -> Unit
         }
     }
@@ -175,6 +177,10 @@ fun SystemsScreen(nav: NavHostController) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (entries.isEmpty()) EmptyLibrary(nav) { scope.launch { hasAccess = hasStorageAccess(context); app.library.rescan() } }
                 else when (s.systemViewStyle) {
+                    SystemViewStyle.CONTROLLERS, SystemViewStyle.CONSOLES -> ControllerCarousel(
+                        entries, selected, focusers.getOrNull(0), consoles = s.systemViewStyle == SystemViewStyle.CONSOLES,
+                        onFocus = { selected = it }, onOpen = ::open,
+                    )
                     SystemViewStyle.CAROUSEL -> Carousel(entries, selected, focusers, onFocus = { selected = it }, onOpen = ::open)
                     SystemViewStyle.VERTICAL -> VerticalSystems(entries, selected, focusers, onFocus = { selected = it }, onOpen = ::open)
                     SystemViewStyle.GRID -> GridSystems(entries, selected, focusers, onFocus = { selected = it }, onOpen = ::open)
@@ -211,8 +217,11 @@ fun SystemsScreen(nav: NavHostController) {
                 MenuEntry("Listo") { menu = 0 }, onDismiss = { menu = 1 }, subtitle = if (s.hideEmptySystems) "Los sistemas sin juegos se ocultan solos (Ajustes › Sistemas)" else null)
         }
     }
-    LaunchedEffect(entries.size) {
-        if (entries.isNotEmpty()) runCatching { focusers[selected.coerceIn(0, entries.size - 1)].requestFocus() }
+    LaunchedEffect(entries.size, s.systemViewStyle) {
+        if (entries.isNotEmpty()) runCatching {
+            if (s.systemViewStyle in carouselStyles) focusers[0].requestFocus()
+            else focusers[selected.coerceIn(0, entries.size - 1)].requestFocus()
+        }
     }
 }
 

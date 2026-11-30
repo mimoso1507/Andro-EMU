@@ -19,3 +19,8 @@
 ## Mandos
 Winlator Cmod: Ajustes › Controladores de entrada › activa "Mando XInput" y asigna tu mando.
 El DS4 funciona directamente como mando de Xbox.
+
+## ¿Por qué no hay archivo para pegar?
+Este emulador guarda sus ajustes dentro de la app (preferencias internas, base de datos o una carpeta a la que
+otras apps no pueden escribir sin root), así que no hay un archivo que se pueda copiar y pegar de forma segura.
+Sigue los pasos de arriba dentro del emulador: se hace una sola vez.

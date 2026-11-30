@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía Andro-EMU X5 Pro</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink:#1d1d22; --dim:#5b5b66; --line:#d9d9e0; --accent:#5b46c9; --soft:#f2f0fb; --warn:#fff5e0; --warnline:#e8b54a; --ok:#e9f7ee; --okline:#4caf6a; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", "Noto Sans", Arial, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 6px; letter-spacing: -0.5px; }
+  h2 { font-size: 15pt; margin: 22px 0 8px; padding: 6px 10px; background: var(--accent); color: #fff; border-radius: 6px; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 16px 0 6px; color: var(--accent); break-after: avoid; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+  h4 { font-size: 10.5pt; margin: 10px 0 4px; break-after: avoid; }
+  p { margin: 4px 0 6px; }
+  ol, ul { margin: 4px 0 8px; padding-left: 26px; }
+  li { margin: 2px 0; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: #f1f1f4; padding: 0 3px; border-radius: 3px; word-break: break-all; }
+  a { color: var(--accent); text-decoration: none; word-break: break-all; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.2pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+  .cover .tag { color: var(--accent); font-weight: bold; letter-spacing: 2px; font-size: 10pt; }
+  .cover .sub { font-size: 13pt; color: var(--dim); margin-bottom: 26px; }
+  .box { border-left: 4px solid var(--accent); background: var(--soft); padding: 8px 10px; border-radius: 4px; margin: 8px 0; break-inside: avoid; }
+  .warn { border-left-color: var(--warnline); background: var(--warn); }
+  .ok { border-left-color: var(--okline); background: var(--ok); }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+  .card h3 { margin-top: 4px; }
+  .kv { display: grid; grid-template-columns: 30mm 1fr; gap: 2px 8px; font-size: 9.4pt; }
+  .kv b { color: var(--dim); font-weight: 600; }
+  .step { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: bold; font-size: 9pt; text-align: center; margin-right: 4px; }
+  .toc li { margin: 3px 0; }
+  .small { font-size: 8.8pt; color: var(--dim); }
+  .page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="tag">ANDRO-EMU · GUÍA PASO A PASO</div>
+  <h1>Todo listo en tu X5 Pro</h1>
+  <div class="sub">Descargas, instalación y configuración en orden, por consola y emulador.<br>Rockchip RK3588S · Mali-G610 · 8 GB RAM · Android 12</div>
+  <div class="box">
+    <b>Antes de empezar</b>
+    <ul>
+      <li>Andro-EMU <b>no incluye juegos (ROMs), BIOS ni claves</b>. Usa copias de tus propios juegos y consolas.</li>
+      <li>Los emuladores se descargan siempre de su <b>web oficial o Google Play</b>. Los enlaces de esta guía son esos.</li>
+      <li>Sigue los pasos en orden. Lo que va dentro de cada emulador se hace <b>una sola vez</b>.</li>
+    </ul>
+  </div>
+  <h3>Contenido</h3>
+  <ol class="toc">
+    <li>Preparar la BOX</li>
+    <li>Descargar el paquete de Andro-EMU</li>
+    <li>Instalar Andro-EMU</li>
+    <li>Carpetas de juegos y BIOS</li>
+    <li>Mandos, botones y teclas rápidas</li>
+    <li>RetroArch (consolas retro)</li>
+    <li>Emuladores aparte, uno por uno</li>
+    <li>Comprobar BIOS</li>
+    <li>Multijugador y juego en red</li>
+    <li>Apariencia: carruseles, temas y sonidos</li>
+    <li>Problemas frecuentes</li>
+  </ol>
+</section>
+
+<h2>1. Preparar la BOX</h2>
+<ol>
+  <li>Conecta la BOX a internet (mejor por cable de red) y a la TV por HDMI.</li>
+  <li>Instala desde Google Play un explorador de archivos con acceso a <code>Android/data</code>, por ejemplo <b>X-plore File Manager</b> o <b>MiXplorer</b>. Lo usarás para copiar archivos de configuración.</li>
+  <li>Permite instalar apps de fuera de Play: <b>Ajustes de Android › Seguridad / Apps › Instalar apps desconocidas</b> y activa tu explorador y tu navegador.</li>
+  <li>Si usas el disco SATA o un pendrive, conéctalo ahora y crea en él una carpeta <code>ROMs</code>.</li>
+</ol>
+
+<h2>2. Descargar el paquete de Andro-EMU</h2>
+<p>Todo está en un solo archivo en la página de versiones del repositorio:</p>
+<div class="box"><a href="https://github.com/mimoso1507/Andro-EMU/releases/tag/apk-main">github.com/mimoso1507/Andro-EMU/releases/tag/apk-main</a><br>
+Descarga <b>Andro-EMU-todo.zip</b> y descomprímelo en <code>Download/Andro-EMU</code>.</div>
+<table>
+  <tr><th>Dentro del zip</th><th>Para qué sirve</th></tr>
+  <tr><td><code>Andro-EMU-release.apk</code></td><td>La app que instalas.</td></tr>
+  <tr><td><code>Andro-EMU-debug.apk</code></td><td>Misma app con información para buscar fallos. Solo si algo va mal.</td></tr>
+  <tr><td><code>config-pack/</code></td><td>Configuraciones y guías por emulador (Dolphin, PPSSPP, Azahar, Eden, RetroArch…).</td></tr>
+  <tr><td><code>Andro-EMU-descargas.html</code></td><td>Página con los enlaces oficiales y el comprobador de BIOS por MD5. Ábrela en el navegador.</td></tr>
+  <tr><td><code>Guia-Andro-EMU-X5Pro.pdf</code></td><td>Esta guía.</td></tr>
+</table>
+
+<h2>3. Instalar Andro-EMU</h2>
+<ol>
+  <li>Abre <code>Andro-EMU-release.apk</code> desde tu explorador e instala.</li>
+  <li>Al abrir Andro-EMU, pulsa <b>Dar acceso</b> y permite el acceso a todos los archivos. Sin esto no ve tus juegos.</li>
+  <li>Opcional: pulsa el botón <b>Inicio</b> del mando a distancia y elige <b>Andro-EMU como pantalla de inicio</b> para que la BOX arranque directo en él.</li>
+  <li>La app funciona solo en horizontal. Para salir de un menú usa el botón Atrás del mando (B o Círculo).</li>
+</ol>
+
+<h2>4. Carpetas de juegos y BIOS</h2>
+<p>Dentro de <code>ROMs</code> (en la memoria interna, el pendrive o el disco SATA) crea una carpeta por consola. Andro-EMU detecta solo el disco o pendrive cuando lo conectas.</p>
+<table>
+  <tr><th>Consola</th><th>Carpeta</th><th>Emulador que usa Andro-EMU</th></tr>
+  <tr><td>NES / Famicom</td><td><code>ROMs/nes</code></td><td>RetroArch (FCEUmm)</td></tr>
+  <tr><td>Super Nintendo</td><td><code>ROMs/snes</code></td><td>RetroArch (Snes9x)</td></tr>
+  <tr><td>Nintendo 64</td><td><code>ROMs/n64</code></td><td>RetroArch (Mupen64Plus-Next)</td></tr>
+  <tr><td>Game Boy / Color / Advance</td><td><code>ROMs/gb</code>, <code>gbc</code>, <code>gba</code></td><td>RetroArch (Gambatte, mGBA)</td></tr>
+  <tr><td>Nintendo DS</td><td><code>ROMs/nds</code></td><td>RetroArch (melonDS) o DraStic</td></tr>
+  <tr><td>Nintendo 3DS</td><td><code>ROMs/n3ds</code></td><td>Azahar</td></tr>
+  <tr><td>GameCube / Wii</td><td><code>ROMs/gc</code>, <code>ROMs/wii</code></td><td>Dolphin</td></tr>
+  <tr><td>Wii U</td><td><code>ROMs/wiiu</code></td><td>Cemu (experimental)</td></tr>
+  <tr><td>Switch</td><td><code>ROMs/switch</code></td><td>Eden</td></tr>
+  <tr><td>Master System / Mega Drive / 32X / Game Gear</td><td><code>mastersystem</code>, <code>megadrive</code>, <code>sega32x</code>, <code>gamegear</code></td><td>RetroArch (Genesis Plus GX, PicoDrive)</td></tr>
+  <tr><td>Mega-CD / Saturn</td><td><code>ROMs/segacd</code>, <code>ROMs/saturn</code></td><td>RetroArch (Genesis Plus GX, Yaba Sanshiro)</td></tr>
+  <tr><td>Dreamcast</td><td><code>ROMs/dreamcast</code></td><td>RetroArch (Flycast) o Redream</td></tr>
+  <tr><td>PlayStation</td><td><code>ROMs/psx</code></td><td>RetroArch (SwanStation) o DuckStation</td></tr>
+  <tr><td>PlayStation 2</td><td><code>ROMs/ps2</code></td><td>NetherSX2</td></tr>
+  <tr><td>PlayStation 3</td><td><code>ROMs/ps3</code></td><td>aPS3e</td></tr>
+  <tr><td>PSP</td><td><code>ROMs/psp</code></td><td>PPSSPP</td></tr>
+  <tr><td>Arcade / Neo Geo</td><td><code>ROMs/arcade</code>, <code>ROMs/neogeo</code></td><td>RetroArch (FBNeo) o MAME4droid</td></tr>
+  <tr><td>PC Engine, Atari, MSX, C64, DOS, ScummVM</td><td><code>pcengine</code>, <code>atari2600</code>, <code>msx</code>, <code>c64</code>, <code>dos</code>, <code>scummvm</code></td><td>RetroArch</td></tr>
+  <tr><td>Juegos de Windows</td><td><code>ROMs/windows</code></td><td>Winlator Cmod (accesos <code>.desktop</code>)</td></tr>
+</table>
+<p><b>BIOS:</b> cópialas de tus consolas a <code>Andro-EMU/bios/</code>. Andro-EMU las busca ahí y en la carpeta <code>system</code> de RetroArch. Imágenes y vídeos propios: <code>ROMs/&lt;consola&gt;/media/covers</code> y <code>media/videos</code> con el mismo nombre que el juego.</p>
+
+<h2>5. Mandos, botones y teclas rápidas</h2>
+<h4>Emparejar</h4>
+<ul>
+  <li><b>DualShock 4:</b> mantén Share + PS hasta que parpadee rápido, luego Andro-EMU › Ajustes › Mandos Bluetooth.</li>
+  <li><b>Joy-Con:</b> botón SYNC del riel. Android ve cada Joy-Con como un mando: úsalos en horizontal, uno por jugador.</li>
+  <li><b>Mandos PS3 genéricos:</b> por cable USB o con tu BlueRetro (modo PS2, DualShock 2 analógico).</li>
+  <li><b>Wiimotes reales:</b> Mayflash DolphinBar en modo 4. En Dolphin: Wii Remote 1–4 › "Wii Remote real".</li>
+</ul>
+<h4>Ajustar en Andro-EMU (Ajustes › RetroArch: Por defecto)</h4>
+<ol>
+  <li><b>Jugadores y mandos:</b> Automático (por orden de conexión) o Manual (eliges qué mando es cada jugador, hasta 8).</li>
+  <li><b>Remapear botones › Mapear pulsando botones:</b> mantén un botón 4 s en el mando que quieres configurar y pulsa cada botón que te pide. Mantén 2 s para saltar uno. "Aceptar" guarda aunque no termines (te pide confirmar); "Cancelar" sale sin guardar.</li>
+  <li><b>Teclas rápidas:</b> base <b>Home</b> (si tu mando no tiene Home, elige Select).</li>
+</ol>
+<table>
+  <tr><th>Combinación</th><th>Acción</th><th>Combinación</th><th>Acción</th></tr>
+  <tr><td>Home + Start</td><td>Salir del juego</td><td>Home + △ / Y</td><td>Menú de RetroArch</td></tr>
+  <tr><td>Home + R1</td><td>Guardar partida</td><td>Home + L1</td><td>Cargar partida</td></tr>
+  <tr><td>Home + ◄ / ►</td><td>Cambiar ranura</td><td>Home + R2</td><td>Avance rápido</td></tr>
+  <tr><td>Home + L2</td><td>Rebobinar</td><td>Home + ✕ / A</td><td>Pausa</td></tr>
+  <tr><td>Home + ○ / B</td><td>Reiniciar</td><td>Home + □ / X</td><td>Captura</td></tr>
+  <tr><td>Home + ▼</td><td>Cambiar disco</td><td>Home + ▲</td><td>Netplay: hospedar</td></tr>
+</table>
+<p class="small">Estas teclas rápidas valen para RetroArch. Para los emuladores aparte, mira <code>config-pack/mandos/hotkeys.md</code>.</p>
+
+<h2>6. RetroArch (consolas retro)</h2>
+<div class="card">
+  <h3><span class="step">1</span> Descargar</h3>
+  <div class="kv"><b>Web oficial</b><a href="https://www.retroarch.com/?page=platforms">retroarch.com/?page=platforms</a><b>Versión</b><span>Android <b>64 bits (aarch64)</b>. Instala el APK.</span></div>
+  <h3><span class="step">2</span> Descargar los cores</h3>
+  <p>RetroArch › Menú principal › <b>Actualizador en línea › Descargador de cores</b>:</p>
+  <table>
+    <tr><th>Consola</th><th>Core</th><th>Resolución recomendada</th></tr>
+    <tr><td>NES, SNES, Mega Drive, GB, GBA</td><td>FCEUmm, Snes9x, Genesis Plus GX, Gambatte, mGBA</td><td>Nativa + run-ahead 1 frame</td></tr>
+    <tr><td>PlayStation</td><td>SwanStation (y PCSX-ReARMed para Netplay)</td><td>4x</td></tr>
+    <tr><td>Nintendo 64</td><td>Mupen64Plus-Next</td><td>2x</td></tr>
+    <tr><td>Dreamcast</td><td>Flycast</td><td>3x</td></tr>
+    <tr><td>PSP</td><td>PPSSPP</td><td>3x</td></tr>
+    <tr><td>Arcade / Neo Geo</td><td>FBNeo</td><td>Nativa</td></tr>
+    <tr><td>Saturn</td><td>Yaba Sanshiro</td><td>Nativa</td></tr>
+    <tr><td>DS</td><td>melonDS</td><td>2x</td></tr>
+  </table>
+  <p>Después: <b>Actualizador en línea › Actualizar archivos de autoconfiguración</b> (reconoce tus mandos).</p>
+  <h3><span class="step">3</span> BIOS</h3>
+  <p>Copia tus BIOS a la carpeta <code>system</code> de RetroArch (RetroArch › Ajustes › Directorio › Sistema/BIOS te dice cuál es) o a <code>Andro-EMU/bios</code>. Comprueba con el paso 8.</p>
+  <h3><span class="step">4</span> Ajustes de la X5 Pro</h3>
+  <p>En Andro-EMU: <b>Ajustes › RetroArch: Por defecto › "Ajustes recomendados X5 Pro"</b>. Aplica Vulkan, VSync, combos de menú y salida, y la resolución de cada consola. Tu <code>retroarch.cfg</code> no se modifica.</p>
+  <p class="small">Sin Andro-EMU: en RetroArch, Configuración › Cargar configuración › <code>config-pack/retroarch/retroarch-x5pro.cfg</code>.</p>
+  <h3><span class="step">5</span> Por consola (opcional)</h3>
+  <p>En el carrusel, sobre una consola pulsa <b>Select › Ajustes de &lt;consola&gt;</b>: emulador, tipo de mando (Wiimote, Nunchuk…), proporción, resolución, jugadores y multitap.</p>
+</div>
+
+<h2 class="page-break">7. Emuladores aparte, uno por uno</h2>
+<div class="box warn"><b>Siempre igual:</b> instala el emulador, <b>ábrelo una vez</b> (crea sus carpetas), ciérralo y luego copia la configuración o ajusta los menús. Haz copia de cualquier archivo que vayas a reemplazar.</div>
+
+<div class="card">
+  <h3>PPSSPP · PSP</h3>
+  <div class="kv"><b>Descarga</b><span>Google Play "PPSSPP" o <a href="https://www.ppsspp.org/download/">ppsspp.org/download</a></span>
+  <b>BIOS</b><span>No necesita.</span>
+  <b>Configuración</b><span><span class="step">archivo listo</span> Copia <code>config-pack/ppsspp/ppsspp.ini</code> a <code>PSP/SYSTEM/ppsspp.ini</code> (en la carpeta que eligió PPSSPP).</span>
+  <b>Resultado</b><span>Vulkan, resolución 3x, multihilo.</span></div>
+</div>
+
+<div class="card">
+  <h3>DuckStation · PlayStation (alternativa a RetroArch)</h3>
+  <div class="kv"><b>Descarga</b><span>Google Play "DuckStation" · <a href="https://www.duckstation.org/">duckstation.org</a></span>
+  <b>BIOS</b><span><code>scph5501.bin</code> (u otra de tu consola). DuckStation te pide la carpeta al empezar.</span>
+  <b>Configuración</b><span>En sus menús (guarda los ajustes dentro de la app):</span></div>
+  <ul>
+    <li>Gráficos: Renderizador <b>Vulkan</b>, escala <b>4x</b>, <b>PGXP activado</b>, entrelazado adaptativo.</li>
+    <li>Controles: <b>DualShock analógico</b>. Para 3–4 jugadores: Multitap puerto 1.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>NetherSX2 · PlayStation 2</h3>
+  <div class="kv"><b>Descarga</b><span><a href="https://github.com/Trixarian/NetherSX2-classic/releases">github.com/Trixarian/NetherSX2-classic/releases</a></span>
+  <b>BIOS</b><span>La BIOS de tu PS2. Se elige al abrirlo la primera vez.</span>
+  <b>Configuración</b><span>En sus menús:</span></div>
+  <table>
+    <tr><th>Opción</th><th>Valor</th><th>Opción</th><th>Valor</th></tr>
+    <tr><td>Renderizador</td><td>Vulkan</td><td>Resolución</td><td>2x (720p); juegos ligeros 3x</td></tr>
+    <tr><td>Hilo MTVU</td><td>Activado</td><td>EE Cycle Rate / Skip</td><td>0 / 0</td></tr>
+    <tr><td>Precisión de mezcla</td><td>Básica</td><td>Latencia de audio</td><td>60–80 ms</td></tr>
+  </table>
+  <p><b>Más de 2 jugadores:</b> Ajustes › Controladores › Multitap (puerto 1, 2 o ambos) y asigna cada mando a su ranura (1A, 1B…).</p>
+</div>
+
+<div class="card">
+  <h3>Dolphin · GameCube y Wii</h3>
+  <div class="kv"><b>Descarga</b><span>Google Play "Dolphin Emulator" o versión de desarrollo en <a href="https://dolphin-emu.org/download/">dolphin-emu.org/download</a></span>
+  <b>BIOS</b><span>No necesita.</span>
+  <b>Configuración</b><span><span class="step">archivo listo</span> Dolphin › Configuración › Datos de usuario › <b>Importar datos de usuario</b> › <code>config-pack/dolphin/dolphin-x5pro.zip</code>. Reemplaza la configuración de Dolphin.</span>
+  <b>Mandos de Wii</b><span>Controles › Wii Remote 1–4 › Perfil: "Andro-EMU Wiimote + Nunchuk" (juegos 3D), "Wiimote horizontal" (clásicos), "Classic Controller", o "Wii Remote real" con la DolphinBar.</span></div>
+</div>
+
+<div class="card">
+  <h3>Azahar · Nintendo 3DS</h3>
+  <div class="kv"><b>Descarga</b><span><a href="https://azahar-emu.org/">azahar-emu.org</a></span>
+  <b>BIOS</b><span>No necesita. Juegos descifrados (.3ds, .cci, .cxi).</span>
+  <b>Configuración</b><span><span class="step">archivo listo</span> Copia <code>config-pack/azahar/config/config.ini</code> a <code>&lt;carpeta de usuario de Azahar&gt;/config/config.ini</code>.</span>
+  <b>Resultado</b><span>Vulkan, 2x, shaders asíncronos, pantalla grande + pequeña.</span></div>
+</div>
+
+<div class="card">
+  <h3>Eden · Nintendo Switch</h3>
+  <div class="kv"><b>Descarga</b><span><a href="https://eden-emu.dev/">eden-emu.dev</a></span>
+  <b>Archivos</b><span><code>prod.keys</code> y firmware de <b>tu</b> Switch: Eden › Ajustes › Instalar claves / Instalar firmware.</span>
+  <b>Configuración</b><span><span class="step">archivo listo</span> Copia <code>config-pack/eden/config/config.ini</code> a <code>Android/data/&lt;paquete de Eden&gt;/files/config/config.ini</code> con X-plore o MiXplorer.</span>
+  <b>Resultado</b><span>Vulkan, 1x, GPU normal, shaders asíncronos, modo TV.</span>
+  <b>Mandos</b><span>Joy-Con suelto: "Joy-Con único". DS4: "Pro Controller".</span></div>
+  <div class="box warn">La Mali-G610 es justa para Switch: empieza por juegos 2D o ligeros.</div>
+</div>
+
+<div class="card">
+  <h3>aPS3e · PlayStation 3</h3>
+  <div class="kv"><b>Descarga</b><span><a href="https://github.com/aenu1/aps3e/releases">github.com/aenu1/aps3e/releases</a></span>
+  <b>Firmware</b><span><code>PS3UPDAT.PUP</code> oficial y gratuito de la web de PlayStation. aPS3e › Instalar firmware.</span>
+  <b>Configuración</b><span>En sus menús: Vulkan, escala 100 %, PPU y SPU "LLVM recompiler", 2 hilos SPU, bloques SPU Mega, shaders asíncronos.</span>
+  <b>Juegos</b><span>Carpeta con <code>PS3_GAME</code> o ISO en <code>ROMs/ps3</code>. La primera vez tarda en compilar: es normal.</span></div>
+</div>
+
+<div class="card">
+  <h3>Cemu · Wii U (experimental)</h3>
+  <div class="kv"><b>Descarga</b><span><a href="https://github.com/SSimco/Cemu/releases">github.com/SSimco/Cemu/releases</a></span>
+  <b>Archivos</b><span><code>keys.txt</code> de tu Wii U solo para juegos cifrados (.wud/.wux).</span>
+  <b>Configuración</b><span>En sus menús: Vulkan, resolución 1x.</span></div>
+</div>
+
+<div class="card">
+  <h3>Winlator Cmod · Juegos de Windows</h3>
+  <div class="kv"><b>Descarga</b><span><a href="https://github.com/coffincolors/winlator/releases">github.com/coffincolors/winlator/releases</a></span>
+  <b>Contenedor</b><span>1280x720, VirGL (DX9) o DXVK 1.10.x + Vulkan (DX10/11), Box64 "Performance", núcleos 4–7, 2048 MB de vídeo, audio ALSA.</span>
+  <b>Para Andro-EMU</b><span>Crea el acceso del juego en Winlator › ⋮ › Exportar acceso (<code>.desktop</code>) y cópialo a <code>ROMs/windows</code>.</span>
+  <b>Mandos</b><span>Ajustes › Controladores de entrada › "Mando XInput".</span></div>
+</div>
+
+<div class="card">
+  <h3>Otros (opcionales)</h3>
+  <table>
+    <tr><th>Emulador</th><th>Descarga</th><th>Ajuste clave</th></tr>
+    <tr><td>Redream (Dreamcast)</td><td><a href="https://redream.io/download">redream.io/download</a></td><td>Resolución 3x–4x</td></tr>
+    <tr><td>Flycast (Dreamcast/Naomi)</td><td>Google Play o <a href="https://github.com/flyinghead/flycast/releases">github.com/flyinghead/flycast</a></td><td>Vulkan, 1440p</td></tr>
+    <tr><td>MAME4droid 2024 (Arcade)</td><td><a href="https://github.com/seleuco/MAME4droid-2024/releases">github.com/seleuco/MAME4droid-2024</a></td><td>Romset de la misma versión de MAME</td></tr>
+    <tr><td>DraStic (DS)</td><td>Google Play (de pago)</td><td>Una pantalla + cambio, alta resolución</td></tr>
+    <tr><td>melonDS (DS)</td><td><a href="https://github.com/rafaelvcaetano/melonDS-android/releases">github.com/rafaelvcaetano/melonDS-android</a></td><td>OpenGL, escala 3x</td></tr>
+  </table>
+</div>
+
+<h2>8. Comprobar BIOS</h2>
+<ol>
+  <li>Andro-EMU › Ajustes › <b>BIOS</b>: lista cada BIOS con <b>Correcta</b>, <b>MD5 distinto</b>, <b>Encontrada</b> o <b>Falta</b>.</li>
+  <li>También puedes abrir <code>Andro-EMU-descargas.html</code> en la PC o el celular y arrastrar tus BIOS para comprobar su MD5 (no se suben a ningún sitio).</li>
+</ol>
+<table>
+  <tr><th>Consola</th><th>Archivo</th><th>¿Obligatoria?</th></tr>
+  <tr><td>PlayStation</td><td><code>scph5501.bin</code> (u otra scph)</td><td>Sí</td></tr>
+  <tr><td>PlayStation 2</td><td>BIOS de tu PS2</td><td>Sí (se elige en NetherSX2)</td></tr>
+  <tr><td>PlayStation 3</td><td><code>PS3UPDAT.PUP</code></td><td>Sí (oficial, gratis)</td></tr>
+  <tr><td>Dreamcast</td><td><code>dc/dc_boot.bin</code></td><td>Sí en Flycast</td></tr>
+  <tr><td>Mega-CD</td><td><code>bios_CD_U.bin</code> / <code>_E</code> / <code>_J</code></td><td>Sí</td></tr>
+  <tr><td>Neo Geo</td><td><code>neogeo.zip</code></td><td>Sí</td></tr>
+  <tr><td>Switch</td><td><code>prod.keys</code> + firmware</td><td>Sí (en Eden)</td></tr>
+  <tr><td>Saturn, GBA, DS, FDS, PC Engine CD</td><td><code>saturn_bios.bin</code>, <code>gba_bios.bin</code>, <code>bios7/9.bin</code>, <code>disksys.rom</code>, <code>syscard3.pce</code></td><td>Opcionales o solo para algunos juegos</td></tr>
+</table>
+
+<h2>9. Multijugador y juego en red</h2>
+<h4>En la BOX con varios mandos</h4>
+<ul>
+  <li>Ajustes de cada consola › <b>Multijugador</b>: número de jugadores (hasta 8).</li>
+  <li><b>PlayStation:</b> Multitap en puerto 1, 2 o ambos (hasta 5 u 8 jugadores). Solo en juegos que lo admiten (Crash Team Racing, Crash Bash…).</li>
+  <li><b>Super Nintendo:</b> Super Multitap en el puerto 2 (hasta 5).</li>
+  <li><b>PlayStation 2:</b> se activa dentro de NetherSX2 (sección 7).</li>
+  <li><b>GameCube / Wii:</b> 4 mandos sin adaptador.</li>
+</ul>
+<h4>En red con laptops (Windows) y celulares</h4>
+<ol>
+  <li>Todos usan <b>RetroArch con el mismo core y la misma versión del juego</b> (Andro-EMU › Netplay te dice cuál).</li>
+  <li>En la BOX: sobre el juego, Select › <b>Jugar en red (anfitrión)</b>. Te muestra la IP y el puerto.</li>
+  <li>Crea el <b>kit para laptops</b> desde ese menú (<code>netplay-kit.zip</code>): trae un <code>.bat</code> por juego que se conecta solo a la BOX.</li>
+  <li>En el celular: RetroArch › Netplay › Conectar a anfitrión, con la IP de la BOX.</li>
+</ol>
+<div class="box warn">PS2, Switch, 3DS y Wii en Android no tienen juego en red compatible con PC. Juégalos a pantalla partida en la BOX.</div>
+
+<h2>10. Apariencia: carruseles, temas y sonidos</h2>
+<ul>
+  <li>En la pantalla de consolas pulsa <b>Select › Vista de sistemas</b>: Carrusel de mandos, Carrusel de consolas, carrusel horizontal, vertical, cuadrícula o lista.</li>
+  <li>Ajustes › Temas: 12 temas de serie (incluye "Mandos clásicos" y "Consolas clásicas"), editor de colores, letra y tamaños, exportar e importar.</li>
+  <li>Ajustes › Sonido: sonidos de navegación y <b>melodía de cada consola</b>, con su volumen.</li>
+  <li>Imágenes o sonidos propios: en <code>Andro-EMU/media/systems/</code> pon <code>&lt;consola&gt;.png</code> (mando), <code>&lt;consola&gt;-consola.png</code> (consola) y <code>&lt;consola&gt;.ogg</code> (sonido). Ejemplo: <code>psx.png</code>, <code>snes-consola.png</code>, <code>n64.ogg</code>.</li>
+</ul>
+
+<h2>11. Problemas frecuentes</h2>
+<table>
+  <tr><th>Problema</th><th>Solución</th></tr>
+  <tr><td>Andro-EMU no ve mis juegos</td><td>Dale acceso a archivos y revisa que la carpeta se llame como en la sección 4. Select › Reescanear juegos.</td></tr>
+  <tr><td>Un juego va lento</td><td>Baja la resolución interna de esa consola (Ajustes de la consola o en el emulador).</td></tr>
+  <tr><td>Tirones la primera vez</td><td>Normal: se compilan shaders. Con la compilación asíncrona activada desaparecen pronto.</td></tr>
+  <tr><td>El mando no responde en un juego</td><td>Revisa que el multitap esté desactivado si el juego no lo usa; reasigna en Jugadores y mandos.</td></tr>
+  <tr><td>No puedo copiar en Android/data</td><td>Usa X-plore o MiXplorer, o conecta la BOX a la PC por USB.</td></tr>
+  <tr><td>Una BIOS sale "MD5 distinto"</td><td>Es otra versión o está dañada. Vuelve a copiarla de tu consola.</td></tr>
+  <tr><td>RetroArch no aplica los ajustes</td><td>Ajustes › RetroArch: Por defecto › "Aplicar ajustes de Andro-EMU" activado y RetroArch 1.17 o posterior.</td></tr>
+</table>
+<p class="small">Andro-EMU · guía generada el 30 de noviembre de 2026. Los valores de rendimiento son un punto de partida: cada juego es distinto.</p>
+</body>
+</html>

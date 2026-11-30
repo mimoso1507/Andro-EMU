@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tune
 import com.androemu.launcher.data.BuiltInEmulators
+import com.androemu.launcher.data.Multitap
 import com.androemu.launcher.data.PlayerAssign
 import com.androemu.launcher.data.RaCatalog
 import com.androemu.launcher.data.RaProfile
@@ -69,7 +70,8 @@ private fun profileItems(
 
     RaCatalog.sections.forEach { section ->
         if (section != "Vídeo") add(SettingItem.Header(section))
-        RaCatalog.all.filter { it.section == section }.forEach { opt ->
+        // En cada consola el número de jugadores está en la sección Multijugador.
+        RaCatalog.all.filter { it.section == section && !(parent != null && it.key == "input_max_users") }.forEach { opt ->
             add(SettingItem.Choice<String?>(
                 opt.label, prof.cfg[opt.key],
                 listOf<Pair<String?, String>>(null to inheritLabel) + opt.options.map { it.first to it.second },
@@ -151,6 +153,12 @@ internal fun systemPage(c: PageCtx, id: String): List<SettingItem> = with(c) {
             set { it.copy(systemEmulator = if (v == null) it.systemEmulator - sys.id else it.systemEmulator + (sys.id to v)) }
         })
         val chosen = s.systemEmulator[sys.id]?.let { cid -> options.firstOrNull { it.id == cid } }
+        if (sys.id == "ps2") {
+            add(SettingItem.Header("Multijugador"))
+            add(SettingItem.Info("Multitap de PS2 (puerto 1, 2 o ambos)",
+                "NetherSX2 no deja que otra app le cambie los ajustes, así que se elige dentro del emulador: Ajustes › Controladores (Controller Settings) › Multitap. " +
+                    "Puerto 1 = jugadores 1 a 4 en el puerto 1; Puerto 2 = jugadores 1, 2 a 5; Ambos = hasta 8. Luego asigna cada mando a su puerto (1A, 1B, 1C…) en ese mismo menú."))
+        }
         if (sys.retroarchCores.isEmpty()) {
             add(SettingItem.Info("Sin core de RetroArch", "Este sistema usa un emulador aparte: se configura dentro del emulador (ver el paquete de configuraciones)."))
             return@buildList
@@ -159,6 +167,24 @@ internal fun systemPage(c: PageCtx, id: String): List<SettingItem> = with(c) {
             add(SettingItem.Info("Emulador aparte elegido", "Estos ajustes solo se aplican al lanzar con RetroArch."))
         }
         val core = chosen?.core ?: sys.retroarchCores.first()
+
+        add(SettingItem.Header("Multijugador"))
+        val gUsers = s.raGlobal.cfg["input_max_users"]
+        add(SettingItem.Choice<String?>(
+            "Jugadores", prof.cfg["input_max_users"],
+            listOf<Pair<String?, String>>(null to "Por defecto" + (gUsers?.let { " ($it)" } ?: "")) +
+                (1..RetroArchConfig.MAX_PLAYERS).map { "$it" to if (it == 1) "1 (un jugador)" else "Hasta $it" },
+            "Cuántos mandos lee RetroArch en esta consola. El juego tiene que admitirlos.",
+        ) { v -> upd { p -> p.copy(cfg = if (v == null) p.cfg - "input_max_users" else p.cfg + ("input_max_users" to v)) } })
+        val taps = RaCatalog.multitapChoices(sys.id)
+        if (taps.isNotEmpty()) {
+            add(SettingItem.Choice<Multitap?>(
+                "Multitap", prof.multitap,
+                listOf<Pair<Multitap?, String>>(null to "Por defecto (desactivado)") + taps.map { it to it.label },
+                if (sys.id == "psx") "Puerto 1 o 2: hasta 5 jugadores · Ambos: hasta 8. Actívalo solo en juegos que lo admiten (CTR, Crash Bash…): en otros puede que el mando no responda."
+                else "Super Multitap en el puerto 2: hasta 5 jugadores (Bomberman, Secret of Mana…).",
+            ) { v -> upd { p -> p.copy(multitap = v) } })
+        }
 
         add(SettingItem.Header("Tipo de mando"))
         val devs = RaCatalog.devicesFor(sys.id, core)
@@ -187,7 +213,7 @@ internal fun playersPage(c: PageCtx): List<SettingItem> = with(c) {
             add(SettingItem.Info("Automático", "El primer mando conectado es J1, el segundo J2… igual que en RetroArch."))
         } else {
             add(SettingItem.Info("Manual", "RetroArch dará preferencia a ese mando para ese jugador. Si no está conectado, se usa el orden de conexión."))
-            (1..4).forEach { p ->
+            (1..RetroArchConfig.MAX_PLAYERS).forEach { p ->
                 val cur = s.playerDevices[p]
                 val opts = listOf<Pair<String?, String>>(null to "Sin asignar") +
                     pads.map { it.descriptor to it.name } +
@@ -212,7 +238,7 @@ internal fun netplayPage(c: PageCtx): List<SettingItem> = with(c) {
         add(SettingItem.TextValue("Tu nombre en la partida", s.netplayNick) { v -> set { it.copy(netplayNick = v.take(30)) } })
         add(SettingItem.TextValue("Puerto", "${s.netplayPort}", numeric = true) { v -> v.toIntOrNull()?.takeIf { it in 1024..65535 }?.let { p -> set { it.copy(netplayPort = p) } } })
         add(SettingItem.TextValue("Contraseña (opcional)", s.netplayPassword, "Vacía = sin contraseña", password = true) { v -> set { it.copy(netplayPassword = v) } })
-        add(SettingItem.Slider("Jugadores", s.netplayPlayers.toFloat(), 2f, 4f, 1f, desc = "Con 3–4 en PS1 se activa el multitap") { v -> set { it.copy(netplayPlayers = v.toInt()) } })
+        add(SettingItem.Slider("Jugadores", s.netplayPlayers.toFloat(), 2f, RetroArchConfig.MAX_PLAYERS.toFloat(), 1f, desc = "PS1: con 3–5 se activa el multitap en el puerto 1 y con 6–8 en ambos. SNES: con 3–5, Super Multitap") { v -> set { it.copy(netplayPlayers = v.toInt()) } })
         add(SettingItem.Toggle("Activar anfitrión automáticamente", s.netplayAutoHost,
             "Envía la orden a RetroArch al arrancar el juego. Si no funciona: menú de RetroArch › Netplay › Hospedar") { v -> set { it.copy(netplayAutoHost = v) } })
         add(SettingItem.Slider("Esperar antes de activar (s)", s.netplayHostDelaySec.toFloat(), 3f, 30f, 1f, desc = "Súbelo si el juego tarda en cargar") { v -> set { it.copy(netplayHostDelaySec = v.toInt()) } })
@@ -400,7 +426,7 @@ internal fun remapPage(c: PageCtx, player: Int): List<SettingItem> = with(c) {
         st.copy(padRemap = if (nb.isEmpty()) st.padRemap - player else st.padRemap + (player to nb))
     }
     buildList {
-        add(SettingItem.Choice("Jugador", player, (1..4).map { it to "Jugador $it" + if (s.padRemap[it]?.isNotEmpty() == true) " ●" else "" }) { v ->
+        add(SettingItem.Choice("Jugador", player, (1..RetroArchConfig.MAX_PLAYERS).map { it to "Jugador $it" + if (s.padRemap[it]?.isNotEmpty() == true) " ●" else "" }) { v ->
             nav.popBackStack(); go("remap:$v")
         })
         add(SettingItem.Info("Cómo funciona", "Para cada botón del juego elige qué botón de tu mando lo hace. \"Por defecto\" = lo que RetroArch detecta solo. Se aplica en todos los juegos de RetroArch lanzados desde Andro-EMU."))
