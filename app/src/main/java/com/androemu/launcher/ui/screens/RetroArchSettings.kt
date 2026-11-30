@@ -298,3 +298,45 @@ internal fun themeEditorPage(c: PageCtx): List<SettingItem> = with(c) {
         })
     }
 }
+
+internal fun installPage(c: PageCtx): List<SettingItem> = with(c) {
+    fun openSource(src: com.androemu.launcher.data.EmulatorSource) {
+        val play = src.play
+        val intent = when {
+            play != null -> android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$play"))
+            src.web != null -> android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(src.web))
+            else -> null
+        } ?: return toast("No hay enlace oficial para este emulador")
+        runCatching { context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure {
+            val web = src.web ?: play?.let { "https://play.google.com/store/apps/details?id=$it" }
+            if (web != null) open(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(web))) else toast("No se pudo abrir")
+        }
+    }
+    val raInstalled = BuiltInEmulators.retroarchPackages.any { pkg ->
+        runCatching { context.packageManager.getPackageInfo(pkg, 0); true }.getOrDefault(false)
+    }
+    buildList {
+        add(SettingItem.Info("Nada se instala solo", "Se abre Google Play o la web oficial y tú confirmas. Android pedirá permiso para instalar APKs la primera vez."))
+        add(SettingItem.Header("RetroArch (la mayoría de consolas)"))
+        add(SettingItem.Action("RetroArch", com.androemu.launcher.data.EmulatorSources.retroarch.note, detail = if (raInstalled) "✓ instalado" else "Instalar") {
+            openSource(com.androemu.launcher.data.EmulatorSources.retroarch)
+        })
+        val systems = lib.systems.filter { it.kind == SystemKind.ROMS && it.standaloneEmulators.isNotEmpty() }
+            .sortedByDescending { (lib.games[it.id]?.size ?: 0) > 0 }
+        systems.forEach { sys ->
+            val n = lib.games[sys.id]?.size ?: 0
+            val emus = BuiltInEmulators.forSystem(sys, emptyList()).filter { it.core == null && !it.spec.chooser }
+            if (emus.isEmpty()) return@forEach
+            val anyInstalled = emus.any { app.launcher.isInstalled(it, s) }
+            add(SettingItem.Header(sys.name + (if (n > 0) " · $n juegos" else "") + if (anyInstalled) " · ✓" else if (n > 0) " · falta emulador" else ""))
+            emus.distinctBy { it.spec.packageName }.forEach { e ->
+                val src = com.androemu.launcher.data.EmulatorSources.byId[e.id]
+                val installed = app.launcher.isInstalled(e, s)
+                add(SettingItem.Action(e.name, src?.note?.ifBlank { null } ?: (src?.web ?: src?.play?.let { "Google Play" }), detail = if (installed) "✓ instalado" else if (src?.play != null || src?.web != null) "Instalar" else "—") {
+                    if (src != null) openSource(src) else toast("Sin enlace oficial conocido")
+                })
+            }
+        }
+        add(SettingItem.Action("Comprobar BIOS", "Algunas consolas necesitan BIOS de tu propia consola") { go("bios") })
+    }
+}
