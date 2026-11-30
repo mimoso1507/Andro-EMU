@@ -51,6 +51,7 @@ import com.androemu.launcher.data.ScraperSource
 import com.androemu.launcher.data.ScreensaverType
 import com.androemu.launcher.data.SortOrder
 import com.androemu.launcher.data.StartupView
+import com.androemu.launcher.data.StorageVolumes
 import com.androemu.launcher.data.SystemViewStyle
 import com.androemu.launcher.data.TransitionStyle
 import com.androemu.launcher.data.UiMode
@@ -318,6 +319,7 @@ private fun emulatorsPage(c: PageCtx): List<SettingItem> = with(c) {
 }
 
 private fun libraryPage(c: PageCtx): List<SettingItem> = with(c) {
+    val volumes = StorageVolumes.mounted(context)
     listOf(
         SettingItem.Header("Carpetas"),
         SettingItem.TextValue("Carpetas de ROMs", s.romRoots.joinToString(";"), "Separa varias con ;  Cada una contiene subcarpetas por sistema (snes, psx…)") { v ->
@@ -333,6 +335,25 @@ private fun libraryPage(c: PageCtx): List<SettingItem> = with(c) {
                 toast(if (made > 0) "Creadas $made carpetas en ${root.path}" else "No se creó ninguna (¿ya existen o falta permiso?)")
             }
         },
+        SettingItem.Header("Pendrive, SD y discos externos"),
+        SettingItem.Toggle("Detectar unidades automáticamente", s.autoDetectExternal, "Busca juegos en cualquier SD, pendrive o disco USB/SATA conectado") { v -> set { it.copy(autoDetectExternal = v) } },
+        SettingItem.TextValue("Carpetas de juegos en la unidad", s.externalRomFolderNames.joinToString(", "), "Se buscan en la raíz de cada unidad. Ej.: ROMs, Juegos") { v ->
+            set { it.copy(externalRomFolderNames = v.split(',').map { f -> f.trim() }.filter { f -> f.isNotEmpty() }) }
+        },
+        SettingItem.Toggle("Carpetas de sistema en la raíz", s.scanExternalRoot, "Ej.: <unidad>/psx, <unidad>/ps2 sin carpeta ROMs") { v -> set { it.copy(scanExternalRoot = v) } },
+        SettingItem.Toggle("Reescanear al conectar o quitar", s.rescanOnMount) { v -> set { it.copy(rescanOnMount = v) } },
+        SettingItem.Toggle("Recordar juegos de unidades quitadas", s.keepOfflineGames, "Conserva favoritos, datos y partidas hasta que vuelvas a conectarla") { v -> set { it.copy(keepOfflineGames = v) } },
+        SettingItem.Toggle("Mostrar juegos de unidades quitadas", s.showOfflineGames) { v -> set { it.copy(showOfflineGames = v) } },
+        *volumes.map { v ->
+            val roots = StorageVolumes.externalRomRoots(context, s).filter { r -> r.startsWith(v.path) }
+            SettingItem.Action(
+                (if (v.primary) "Interna: " else "Unidad: ") + v.label, v.path +
+                    if (roots.isNotEmpty()) " · juegos en " + roots.joinToString { r -> r.removePrefix(v.path).ifEmpty { "/" } } else "",
+                detail = if (v.path in s.romRoots) "Añadida" else "Añadir a mano",
+            ) {
+                if (v.path !in s.romRoots) { set { it.copy(romRoots = it.romRoots + v.path) }; toast("Añadida ${v.path}. Reescanea para ver sus juegos.") }
+            }
+        }.toTypedArray(),
         SettingItem.Header("Escaneo"),
         SettingItem.Toggle("Escanear al iniciar", s.scanOnStartup) { v -> set { it.copy(scanOnStartup = v) } },
         SettingItem.Toggle("Buscar en subcarpetas", s.scanSubfolders) { v -> set { it.copy(scanSubfolders = v) } },
