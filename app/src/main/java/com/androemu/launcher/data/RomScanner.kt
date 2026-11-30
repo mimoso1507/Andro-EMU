@@ -34,7 +34,7 @@ class RomScanner(private val settings: AppSettings, private val extraRoots: List
         collect(dir, 0, files, accepted)
         var candidates = files.filter { f ->
             val ext = f.extension.lowercase()
-            accepted.isEmpty() && ext in setOf("zip", "7z") || ext in accepted
+            accepted.isEmpty() && ext in setOf("zip", "7z") || ext in accepted || (f.isDirectory && "ps3" in accepted)
         }
         if (settings.hideMultiDiscFiles) candidates = hideReferencedFiles(candidates)
         return candidates.map { f -> toGame(system, f) }
@@ -48,6 +48,8 @@ class RomScanner(private val settings: AppSettings, private val extraRoots: List
                 if (f.name.lowercase() in settings.ignoredFolders.map { it.lowercase() }) continue
                 // Juegos en carpeta (PS3/Windows/ScummVM): una carpeta con extensión aceptada cuenta como juego.
                 if (f.extension.lowercase() in accepted) { out += f; continue }
+                // Juego de PS3 descomprimido en carpeta (contiene PS3_GAME o PS3_DISC.SFB).
+                if ("ps3" in accepted && (File(f, "PS3_GAME").isDirectory || File(f, "PS3_DISC.SFB").isFile)) { out += f; continue }
                 if (settings.scanSubfolders && depth < settings.maxScanDepth) collect(f, depth + 1, out, accepted)
             } else {
                 out += f

@@ -19,7 +19,9 @@ class GameLauncher(private val context: Context) {
 
     fun emulatorsFor(game: Game, lib: LibraryState): List<EmulatorDef> {
         val system = lib.system(game.systemId) ?: return emptyList()
+        val ext = File(game.path).extension.lowercase()
         return BuiltInEmulators.forSystem(system, lib.customEmulators)
+            .filter { it.onlyExtensions.isEmpty() || ext in it.onlyExtensions }
     }
 
     fun isInstalled(emu: EmulatorDef, settings: AppSettings): Boolean {
@@ -104,6 +106,7 @@ class GameLauncher(private val context: Context) {
             if (mime != null && spec.action == LaunchAction.VIEW) intent.setDataAndType(uri, mime) else intent.data = uri
         }
         spec.extras.forEach { (k, v) -> intent.putExtra(k, expand(v)) }
+        spec.boolExtras.forEach { (k, v) -> intent.putExtra(k, v) }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (spec.clearTask) intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         if (spec.grantUri) {
