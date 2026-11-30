@@ -146,6 +146,13 @@ data class AppSettings(
 
     // --- Lanzamiento ---
     val retroarchPackage: String = "com.retroarch.aarch64",
+    // Ajustes de RetroArch generados por Andro-EMU (global = "Por defecto", por sistema manda)
+    val raGenerateConfig: Boolean = true,
+    val raBaseConfig: String = "/storage/emulated/0/Android/data/%RAPKG%/files/retroarch.cfg",
+    val raGlobal: RaProfile = RaProfile(),
+    val raSystems: Map<String, RaProfile> = emptyMap(),
+    val playerAssign: PlayerAssign = PlayerAssign.AUTO,
+    val playerDevices: Map<Int, String> = emptyMap(),
     val systemEmulator: Map<String, String> = emptyMap(),
     val confirmLaunch: Boolean = false,
     val launchAnimation: Boolean = true,

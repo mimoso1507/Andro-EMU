@@ -55,6 +55,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Sort
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -298,6 +299,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                 add(MenuEntry("Vista de la lista", view.label, Icons.Filled.ViewModule) { overlay = Overlay.View })
                 if (!inKid) {
                     if (system.kind == SystemKind.ROMS) add(MenuEntry("Emulador del sistema", s.systemEmulator[system.id] ?: "Automático", Icons.Filled.SportsEsports) { overlay = Overlay.Emulator(null, true) })
+                    if (system.kind == SystemKind.ROMS) add(MenuEntry("Ajustes de ${system.shortName}", "Mando, pantalla, resolución…", Icons.Filled.Tune) { overlay = null; nav.navigate(Routes.settings("system:${system.id}")) })
                     add(MenuEntry("Scrapear este sistema", "${games.size} juegos", Icons.Filled.CloudDownload) { overlay = null; nav.navigate(Routes.scraper(systemId)) })
                     if (system.kind == SystemKind.ANDROID_APPS) add(MenuEntry("Elegir qué apps mostrar", icon = Icons.Filled.Add) { overlay = null; nav.navigate(Routes.settings("apps")) })
                     add(MenuEntry("Ajustes", icon = Icons.Filled.Settings) { overlay = null; nav.navigate(Routes.settings("root")) })

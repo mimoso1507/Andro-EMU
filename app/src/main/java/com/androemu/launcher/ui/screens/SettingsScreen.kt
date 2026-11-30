@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material.icons.filled.ViewCarousel
@@ -65,10 +66,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.io.File
 
-private fun <E : Enum<E>> choice(title: String, value: E, entries: List<E>, label: (E) -> String, desc: String? = null, onChange: (E) -> Unit) =
+internal fun <E : Enum<E>> choice(title: String, value: E, entries: List<E>, label: (E) -> String, desc: String? = null, onChange: (E) -> Unit) =
     SettingItem.Choice(title, value, entries.map { it to label(it) }, desc, onChange)
 
-private class PageCtx(
+internal class PageCtx(
     val app: AndroEmuApp,
     val s: AppSettings,
     val lib: LibraryState,
@@ -123,7 +124,11 @@ fun SettingsScreen(nav: NavHostController, page: String) {
         "android" -> "Sistema Android" to androidPage(ctx)
         "backup" -> "Copia de seguridad" to backupPage(ctx)
         "about" -> "Acerca de" to aboutPage(ctx)
-        else -> "Ajustes" to rootPage(ctx)
+        "retroarch" -> "RetroArch: Por defecto" to retroarchGlobalPage(ctx)
+        "consoles" -> "Ajustes por consola" to consolesPage(ctx)
+        "players" -> "Jugadores y mandos" to playersPage(ctx)
+        else -> if (page.startsWith("system:")) systemPageTitle(ctx, page.removePrefix("system:")) to systemPage(ctx, page.removePrefix("system:")) else
+            "Ajustes" to rootPage(ctx)
     }
     SettingsList(title, items, onBack = { nav.popBackStack() })
 
@@ -150,6 +155,9 @@ private fun rootPage(c: PageCtx): List<SettingItem> {
         SettingItem.Action("Sistemas", "Mostrar, ocultar y ordenar", Icons.Filled.VideogameAsset) { c.go("systems") },
         SettingItem.Action("Colecciones", "Favoritos, recientes y propias", Icons.Filled.Collections) { c.go("collections") },
         SettingItem.Action("Emuladores", "Emulador por sistema y RetroArch", Icons.Filled.Gamepad) { c.go("emulators") },
+        SettingItem.Action("Ajustes por consola", "Mando, proporción, resolución… de cada sistema", Icons.Filled.Tune) { c.go("consoles") },
+        SettingItem.Action("RetroArch: Por defecto", "Lo que usan las consolas sin ajuste propio", Icons.Filled.Tune) { c.go("retroarch") },
+        SettingItem.Action("Jugadores y mandos", "Asignar mando a cada jugador (J1–J4)", Icons.Filled.Gamepad) { c.go("players") },
         SettingItem.Action("Biblioteca y carpetas", "Carpetas de ROMs, escaneo y medios", Icons.Filled.Folder) { c.go("library") },
         SettingItem.Action("Apps y juegos Android", "Qué apps aparecen como sistema", Icons.Filled.Android) { c.go("apps") },
         SettingItem.Action("Mandos y botones", "Reasignar botones del mando", Icons.Filled.Gamepad) { c.go("controller") },
