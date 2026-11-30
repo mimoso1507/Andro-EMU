@@ -45,6 +45,7 @@ import com.androemu.launcher.ui.screens.SystemsScreen
 import com.androemu.launcher.ui.theme.AndroEmuTheme
 import com.androemu.launcher.ui.theme.LocalLook
 import com.androemu.launcher.ui.theme.UiLook
+import com.androemu.launcher.ui.theme.family
 
 object Routes {
     const val SYSTEMS = "systems"
@@ -64,13 +65,20 @@ fun NavHostController.goHome() {
 @Composable
 fun AndroEmuRoot(app: AndroEmuApp) {
     val settings by app.settings.state.collectAsStateWithLifecycle()
-    val look = remember(settings.themeId, settings.themePack, settings.accentOverride, settings.cornerRadius, settings.fontScale, settings.configDir) {
+    val look = remember(
+        settings.themeId, settings.themePack, settings.accentOverride, settings.cornerRadius, settings.fontScale, settings.configDir,
+        settings.customColors, settings.uiFont, settings.carouselSize, settings.listWidth, settings.mediaSize,
+    ) {
         val pack = app.themes.load(settings)
         UiLook(
             palette = app.themes.palette(settings, pack),
             pack = pack,
             corner = pack?.pack?.cornerRadius ?: settings.cornerRadius,
             fontScale = pack?.pack?.fontScale ?: settings.fontScale,
+            font = settings.uiFont.family(),
+            carouselSize = settings.carouselSize.coerceIn(180, 520),
+            listWidth = settings.listWidth.coerceIn(0.25f, 0.7f),
+            mediaSize = settings.mediaSize.coerceIn(0.3f, 0.85f),
         )
     }
     CompositionLocalProvider(LocalApp provides app, LocalSettings provides settings, LocalLook provides look) {

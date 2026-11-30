@@ -10,6 +10,7 @@ import androidx.core.content.FileProvider
 import com.androemu.launcher.data.AppSettings
 import com.androemu.launcher.data.BuiltInEmulators
 import com.androemu.launcher.data.LibraryState
+import com.androemu.launcher.data.RetroArchConfig
 import com.androemu.launcher.model.EmulatorDef
 import com.androemu.launcher.model.Game
 import com.androemu.launcher.model.LaunchAction
@@ -19,7 +20,9 @@ class GameLauncher(private val context: Context) {
 
     fun emulatorsFor(game: Game, lib: LibraryState): List<EmulatorDef> {
         val system = lib.system(game.systemId) ?: return emptyList()
+        val ext = File(game.path).extension.lowercase()
         return BuiltInEmulators.forSystem(system, lib.customEmulators)
+            .filter { it.onlyExtensions.isEmpty() || ext in it.onlyExtensions }
     }
 
     fun isInstalled(emu: EmulatorDef, settings: AppSettings): Boolean {
@@ -46,7 +49,7 @@ class GameLauncher(private val context: Context) {
     }
 
     /** Devuelve null si se lanzó bien, o un mensaje de error para mostrar al usuario. */
-    fun launch(game: Game, lib: LibraryState, settings: AppSettings, forced: EmulatorDef? = null): String? {
+    fun launch(game: Game, lib: LibraryState, settings: AppSettings, forced: EmulatorDef? = null, extraCfg: Map<String, String> = emptyMap()): String? {
         if (game.isAndroidApp) {
             val intent = context.packageManager.getLaunchIntentForPackage(game.packageName!!)
                 ?: context.packageManager.getLeanbackLaunchIntentForPackage(game.packageName)
@@ -54,10 +57,20 @@ class GameLauncher(private val context: Context) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             return start(intent, game.name)
         }
+        if (game.offline || !File(game.path).exists()) return "${game.name} está en una unidad que no está conectada"
         val emu = forced ?: chooseEmulator(game, lib, settings) ?: return "No hay emuladores definidos para este sistema"
         val pkg = if (emu.spec.chooser) "" else resolvePackage(emu, settings)
             ?: return "${emu.name} no está instalado (${emu.spec.packageName.replace("%RAPKG%", settings.retroarchPackage)})"
-        val intent = buildIntent(emu, pkg, game, settings)
+        var cfgPath: String? = null
+        if (emu.core != null && settings.raGenerateConfig) {
+            val system = lib.system(game.systemId)
+            if (system != null) {
+                val r = runCatching { RetroArchConfig.write(settings, system, game, emu.core, pkg, extraCfg).absolutePath }
+                cfgPath = r.getOrNull()
+                if (r.isFailure && extraCfg.isNotEmpty()) return "No se pudo escribir la configuración de RetroArch: ${r.exceptionOrNull()?.message}"
+            }
+        }
+        val intent = buildIntent(emu, pkg, game, settings, cfgPath)
         return start(intent, emu.name)
     }
 
@@ -72,7 +85,7 @@ class GameLauncher(private val context: Context) {
         "Error al lanzar $what: ${e.message}"
     }
 
-    fun buildIntent(emu: EmulatorDef, pkg: String, game: Game, settings: AppSettings): Intent {
+    fun buildIntent(emu: EmulatorDef, pkg: String, game: Game, settings: AppSettings, configFile: String? = null): Intent {
         val spec = emu.spec
         val file = File(game.path)
         val providerUri: Uri? = runCatching {
@@ -102,7 +115,8 @@ class GameLauncher(private val context: Context) {
             val mime = spec.mimeType ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase())
             if (mime != null && spec.action == LaunchAction.VIEW) intent.setDataAndType(uri, mime) else intent.data = uri
         }
-        spec.extras.forEach { (k, v) -> intent.putExtra(k, expand(v)) }
+        spec.extras.forEach { (k, v) -> intent.putExtra(k, if (k == "CONFIGFILE" && configFile != null) configFile else expand(v)) }
+        spec.boolExtras.forEach { (k, v) -> intent.putExtra(k, v) }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (spec.clearTask) intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         if (spec.grantUri) {

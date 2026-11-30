@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
 import java.io.File
 
@@ -83,11 +85,17 @@ class LibraryRepository(
     }.getOrDefault(emptyList())
 
     /** Escanea carpetas y apps; conserva favoritos, metadatos y estadísticas de los juegos ya conocidos. */
-    suspend fun rescan() = withContext(Dispatchers.IO) {
+    private val scanMutex = Mutex()
+
+    suspend fun rescan() = scanMutex.withLock { rescanLocked() }
+
+    private suspend fun rescanLocked() = withContext(Dispatchers.IO) {
         _state.update { it.copy(scanning = true, lastScanMessage = "Escaneando…") }
         val settings = settingsRepo.current
         val systems = loadSystems()
-        val found = RomScanner(settings).scan(systems.filter { it.kind == SystemKind.ROMS }).toMutableMap()
+        val volumes = StorageVolumes.mounted(context)
+        val external = StorageVolumes.externalRomRoots(context, settings)
+        val found = RomScanner(settings, external).scan(systems.filter { it.kind == SystemKind.ROMS }).toMutableMap()
         if (settings.showAndroidSystem) found[ANDROID_SYSTEM_ID] = runCatching { apps.buildGames(settings) }.getOrDefault(emptyList())
 
         val old = _state.value.games
@@ -99,19 +107,36 @@ class LibraryRepository(
                     fileSize = fresh.fileSize,
                     path = fresh.path,
                     fileName = fresh.fileName,
-                    media = fresh.media + prev.media,
+                    media = fresh.media + prev.media.filterValues { java.io.File(it).exists() },
                     name = if (fresh.isAndroidApp && "name" !in prev.lockedFields && !prev.scraped) fresh.name else prev.name,
+                    offline = false,
                 )
-            }.sortedBy { it.sortName }
+            }
+        }.toMutableMap()
+        // Juegos de unidades desconectadas: se conservan (favoritos, metadatos, partidas) marcados como "sin conexión".
+        var offlineCount = 0
+        if (settings.keepOfflineGames) {
+            old.forEach { (systemId, list) ->
+                if (systemId == ANDROID_SYSTEM_ID) return@forEach
+                val present = merged[systemId].orEmpty().map { it.id }.toSet()
+                val missing = list.filter { it.id !in present && StorageVolumes.isOnMissingVolume(it.path, volumes) }
+                if (missing.isNotEmpty()) {
+                    offlineCount += missing.size
+                    merged[systemId] = merged[systemId].orEmpty() + missing.map { it.copy(offline = true) }
+                }
+            }
         }
+        val sortedMerged = merged.mapValues { (_, l) -> l.sortedBy { it.sortName } }
         dir.listFiles()?.forEach { it.delete() }
-        merged.forEach { (id, list) -> persist(id, list) }
-        val total = merged.values.sumOf { it.size }
+        sortedMerged.forEach { (id, list) -> persist(id, list) }
+        val total = sortedMerged.values.sumOf { l -> l.count { !it.offline } }
         _state.update {
             it.copy(
-                systems = systems, games = merged, scanning = false,
+                systems = systems, games = sortedMerged, scanning = false,
                 customEmulators = loadCustomEmulators(),
-                lastScanMessage = "$total juegos en ${merged.count { e -> e.value.isNotEmpty() }} sistemas",
+                lastScanMessage = "$total juegos en ${sortedMerged.count { e -> e.value.any { g -> !g.offline } }} sistemas" +
+                    (if (external.isNotEmpty()) " · ${external.size} carpetas externas" else "") +
+                    (if (offlineCount > 0) " · $offlineCount en unidades desconectadas" else ""),
             )
         }
     }

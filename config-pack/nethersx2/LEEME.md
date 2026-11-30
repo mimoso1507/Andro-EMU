@@ -1,0 +1,22 @@
+# NetherSX2 (PS2) en la X5 Pro
+
+1. Al abrir por primera vez elige tu **BIOS de PS2** (sácala de tu consola; Andro-EMU no la incluye).
+2. Ajustes globales recomendados:
+
+| Sección | Opción | Valor |
+|---|---|---|
+| Gráficos | Renderizador | **Vulkan** |
+| Gráficos | Resolución interna | **2x (720p)**; juegos ligeros 3x (1080p) |
+| Gráficos | Filtrado bilineal | Suave (PS2) |
+| Gráficos | Precisión de mezcla | Básica |
+| Emulación | EE Cycle Rate | 0 (normal) — si un juego va lento, -1 |
+| Emulación | EE Cycle Skip | 0 |
+| Emulación | Hilo MTVU (VU1 en hilo) | **Activado** |
+| Emulación | Fast CDVD | Desactivado (activar solo si carga lento) |
+| Audio | Latencia | 60–80 ms |
+
+3. Por juego (mantener pulsado el juego › Propiedades) puedes bajar a 1x los muy exigentes
+   (Gran Turismo 4, God of War II, Shadow of the Colossus).
+
+**LAN/Netplay:** NetherSX2 no tiene juego en red. Los juegos de PS2 con multijugador local
+se juegan a pantalla partida en la BOX con varios mandos (activa el multitap en Ajustes › Controles).

@@ -69,6 +69,8 @@ data class Game(
     val packageName: String? = null,
     /** Campos editados a mano: el scraper no los pisa. */
     val lockedFields: Set<String> = emptySet(),
+    /** El juego está en una unidad externa que ahora no está conectada. */
+    val offline: Boolean = false,
 ) {
     val isAndroidApp: Boolean get() = packageName != null
     val sortName: String get() = name.lowercase()
@@ -77,6 +79,9 @@ data class Game(
 enum class LaunchAction(val intentAction: String) {
     MAIN("android.intent.action.MAIN"),
     VIEW("android.intent.action.VIEW"),
+    NFC_TECH("android.nfc.action.TECH_DISCOVERED"),
+    APS3E("aenu.intent.action.APS3E"),
+    MELONDS("me.magnum.melonds.LAUNCH_ROM"),
 }
 
 /**
@@ -99,6 +104,7 @@ data class LaunchSpec(
     val data: String? = null,
     val mimeType: String? = null,
     val extras: Map<String, String> = emptyMap(),
+    val boolExtras: Map<String, Boolean> = emptyMap(),
     val categories: List<String> = emptyList(),
     val clearTask: Boolean = true,
     val grantUri: Boolean = true,
@@ -118,6 +124,8 @@ data class EmulatorDef(
     val notes: String = "",
     val core: String? = null,
     val custom: Boolean = false,
+    /** Si no está vacío, solo se ofrece para archivos con estas extensiones (p. ej. ISO vs carpeta). */
+    val onlyExtensions: List<String> = emptyList(),
 )
 
 @Serializable

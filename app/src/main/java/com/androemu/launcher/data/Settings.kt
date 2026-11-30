@@ -25,7 +25,12 @@ enum class SystemViewStyle(val label: String) {
 }
 
 enum class GameViewStyle(val label: String) {
-    DETAILED("Lista con detalles"), GRID("Cuadrícula de carátulas"), BIG_COVER("Carátula grande"), COMPACT("Lista compacta")
+    DETAILED("Lista con detalles"), COMPACT("Lista compacta"), GRID("Cuadrícula de carátulas"),
+    BIG_COVER("Carrusel horizontal"), CAROUSEL_V("Carrusel vertical")
+}
+
+enum class UiFont(val label: String) {
+    DEFAULT("Del sistema"), SANS("Sans"), SERIF("Con serifa"), MONO("Monoespaciada (retro)"), CURSIVE("Manuscrita")
 }
 
 enum class BackgroundStyle(val label: String) {
@@ -62,6 +67,14 @@ enum class TransitionStyle(val label: String) { SLIDE("Deslizar"), FADE("Fundido
 data class AppSettings(
     // --- Biblioteca / carpetas ---
     val romRoots: List<String> = listOf("/storage/emulated/0/ROMs"),
+    // Unidades externas (SD, pendrive, disco USB/SATA)
+    val autoDetectExternal: Boolean = true,
+    val externalRomFolderNames: List<String> = listOf("ROMs", "roms", "Roms", "Juegos", "Games"),
+    val scanExternalRoot: Boolean = true,
+    val scanInternalAuto: Boolean = false,
+    val rescanOnMount: Boolean = true,
+    val keepOfflineGames: Boolean = true,
+    val showOfflineGames: Boolean = false,
     val configDir: String = "/storage/emulated/0/Andro-EMU",
     val mediaDir: String = "",
     val scanOnStartup: Boolean = true,
@@ -69,7 +82,7 @@ data class AppSettings(
     val maxScanDepth: Int = 4,
     val scanHiddenFiles: Boolean = false,
     val hideMultiDiscFiles: Boolean = true,
-    val ignoredFolders: List<String> = listOf("media", "images", "videos", "manuals", "downloaded_images", "bios"),
+    val ignoredFolders: List<String> = listOf("media", "images", "videos", "manuals", "downloaded_images", "downloaded_media", "bios", "covers", "screenshots", "snaps", "wheel", "marquees", "fanart"),
     val useLocalArt: Boolean = true,
     val hideEmptySystems: Boolean = true,
     val hiddenSystems: Set<String> = emptySet(),
@@ -86,6 +99,15 @@ data class AppSettings(
     // --- Interfaz ---
     val themeId: String = "neon",
     val themePack: String = "",
+    val themeName: String = "Neón nocturno",
+    val customColors: Map<String, String> = emptyMap(),
+    val uiFont: UiFont = UiFont.DEFAULT,
+    val carouselSize: Int = 320,
+    val listWidth: Float = 0.46f,
+    val mediaSize: Float = 0.55f,
+    val showVideoInDetail: Boolean = true,
+    val videoDelayMs: Int = 1200,
+    val videoMuted: Boolean = false,
     val accentOverride: String = "",
     val fontScale: Float = 1f,
     val cornerRadius: Int = 14,
@@ -138,6 +160,26 @@ data class AppSettings(
 
     // --- Lanzamiento ---
     val retroarchPackage: String = "com.retroarch.aarch64",
+    // Ajustes de RetroArch generados por Andro-EMU (global = "Por defecto", por sistema manda)
+    val raGenerateConfig: Boolean = true,
+    val raBaseConfig: String = "/storage/emulated/0/Android/data/%RAPKG%/files/retroarch.cfg",
+    val raGlobal: RaProfile = RaProfile(),
+    val raSystems: Map<String, RaProfile> = emptyMap(),
+    val playerAssign: PlayerAssign = PlayerAssign.AUTO,
+    val playerDevices: Map<Int, String> = emptyMap(),
+    // Netplay (BOX anfitrión en la red local)
+    val netplayNick: String = "BOX",
+    val netplayPort: Int = 55435,
+    val netplayPassword: String = "",
+    val netplayAutoHost: Boolean = true,
+    val netplayHostDelaySec: Int = 8,
+    val netplayPlayers: Int = 4,
+    val netplayCores: Map<String, String> = emptyMap(),
+    // BIOS
+    val biosDirs: List<String> = listOf(
+        "/storage/emulated/0/RetroArch/system",
+        "/storage/emulated/0/Android/data/%RAPKG%/files/system",
+    ),
     val systemEmulator: Map<String, String> = emptyMap(),
     val confirmLaunch: Boolean = false,
     val launchAnimation: Boolean = true,

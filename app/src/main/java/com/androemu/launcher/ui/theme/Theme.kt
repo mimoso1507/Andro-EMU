@@ -11,8 +11,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontFamily
 import com.androemu.launcher.data.AppJson
 import com.androemu.launcher.data.AppSettings
+import com.androemu.launcher.data.BackgroundStyle
+import com.androemu.launcher.data.CoverAspect
+import com.androemu.launcher.data.GameViewStyle
+import com.androemu.launcher.data.ListDensity
+import com.androemu.launcher.data.SystemViewStyle
+import com.androemu.launcher.data.TransitionStyle
+import com.androemu.launcher.data.UiFont
 import kotlinx.serialization.Serializable
 import java.io.File
 
@@ -76,6 +84,8 @@ data class ThemePack(
     val fontScale: Float? = null,
     val cornerRadius: Int? = null,
     val systems: Map<String, SystemTheme> = emptyMap(),
+    /** Distribución completa (vistas, tamaños, letra). Si está, se aplica al elegir el tema. */
+    val layout: ThemeLayout? = null,
 ) {
     @Serializable
     data class SystemTheme(val color: String? = null, val logo: String? = null, val background: String? = null)
@@ -96,6 +106,65 @@ class ThemeRepository {
         }.orEmpty()
     }
 
+    private fun slug(name: String) = name.trim().lowercase()
+        .replace(Regex("[áàä]"), "a").replace(Regex("[éèë]"), "e").replace(Regex("[íìï]"), "i")
+        .replace(Regex("[óòö]"), "o").replace(Regex("[úùü]"), "u").replace("ñ", "n")
+        .replace(Regex("[^a-z0-9]+"), "-").trim('-').ifBlank { "tema" }
+
+    /** Guarda el aspecto actual como tema en `<config>/themes/<nombre>/theme.json`. */
+    fun saveCurrent(settings: AppSettings, name: String): File {
+        val dir = File(settings.configDir, "themes/${slug(name)}").apply { mkdirs() }
+        val layout = ThemeLayout.from(settings)
+        val pack = ThemePack(name = name, base = layout.palette, colors = layout.colors, layout = layout)
+        File(dir, "theme.json").writeText(AppJson.encodeToString(ThemePack.serializer(), pack))
+        return dir
+    }
+
+    /** Crea un .zip del tema (carpeta completa, con imágenes si las tiene) en Descargas. */
+    fun exportZip(settings: AppSettings, name: String): File {
+        val dir = saveCurrent(settings, name)
+        val out = File("/storage/emulated/0/Download/Andro-EMU-tema-${dir.name}.zip")
+        out.parentFile?.mkdirs()
+        java.util.zip.ZipOutputStream(out.outputStream()).use { zos ->
+            dir.walkTopDown().filter { it.isFile }.forEach { f ->
+                zos.putNextEntry(java.util.zip.ZipEntry("${dir.name}/" + f.relativeTo(dir).path.replace('\\', '/')))
+                f.inputStream().use { it.copyTo(zos) }
+                zos.closeEntry()
+            }
+        }
+        return out
+    }
+
+    /** Importa un tema desde un .zip (carpeta con theme.json) o un theme.json suelto. Devuelve el nombre de carpeta. */
+    fun import(settings: AppSettings, bytes: ByteArray, fileName: String): String {
+        val root = File(settings.configDir, "themes").apply { mkdirs() }
+        val isZip = bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
+        if (!isZip) {
+            val pack = AppJson.decodeFromString(ThemePack.serializer(), bytes.decodeToString())
+            val name = pack.name.ifBlank { fileName.substringBeforeLast('.') }
+            val dir = File(root, slug(name)).apply { mkdirs() }
+            File(dir, "theme.json").writeBytes(bytes)
+            return dir.name
+        }
+        val target = File(root, slug(fileName.substringBeforeLast('.').removePrefix("Andro-EMU-tema-"))).apply { mkdirs() }
+        val canonical = target.canonicalPath + File.separator
+        var stripPrefix: String? = null
+        java.util.zip.ZipInputStream(bytes.inputStream()).use { zis ->
+            generateSequence { zis.nextEntry }.forEach { e ->
+                var rel = e.name.replace('\\', '/')
+                if (stripPrefix == null) stripPrefix = if (rel.contains('/') && !rel.startsWith("theme.json")) rel.substringBefore('/') + "/" else ""
+                stripPrefix?.let { if (it.isNotEmpty() && rel.startsWith(it)) rel = rel.removePrefix(it) }
+                if (rel.isBlank() || e.isDirectory) return@forEach
+                val f = File(target, rel)
+                if (!f.canonicalPath.startsWith(canonical)) return@forEach
+                f.parentFile?.mkdirs()
+                f.outputStream().use { zis.copyTo(it) }
+            }
+        }
+        require(File(target, "theme.json").isFile) { "El .zip no contiene theme.json" }
+        return target.name
+    }
+
     fun load(settings: AppSettings): LoadedTheme? =
         if (settings.themePack.isBlank()) null else available(settings).firstOrNull { it.dir.name == settings.themePack }
 
@@ -114,6 +183,18 @@ class ThemeRepository {
                 focus = parseColor(m["focus"]) ?: p.focus,
             )
         }
+        val m = settings.customColors
+        if (m.isNotEmpty()) p = p.copy(
+            background = parseColor(m["background"]) ?: p.background,
+            background2 = parseColor(m["background2"]) ?: p.background2,
+            surface = parseColor(m["surface"]) ?: p.surface,
+            surfaceHigh = parseColor(m["surfaceHigh"]) ?: p.surfaceHigh,
+            primary = parseColor(m["primary"]) ?: p.primary,
+            secondary = parseColor(m["secondary"]) ?: p.secondary,
+            text = parseColor(m["text"]) ?: p.text,
+            textDim = parseColor(m["textDim"]) ?: p.textDim,
+            focus = parseColor(m["focus"]) ?: p.focus,
+        )
         parseColor(settings.accentOverride)?.let { p = p.copy(primary = it) }
         return p
     }
@@ -125,9 +206,79 @@ data class UiLook(
     val pack: LoadedTheme?,
     val corner: Int,
     val fontScale: Float,
+    val font: FontFamily = FontFamily.Default,
+    /** Alto del carrusel horizontal de carátulas / ancho del vertical (dp). */
+    val carouselSize: Int = 320,
+    /** Fracción del ancho para la lista en la vista con detalles. */
+    val listWidth: Float = 0.46f,
+    /** Fracción del alto del panel de detalle para imagen/vídeo. */
+    val mediaSize: Float = 0.55f,
 )
 
 val LocalLook = staticCompositionLocalOf { UiLook(Palettes.all.first(), null, 14, 1f) }
+
+fun UiFont.family(): FontFamily = when (this) {
+    UiFont.DEFAULT -> FontFamily.Default
+    UiFont.SANS -> FontFamily.SansSerif
+    UiFont.SERIF -> FontFamily.Serif
+    UiFont.MONO -> FontFamily.Monospace
+    UiFont.CURSIVE -> FontFamily.Cursive
+}
+
+/** Todo lo que define un tema completo. Se guarda/exporta dentro de theme.json. */
+@Serializable
+data class ThemeLayout(
+    val palette: String = "neon",
+    val colors: Map<String, String> = emptyMap(),
+    val font: UiFont = UiFont.DEFAULT,
+    val fontScale: Float = 1f,
+    val cornerRadius: Int = 14,
+    val systemView: SystemViewStyle = SystemViewStyle.CAROUSEL,
+    val gameView: GameViewStyle = GameViewStyle.DETAILED,
+    val gridColumns: Int = 5,
+    val coverAspect: CoverAspect = CoverAspect.BOX,
+    val listDensity: ListDensity = ListDensity.NORMAL,
+    val background: BackgroundStyle = BackgroundStyle.GRADIENT,
+    val backgroundDim: Float = 0.55f,
+    val focusScale: Float = 1.08f,
+    val carouselSize: Int = 320,
+    val listWidth: Float = 0.46f,
+    val mediaSize: Float = 0.55f,
+    val showVideo: Boolean = true,
+    val transition: TransitionStyle = TransitionStyle.SLIDE,
+) {
+    fun applyTo(s: AppSettings, name: String): AppSettings = s.copy(
+        themeId = palette, customColors = colors, uiFont = font, fontScale = fontScale, cornerRadius = cornerRadius,
+        systemViewStyle = systemView, gameViewStyle = gameView, gridColumns = gridColumns, coverAspect = coverAspect,
+        listDensity = listDensity, backgroundStyle = background, backgroundDim = backgroundDim, focusScale = focusScale,
+        carouselSize = carouselSize, listWidth = listWidth, mediaSize = mediaSize, showVideoInDetail = showVideo,
+        transitionStyle = transition, accentOverride = "", themeName = name,
+    )
+
+    companion object {
+        fun from(s: AppSettings) = ThemeLayout(
+            s.themeId, s.customColors, s.uiFont, s.fontScale, s.cornerRadius, s.systemViewStyle, s.gameViewStyle, s.gridColumns,
+            s.coverAspect, s.listDensity, s.backgroundStyle, s.backgroundDim, s.focusScale, s.carouselSize, s.listWidth,
+            s.mediaSize, s.showVideoInDetail, s.transitionStyle,
+        )
+    }
+}
+
+/** Los 10 temas de serie. Cada uno cambia colores, distribución de la lista de juegos, tamaños y letra. */
+object BuiltInThemes {
+    val all: List<Pair<String, ThemeLayout>> = listOf(
+        "Neón nocturno" to ThemeLayout("neon"),
+        "Medianoche" to ThemeLayout("midnight", gameView = GameViewStyle.GRID, gridColumns = 6, font = UiFont.SANS, cornerRadius = 10, systemView = SystemViewStyle.GRID),
+        "Arcade de barrio" to ThemeLayout("arcade", gameView = GameViewStyle.BIG_COVER, font = UiFont.MONO, cornerRadius = 4, carouselSize = 360, focusScale = 1.12f, transition = TransitionStyle.SCALE),
+        "Bosque" to ThemeLayout("forest", gameView = GameViewStyle.CAROUSEL_V, font = UiFont.SERIF, cornerRadius = 18, systemView = SystemViewStyle.VERTICAL, mediaSize = 0.6f),
+        "Sakura" to ThemeLayout("sakura", gameView = GameViewStyle.GRID, gridColumns = 5, cornerRadius = 26, fontScale = 1.05f, transition = TransitionStyle.FADE),
+        "Océano" to ThemeLayout("ocean", gameView = GameViewStyle.DETAILED, listWidth = 0.36f, mediaSize = 0.68f, background = BackgroundStyle.FANART, backgroundDim = 0.7f),
+        "Monocromo" to ThemeLayout("mono", gameView = GameViewStyle.COMPACT, font = UiFont.MONO, cornerRadius = 0, listDensity = ListDensity.COMPACT, systemView = SystemViewStyle.LIST, transition = TransitionStyle.NONE),
+        "Alto contraste" to ThemeLayout("contrast", gameView = GameViewStyle.DETAILED, fontScale = 1.25f, focusScale = 1.12f, listDensity = ListDensity.LARGE, background = BackgroundStyle.SOLID),
+        "Papel" to ThemeLayout("paper", gameView = GameViewStyle.GRID, gridColumns = 4, font = UiFont.SERIF, cornerRadius = 6, background = BackgroundStyle.SOLID),
+        "Caramelo" to ThemeLayout("candy", gameView = GameViewStyle.BIG_COVER, cornerRadius = 28, carouselSize = 300, font = UiFont.SANS, transition = TransitionStyle.SCALE),
+    )
+}
 
 @Composable
 fun AndroEmuTheme(look: UiLook, content: @Composable () -> Unit) {
@@ -139,7 +290,17 @@ fun AndroEmuTheme(look: UiLook, content: @Composable () -> Unit) {
         primary = p.primary, secondary = p.secondary, background = p.background, surface = p.surface,
         onBackground = p.text, onSurface = p.text, surfaceVariant = p.surfaceHigh, onSurfaceVariant = p.textDim,
     )
-    val base = Typography()
+    val base = Typography().let { t ->
+        val f = look.font
+        fun TextStyle.ff() = copy(fontFamily = f)
+        Typography(
+            displayLarge = t.displayLarge.ff(), displayMedium = t.displayMedium.ff(), displaySmall = t.displaySmall.ff(),
+            headlineLarge = t.headlineLarge.ff(), headlineMedium = t.headlineMedium.ff(), headlineSmall = t.headlineSmall.ff(),
+            titleLarge = t.titleLarge.ff(), titleMedium = t.titleMedium.ff(), titleSmall = t.titleSmall.ff(),
+            bodyLarge = t.bodyLarge.ff(), bodyMedium = t.bodyMedium.ff(), bodySmall = t.bodySmall.ff(),
+            labelLarge = t.labelLarge.ff(), labelMedium = t.labelMedium.ff(), labelSmall = t.labelSmall.ff(),
+        )
+    }
     fun TextStyle.scaled(): TextStyle = copy(fontSize = fontSize.times(look.fontScale), lineHeight = if (lineHeight == TextUnit.Unspecified) lineHeight else lineHeight.times(look.fontScale))
     val typo = Typography(
         displayLarge = base.displayLarge.scaled(), displayMedium = base.displayMedium.scaled(), displaySmall = base.displaySmall.scaled(),

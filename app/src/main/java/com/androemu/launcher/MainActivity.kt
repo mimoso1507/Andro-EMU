@@ -1,6 +1,14 @@
 package com.androemu.launcher
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+import com.androemu.launcher.data.StorageVolumes
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -51,6 +59,17 @@ class MainActivity : ComponentActivity() {
         })
         setContent { AndroEmuRoot(app) }
 
+        val mountFilter = IntentFilter().apply {
+            addAction(Intent.ACTION_MEDIA_MOUNTED)
+            addAction(Intent.ACTION_MEDIA_UNMOUNTED)
+            addAction(Intent.ACTION_MEDIA_REMOVED)
+            addAction(Intent.ACTION_MEDIA_EJECT)
+            addAction(Intent.ACTION_MEDIA_BAD_REMOVAL)
+            addDataScheme("file")
+        }
+        ContextCompat.registerReceiver(this, mountReceiver, mountFilter, ContextCompat.RECEIVER_EXPORTED)
+        lastVolumes = StorageVolumes.mounted(this).map { it.path }.toSet()
+
         lifecycleScope.launch {
             app.library.loadCached()
             if (app.settings.current.scanOnStartup || app.library.state.value.games.isEmpty()) app.library.rescan()
@@ -84,6 +103,10 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         ActivityEvents.lastInteraction.value = System.currentTimeMillis()
         lifecycleScope.launch { app.library.refreshApps() }
+        // Por si se conectó o quitó una unidad mientras Andro-EMU estaba en segundo plano.
+        val now = StorageVolumes.mounted(this).map { it.path }.toSet()
+        if (lastVolumes.isNotEmpty() && now != lastVolumes) scheduleVolumeRescan(now.size > lastVolumes.size)
+        lastVolumes = now
         applyWindowSettings(app.settings.current)
     }
 
@@ -93,6 +116,25 @@ class MainActivity : ComponentActivity() {
     }
 
     private val swallowed = HashSet<Int>()
+    private var mountJob: Job? = null
+    private var lastVolumes: Set<String> = emptySet()
+
+    /** Pendrive, SD o disco conectado/quitado: reescanea (con un pequeño retraso para que termine de montarse). */
+    private val mountReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, intent: Intent) = scheduleVolumeRescan(intent.action == Intent.ACTION_MEDIA_MOUNTED)
+    }
+
+    private fun scheduleVolumeRescan(mounted: Boolean) {
+        if (!app.settings.current.rescanOnMount) return
+        mountJob?.cancel()
+        mountJob = lifecycleScope.launch {
+            delay(2500)
+            lastVolumes = StorageVolumes.mounted(this@MainActivity).map { it.path }.toSet()
+            app.library.rescan()
+            val msg = (if (mounted) "Unidad conectada. " else "Unidad desconectada. ") + app.library.state.value.lastScanMessage
+            Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         val wasSaver = ActivityEvents.screensaverActive
@@ -177,6 +219,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(mountReceiver) }
         tone?.release()
         super.onDestroy()
     }

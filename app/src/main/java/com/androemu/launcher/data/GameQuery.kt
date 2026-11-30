@@ -63,6 +63,7 @@ object GameQuery {
 
     private fun baseVisible(g: Game, s: AppSettings): Boolean {
         if (g.hidden && !s.showHiddenGames) return false
+        if (g.offline && !s.showOfflineGames) return false
         if (s.uiMode == UiMode.KID && !g.kidGame) return false
         if (s.showOnlyFavorites && !g.favorite) return false
         if (s.showOnlyScraped && !g.scraped) return false

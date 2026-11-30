@@ -21,7 +21,11 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.VolumeUp
@@ -51,6 +55,7 @@ import com.androemu.launcher.data.ScraperSource
 import com.androemu.launcher.data.ScreensaverType
 import com.androemu.launcher.data.SortOrder
 import com.androemu.launcher.data.StartupView
+import com.androemu.launcher.data.StorageVolumes
 import com.androemu.launcher.data.SystemViewStyle
 import com.androemu.launcher.data.TransitionStyle
 import com.androemu.launcher.data.UiMode
@@ -64,10 +69,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.io.File
 
-private fun <E : Enum<E>> choice(title: String, value: E, entries: List<E>, label: (E) -> String, desc: String? = null, onChange: (E) -> Unit) =
+internal fun <E : Enum<E>> choice(title: String, value: E, entries: List<E>, label: (E) -> String, desc: String? = null, onChange: (E) -> Unit) =
     SettingItem.Choice(title, value, entries.map { it to label(it) }, desc, onChange)
 
-private class PageCtx(
+internal class PageCtx(
     val app: AndroEmuApp,
     val s: AppSettings,
     val lib: LibraryState,
@@ -77,6 +82,7 @@ private class PageCtx(
     val pickBackground: () -> Unit,
     val askPin: () -> Unit,
     val installedApps: List<com.androemu.launcher.data.InstalledApp>,
+    val pickThemeFile: () -> Unit = {},
 ) {
     fun set(block: (AppSettings) -> AppSettings) = app.settings.update(block)
     fun go(page: String) = nav.navigate(Routes.settings(page))
@@ -102,7 +108,26 @@ fun SettingsScreen(nav: NavHostController, page: String) {
         }
     }
     val installedApps = remember(page) { if (page == "apps") app.apps.installedApps() else emptyList() }
-    val ctx = PageCtx(app, s, lib, nav, context, scope, { bgPicker.launch("image/*") }, { pinPrompt = true }, installedApps)
+    val themePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            val r = runCatching {
+                val name = context.contentResolver.query(uri, null, null, null, null)?.use { c ->
+                    val i = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                    if (c.moveToFirst() && i >= 0) c.getString(i) else null
+                } ?: "tema"
+                val bytes = context.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                val dir = app.themes.import(app.settings.current, bytes, name)
+                val pack = app.themes.available(app.settings.current).firstOrNull { it.dir.name == dir }
+                app.settings.update { st ->
+                    val base = pack?.pack?.layout?.applyTo(st, pack.pack.name) ?: st
+                    base.copy(themePack = dir, themeName = pack?.pack?.name ?: dir)
+                }
+                pack?.pack?.name ?: dir
+            }
+            Toast.makeText(context, r.fold({ "Tema \"$it\" importado y aplicado" }, { "No se pudo importar: ${it.message}" }), Toast.LENGTH_LONG).show()
+        }
+    }
+    val ctx = PageCtx(app, s, lib, nav, context, scope, { bgPicker.launch("image/*") }, { pinPrompt = true }, installedApps, { themePicker.launch("*/*") })
 
     val (title, items) = when (page) {
         "root" -> "Menú principal" to rootPage(ctx)
@@ -122,7 +147,15 @@ fun SettingsScreen(nav: NavHostController, page: String) {
         "android" -> "Sistema Android" to androidPage(ctx)
         "backup" -> "Copia de seguridad" to backupPage(ctx)
         "about" -> "Acerca de" to aboutPage(ctx)
-        else -> "Ajustes" to rootPage(ctx)
+        "retroarch" -> "RetroArch: Por defecto" to retroarchGlobalPage(ctx)
+        "consoles" -> "Ajustes por consola" to consolesPage(ctx)
+        "players" -> "Jugadores y mandos" to playersPage(ctx)
+        "netplay" -> "Netplay (jugar en red)" to netplayPage(ctx)
+        "bios" -> "Comprobar BIOS" to biosPage(ctx)
+        "themeEditor" -> "Editor de tema" to themeEditorPage(ctx)
+        "install" -> "Instalar emuladores" to installPage(ctx)
+        else -> if (page.startsWith("system:")) systemPageTitle(ctx, page.removePrefix("system:")) to systemPage(ctx, page.removePrefix("system:")) else
+            "Ajustes" to rootPage(ctx)
     }
     SettingsList(title, items, onBack = { nav.popBackStack() })
 
@@ -146,9 +179,15 @@ private fun rootPage(c: PageCtx): List<SettingItem> {
         SettingItem.Action("Scraper", "Descargar carátulas, capturas y descripciones", Icons.Filled.CloudDownload) { c.nav.navigate(Routes.SCRAPER) },
         SettingItem.Action("Interfaz", "Vistas, animaciones, reloj, ordenación…", Icons.Filled.ViewCarousel) { c.go("ui") },
         SettingItem.Action("Tema y aspecto", "Paletas, temas externos, fondo, letra", Icons.Filled.Palette) { c.go("theme") },
-        SettingItem.Action("Sistemas", "Mostrar, ocultar y ordenar", Icons.Filled.VideogameAsset) { c.go("systems") },
+        SettingItem.Action("Sistemas visibles", "Qué consolas salen en el carrusel, y su orden", Icons.Filled.VideogameAsset) { c.go("systems") },
         SettingItem.Action("Colecciones", "Favoritos, recientes y propias", Icons.Filled.Collections) { c.go("collections") },
         SettingItem.Action("Emuladores", "Emulador por sistema y RetroArch", Icons.Filled.Gamepad) { c.go("emulators") },
+        SettingItem.Action("Ajustes por consola", "Mando, proporción, resolución… de cada sistema", Icons.Filled.Tune) { c.go("consoles") },
+        SettingItem.Action("RetroArch: Por defecto", "Lo que usan las consolas sin ajuste propio", Icons.Filled.Tune) { c.go("retroarch") },
+        SettingItem.Action("Jugadores y mandos", "Asignar mando a cada jugador (J1–J4)", Icons.Filled.Gamepad) { c.go("players") },
+        SettingItem.Action("Netplay (jugar en red)", "BOX anfitrión, laptops y celular", Icons.Filled.Wifi) { c.go("netplay") },
+        SettingItem.Action("Instalar emuladores", "Qué falta por consola y enlaces oficiales", Icons.Filled.Download) { c.go("install") },
+        SettingItem.Action("Comprobar BIOS", "Qué BIOS faltan y si son correctas (MD5)", Icons.Filled.Memory) { c.go("bios") },
         SettingItem.Action("Biblioteca y carpetas", "Carpetas de ROMs, escaneo y medios", Icons.Filled.Folder) { c.go("library") },
         SettingItem.Action("Apps y juegos Android", "Qué apps aparecen como sistema", Icons.Filled.Android) { c.go("apps") },
         SettingItem.Action("Mandos y botones", "Reasignar botones del mando", Icons.Filled.Gamepad) { c.go("controller") },
@@ -219,7 +258,23 @@ private fun uiPage(c: PageCtx): List<SettingItem> = with(c) {
 
 private fun themePage(c: PageCtx): List<SettingItem> = with(c) {
     val packs = app.themes.available(s)
+    val builtIn = com.androemu.launcher.ui.theme.BuiltInThemes.all
+    val current = if (s.themePack.isNotBlank()) "pack:${s.themePack}" else builtIn.firstOrNull { it.first == s.themeName }?.let { "builtin:${it.first}" } ?: "custom"
+    val options = builtIn.map { "builtin:${it.first}" to it.first } +
+        packs.map { "pack:${it.dir.name}" to "${it.pack.name} (guardado)" } +
+        (if (current == "custom") listOf("custom" to "${s.themeName} (modificado)") else emptyList())
     listOf(
+        SettingItem.Header("Temas completos"),
+        SettingItem.Choice("Tema", current, options, "Cambia colores, vista de juegos, tamaños y letra") { v ->
+            when {
+                v.startsWith("builtin:") -> builtIn.firstOrNull { "builtin:${it.first}" == v }?.let { (n, l) -> set { l.applyTo(it, n).copy(themePack = "") } }
+                v.startsWith("pack:") -> packs.firstOrNull { "pack:${it.dir.name}" == v }?.let { lp ->
+                    set { st -> (lp.pack.layout?.applyTo(st, lp.pack.name) ?: st.copy(themeName = lp.pack.name)).copy(themePack = lp.dir.name) }
+                }
+            }
+        },
+        SettingItem.Action("Editor de tema", "Modifica todo y guárdalo o expórtalo") { go("themeEditor") },
+        SettingItem.Action("Importar tema", "Desde un .zip o theme.json") { pickThemeFile() },
         SettingItem.Header("Colores"),
         SettingItem.Choice("Paleta", s.themeId, Palettes.all.map { it.id to it.name }) { v -> set { it.copy(themeId = v) } },
         SettingItem.Choice(
@@ -318,6 +373,7 @@ private fun emulatorsPage(c: PageCtx): List<SettingItem> = with(c) {
 }
 
 private fun libraryPage(c: PageCtx): List<SettingItem> = with(c) {
+    val volumes = StorageVolumes.mounted(context)
     listOf(
         SettingItem.Header("Carpetas"),
         SettingItem.TextValue("Carpetas de ROMs", s.romRoots.joinToString(";"), "Separa varias con ;  Cada una contiene subcarpetas por sistema (snes, psx…)") { v ->
@@ -333,13 +389,32 @@ private fun libraryPage(c: PageCtx): List<SettingItem> = with(c) {
                 toast(if (made > 0) "Creadas $made carpetas en ${root.path}" else "No se creó ninguna (¿ya existen o falta permiso?)")
             }
         },
+        SettingItem.Header("Pendrive, SD y discos externos"),
+        SettingItem.Toggle("Detectar unidades automáticamente", s.autoDetectExternal, "Busca juegos en cualquier SD, pendrive o disco USB/SATA conectado") { v -> set { it.copy(autoDetectExternal = v) } },
+        SettingItem.TextValue("Carpetas de juegos en la unidad", s.externalRomFolderNames.joinToString(", "), "Se buscan en la raíz de cada unidad. Ej.: ROMs, Juegos") { v ->
+            set { it.copy(externalRomFolderNames = v.split(',').map { f -> f.trim() }.filter { f -> f.isNotEmpty() }) }
+        },
+        SettingItem.Toggle("Carpetas de sistema en la raíz", s.scanExternalRoot, "Ej.: <unidad>/psx, <unidad>/ps2 sin carpeta ROMs") { v -> set { it.copy(scanExternalRoot = v) } },
+        SettingItem.Toggle("Reescanear al conectar o quitar", s.rescanOnMount) { v -> set { it.copy(rescanOnMount = v) } },
+        SettingItem.Toggle("Recordar juegos de unidades quitadas", s.keepOfflineGames, "Conserva favoritos, datos y partidas hasta que vuelvas a conectarla") { v -> set { it.copy(keepOfflineGames = v) } },
+        SettingItem.Toggle("Mostrar juegos de unidades quitadas", s.showOfflineGames) { v -> set { it.copy(showOfflineGames = v) } },
+        *volumes.map { v ->
+            val roots = StorageVolumes.externalRomRoots(context, s).filter { r -> r.startsWith(v.path) }
+            SettingItem.Action(
+                (if (v.primary) "Interna: " else "Unidad: ") + v.label, v.path +
+                    if (roots.isNotEmpty()) " · juegos en " + roots.joinToString { r -> r.removePrefix(v.path).ifEmpty { "/" } } else "",
+                detail = if (v.path in s.romRoots) "Añadida" else "Añadir a mano",
+            ) {
+                if (v.path !in s.romRoots) { set { it.copy(romRoots = it.romRoots + v.path) }; toast("Añadida ${v.path}. Reescanea para ver sus juegos.") }
+            }
+        }.toTypedArray(),
         SettingItem.Header("Escaneo"),
         SettingItem.Toggle("Escanear al iniciar", s.scanOnStartup) { v -> set { it.copy(scanOnStartup = v) } },
         SettingItem.Toggle("Buscar en subcarpetas", s.scanSubfolders) { v -> set { it.copy(scanSubfolders = v) } },
         SettingItem.Slider("Profundidad máxima", s.maxScanDepth.toFloat(), 0f, 8f, 1f) { v -> set { it.copy(maxScanDepth = v.toInt()) } },
         SettingItem.Toggle("Incluir archivos ocultos", s.scanHiddenFiles) { v -> set { it.copy(scanHiddenFiles = v) } },
         SettingItem.Toggle("Ocultar discos de juegos multidisco", s.hideMultiDiscFiles, "Oculta lo que ya incluye un .m3u o .cue") { v -> set { it.copy(hideMultiDiscFiles = v) } },
-        SettingItem.Toggle("Usar imágenes junto al ROM", s.useLocalArt, "juego.png, images/juego-image.png…") { v -> set { it.copy(useLocalArt = v) } },
+        SettingItem.Toggle("Imágenes y vídeos locales por nombre", s.useLocalArt, "juego.png / juego.mp4 junto al ROM, carpetas covers, screenshots, wheel, marquees, fanart, videos (también dentro de media/) y <config>/media/<sistema>/<tipo>/. Se aplica al reescanear.") { v -> set { it.copy(useLocalArt = v) } },
         SettingItem.TextValue("Carpetas ignoradas", s.ignoredFolders.joinToString(", ")) { v ->
             set { it.copy(ignoredFolders = v.split(',').map { f -> f.trim() }.filter { f -> f.isNotEmpty() }) }
         },
