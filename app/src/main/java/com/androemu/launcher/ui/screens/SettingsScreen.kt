@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.VolumeUp
@@ -127,6 +129,8 @@ fun SettingsScreen(nav: NavHostController, page: String) {
         "retroarch" -> "RetroArch: Por defecto" to retroarchGlobalPage(ctx)
         "consoles" -> "Ajustes por consola" to consolesPage(ctx)
         "players" -> "Jugadores y mandos" to playersPage(ctx)
+        "netplay" -> "Netplay (jugar en red)" to netplayPage(ctx)
+        "bios" -> "Comprobar BIOS" to biosPage(ctx)
         else -> if (page.startsWith("system:")) systemPageTitle(ctx, page.removePrefix("system:")) to systemPage(ctx, page.removePrefix("system:")) else
             "Ajustes" to rootPage(ctx)
     }
@@ -158,6 +162,8 @@ private fun rootPage(c: PageCtx): List<SettingItem> {
         SettingItem.Action("Ajustes por consola", "Mando, proporción, resolución… de cada sistema", Icons.Filled.Tune) { c.go("consoles") },
         SettingItem.Action("RetroArch: Por defecto", "Lo que usan las consolas sin ajuste propio", Icons.Filled.Tune) { c.go("retroarch") },
         SettingItem.Action("Jugadores y mandos", "Asignar mando a cada jugador (J1–J4)", Icons.Filled.Gamepad) { c.go("players") },
+        SettingItem.Action("Netplay (jugar en red)", "BOX anfitrión, laptops y celular", Icons.Filled.Wifi) { c.go("netplay") },
+        SettingItem.Action("Comprobar BIOS", "Qué BIOS faltan y si son correctas (MD5)", Icons.Filled.Memory) { c.go("bios") },
         SettingItem.Action("Biblioteca y carpetas", "Carpetas de ROMs, escaneo y medios", Icons.Filled.Folder) { c.go("library") },
         SettingItem.Action("Apps y juegos Android", "Qué apps aparecen como sistema", Icons.Filled.Android) { c.go("apps") },
         SettingItem.Action("Mandos y botones", "Reasignar botones del mando", Icons.Filled.Gamepad) { c.go("controller") },

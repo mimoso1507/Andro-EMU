@@ -1,6 +1,13 @@
 package com.androemu.launcher.ui.screens
 
 import android.content.Context
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.androemu.launcher.data.RaProfile
+import com.androemu.launcher.data.BuiltInEmulators
+import com.androemu.launcher.launch.Netplay as NetplayHost
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Wifi
 import android.net.Uri
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -131,6 +138,7 @@ private sealed interface Overlay {
     data class Collection(val game: Game) : Overlay
     data class Confirm(val game: Game) : Overlay
     data class Info(val game: Game) : Overlay
+    data class Netplay(val game: Game) : Overlay
 }
 
 @Composable
@@ -276,6 +284,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                         app.library.toggleFavorite(g.id); overlay = null
                     })
                     add(MenuEntry("Información del juego", icon = Icons.Filled.Info) { overlay = Overlay.Info(g) })
+                    if (!g.isAndroidApp && system.retroarchCores.isNotEmpty()) add(MenuEntry("Jugar en red (anfitrión)", "Netplay con laptops y celular", Icons.Filled.Wifi) { overlay = Overlay.Netplay(g) })
                     if (!g.isAndroidApp) add(MenuEntry("Emulador para este juego", g.emulatorOverride ?: "Por defecto", Icons.Filled.SportsEsports) { overlay = Overlay.Emulator(g, false) })
                     add(MenuEntry("Añadir a colección…", icon = Icons.Filled.PlaylistAdd) { overlay = Overlay.Collection(g) })
                     if (!inKid) {
@@ -376,6 +385,42 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
             MenuEntry("Cancelar") { overlay = null },
         ), onDismiss = { overlay = null })
         is Overlay.Info -> InfoOverlay(o.game, system, onDismiss = { overlay = null })
+        is Overlay.Netplay -> {
+            val ips = remember { NetplayHost.localIps() }
+            val core = NetplayHost.coreFor(s, system)
+            val entries = listOf(
+                MenuEntry("IP de la BOX", ips.firstOrNull() ?: "Sin red", enabled = false) {},
+                MenuEntry("Puerto", "${s.netplayPort}", enabled = false) {},
+                MenuEntry("Core", core ?: "-", enabled = false) {},
+                MenuEntry("Empezar como anfitrión", "${s.netplayPlayers} jugadores", Icons.Filled.PlayArrow) {
+                    overlay = null
+                    if (core == null) { Toast.makeText(context, "Este sistema no tiene core de RetroArch", Toast.LENGTH_LONG).show(); return@MenuEntry }
+                    scope.launch {
+                        val emu = BuiltInEmulators.retroarch(core, listOf(system.id))
+                        val extra = NetplayHost.hostCfg(s)
+                        val opts = NetplayHost.coreOptionsFor(system.id, core, s.netplayPlayers)
+                        val s2 = if (opts.isEmpty()) s else s.copy(raSystems = s.raSystems + (system.id to (s.raSystems[system.id] ?: RaProfile()).let { it.copy(coreOptions = it.coreOptions + opts) }))
+                        val err = app.launcher.launch(o.game, lib, s2.copy(raGenerateConfig = true), emu, extra)
+                        if (err != null) Toast.makeText(context, err, Toast.LENGTH_LONG).show()
+                        else {
+                            NetplayHost.scheduleAutoHost(s)
+                            Toast.makeText(context, "Anfitrión en ${ips.firstOrNull() ?: "?"}:${s.netplayPort}. Si no se activa solo: menú de RetroArch › Netplay › Hospedar.", Toast.LENGTH_LONG).show()
+                            if (s.trackPlayStats) app.library.markPlayed(o.game.id)
+                        }
+                    }
+                },
+                MenuEntry("Crear kit para laptops y celular", "Se guarda en netplay-kit.zip", Icons.Filled.Folder) {
+                    overlay = null
+                    scope.launch {
+                        val r = withContext(Dispatchers.IO) { runCatching { NetplayHost.writeKit(context, s, system, o.game) } }
+                        Toast.makeText(context, r.fold({ "Kit creado: ${it.absolutePath}" }, { "No se pudo crear el kit: ${it.message}" }), Toast.LENGTH_LONG).show()
+                    }
+                },
+                MenuEntry("Ajustes de Netplay", icon = Icons.Filled.Settings) { overlay = null; nav.navigate(Routes.settings("netplay")) },
+                MenuEntry("Cancelar") { overlay = null },
+            )
+            OverlayMenu("Jugar en red", entries, onDismiss = { overlay = null }, subtitle = o.game.name)
+        }
     }
 
     AnimatedVisibility(launching != null, enter = fadeIn(), exit = fadeOut()) {

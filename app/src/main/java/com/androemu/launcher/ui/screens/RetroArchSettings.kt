@@ -11,6 +11,7 @@ import com.androemu.launcher.data.RaProfile
 import com.androemu.launcher.data.RetroArchConfig
 import com.androemu.launcher.model.GameSystem
 import com.androemu.launcher.model.SystemKind
+import kotlinx.coroutines.launch
 
 private val resolutionLabels = mapOf(1 to "Nativa", 2 to "2x", 3 to "3x", 4 to "4x")
 
@@ -177,5 +178,62 @@ internal fun playersPage(c: PageCtx): List<SettingItem> = with(c) {
         pads.forEachIndexed { i, pad -> add(SettingItem.Info("${i + 1}. ${pad.name}", pad.descriptor.substringBefore(' '))) }
         add(SettingItem.Action("Actualizar lista", icon = Icons.Filled.Refresh) { toast("${RetroArchConfig.connectedPads().size} mandos conectados") })
         add(SettingItem.Info("Nota", "Requiere RetroArch 1.17 o posterior (reserva de mandos)."))
+    }
+}
+
+internal fun netplayPage(c: PageCtx): List<SettingItem> = with(c) {
+    val ips = com.androemu.launcher.launch.Netplay.localIps()
+    buildList {
+        add(SettingItem.Info("IP de esta BOX", ips.joinToString().ifBlank { "Sin red" }))
+        add(SettingItem.TextValue("Tu nombre en la partida", s.netplayNick) { v -> set { it.copy(netplayNick = v.take(30)) } })
+        add(SettingItem.TextValue("Puerto", "${s.netplayPort}", numeric = true) { v -> v.toIntOrNull()?.takeIf { it in 1024..65535 }?.let { p -> set { it.copy(netplayPort = p) } } })
+        add(SettingItem.TextValue("Contraseña (opcional)", s.netplayPassword, "Vacía = sin contraseña", password = true) { v -> set { it.copy(netplayPassword = v) } })
+        add(SettingItem.Slider("Jugadores", s.netplayPlayers.toFloat(), 2f, 4f, 1f, desc = "Con 3–4 en PS1 se activa el multitap") { v -> set { it.copy(netplayPlayers = v.toInt()) } })
+        add(SettingItem.Toggle("Activar anfitrión automáticamente", s.netplayAutoHost,
+            "Envía la orden a RetroArch al arrancar el juego. Si no funciona: menú de RetroArch › Netplay › Hospedar") { v -> set { it.copy(netplayAutoHost = v) } })
+        add(SettingItem.Slider("Esperar antes de activar (s)", s.netplayHostDelaySec.toFloat(), 3f, 30f, 1f, desc = "Súbelo si el juego tarda en cargar") { v -> set { it.copy(netplayHostDelaySec = v.toInt()) } })
+        add(SettingItem.Header("Core fijo para Netplay"))
+        add(SettingItem.Info("Todos deben usar el mismo core", "Las laptops y el celular deben tener este mismo core descargado"))
+        lib.systems.filter { it.kind == SystemKind.ROMS && it.retroarchCores.isNotEmpty() && (lib.games[it.id]?.isNotEmpty() == true) }.forEach { sys ->
+            val def = com.androemu.launcher.launch.Netplay.coreFor(s.copy(netplayCores = s.netplayCores - sys.id), sys)
+            add(SettingItem.Choice<String?>(sys.name, s.netplayCores[sys.id],
+                listOf<Pair<String?, String>>(null to "Recomendado ($def)") + sys.retroarchCores.map { it to it }) { v ->
+                set { it.copy(netplayCores = if (v == null) it.netplayCores - sys.id else it.netplayCores + (sys.id to v)) }
+            })
+        }
+        add(SettingItem.Action("Crear kit general", "Guía + enlaces oficiales en netplay-kit.zip") {
+            scope.launch {
+                val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching { com.androemu.launcher.launch.Netplay.writeKit(context, s, null, null) }
+                }
+                toast(r.fold({ "Kit creado: ${it.absolutePath}" }, { "Error: ${it.message}" }))
+            }
+        })
+    }
+}
+
+internal fun biosPage(c: PageCtx): List<SettingItem> = with(c) {
+    val withGames = lib.systems.filter { (lib.games[it.id]?.size ?: 0) > 0 }.map { it.id }.toSet()
+    val results = com.androemu.launcher.data.BiosCatalog.check(s, null)
+    buildList {
+        add(SettingItem.Info("Andro-EMU no descarga BIOS", "Cópialas de tu propia consola. Aquí se comprueba que el MD5 sea el correcto."))
+        add(SettingItem.TextValue("Carpetas donde buscar", s.biosDirs.joinToString(";"), "Separadas por ; (también se mira <config>/bios y <ROMs>/bios)") { v ->
+            set { it.copy(biosDirs = v.split(';').map { d -> d.trim() }.filter { d -> d.isNotEmpty() }) }
+        })
+        val bySystem = results.groupBy { it.bios.systemId }.toList().sortedByDescending { it.first in withGames }
+        bySystem.forEach { (sysId, list) ->
+            add(SettingItem.Header((lib.system(sysId)?.name ?: sysId) + if (sysId in withGames) "" else " (sin juegos)"))
+            list.forEach { r ->
+                val mark = when (r.status) {
+                    com.androemu.launcher.data.BiosStatus.OK, com.androemu.launcher.data.BiosStatus.FOUND -> "✓"
+                    com.androemu.launcher.data.BiosStatus.WRONG_MD5 -> "⚠"
+                    com.androemu.launcher.data.BiosStatus.MISSING -> if (r.bios.required) "✗" else "–"
+                }
+                add(SettingItem.Info("$mark ${r.bios.file}", r.status.label + (if (r.bios.required) " · obligatoria" else " · opcional") + " · ${r.bios.note}" + (r.path?.let { "\n$it" } ?: "\nMD5: ${r.bios.md5.ifBlank { "-" }}")))
+            }
+        }
+        com.androemu.launcher.data.BiosCatalog.all.filter { it.file.startsWith("(") || it.systemId in setOf("ps3", "switch") }.forEach {
+            add(SettingItem.Info("${lib.system(it.systemId)?.shortName ?: it.systemId}: ${it.file}", it.note))
+        }
     }
 }

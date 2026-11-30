@@ -153,6 +153,19 @@ data class AppSettings(
     val raSystems: Map<String, RaProfile> = emptyMap(),
     val playerAssign: PlayerAssign = PlayerAssign.AUTO,
     val playerDevices: Map<Int, String> = emptyMap(),
+    // Netplay (BOX anfitrión en la red local)
+    val netplayNick: String = "BOX",
+    val netplayPort: Int = 55435,
+    val netplayPassword: String = "",
+    val netplayAutoHost: Boolean = true,
+    val netplayHostDelaySec: Int = 8,
+    val netplayPlayers: Int = 4,
+    val netplayCores: Map<String, String> = emptyMap(),
+    // BIOS
+    val biosDirs: List<String> = listOf(
+        "/storage/emulated/0/RetroArch/system",
+        "/storage/emulated/0/Android/data/%RAPKG%/files/system",
+    ),
     val systemEmulator: Map<String, String> = emptyMap(),
     val confirmLaunch: Boolean = false,
     val launchAnimation: Boolean = true,
