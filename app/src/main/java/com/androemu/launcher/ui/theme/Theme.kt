@@ -88,7 +88,13 @@ data class ThemePack(
     val layout: ThemeLayout? = null,
 ) {
     @Serializable
-    data class SystemTheme(val color: String? = null, val logo: String? = null, val background: String? = null)
+    data class SystemTheme(
+        val color: String? = null, val logo: String? = null, val background: String? = null,
+        /** Imagen del mando/consola para el carrusel de mandos (png con transparencia). */
+        val controller: String? = null,
+        /** Sonido al elegir la consola (ogg, mp3 o wav). */
+        val sound: String? = null,
+    )
 }
 
 data class LoadedTheme(val dir: File, val pack: ThemePack) {

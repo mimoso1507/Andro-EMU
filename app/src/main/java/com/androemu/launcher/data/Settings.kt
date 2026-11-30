@@ -21,7 +21,7 @@ enum class UiMode(val label: String) {
 }
 
 enum class SystemViewStyle(val label: String) {
-    CAROUSEL("Carrusel horizontal"), VERTICAL("Carrusel vertical"), GRID("Cuadrícula"), LIST("Lista")
+    CONTROLLERS("Carrusel de mandos"), CAROUSEL("Carrusel horizontal"), VERTICAL("Carrusel vertical"), GRID("Cuadrícula"), LIST("Lista")
 }
 
 enum class GameViewStyle(val label: String) {
@@ -111,7 +111,7 @@ data class AppSettings(
     val accentOverride: String = "",
     val fontScale: Float = 1f,
     val cornerRadius: Int = 14,
-    val systemViewStyle: SystemViewStyle = SystemViewStyle.CAROUSEL,
+    val systemViewStyle: SystemViewStyle = SystemViewStyle.CONTROLLERS,
     val gameViewStyle: GameViewStyle = GameViewStyle.DETAILED,
     val perSystemGameView: Map<String, GameViewStyle> = emptyMap(),
     val gridColumns: Int = 5,
@@ -241,6 +241,9 @@ data class AppSettings(
     // --- Sonido ---
     val navSounds: Boolean = false,
     val navSoundVolume: Int = 40,
+    /** Melodía de cada consola al elegirla en el carrusel. */
+    val consoleSounds: Boolean = true,
+    val consoleSoundVolume: Int = 60,
 
     // --- Salvapantallas ---
     val screensaverEnabled: Boolean = true,

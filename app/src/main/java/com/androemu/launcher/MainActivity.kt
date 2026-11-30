@@ -11,7 +11,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
-import android.media.ToneGenerator
+import com.androemu.launcher.ui.components.UiSounds
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -43,7 +43,7 @@ object ActivityEvents {
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as AndroEmuApp
-    private var tone: ToneGenerator? = null
+    @Volatile private var navVolume = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -82,8 +82,7 @@ class MainActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             app.settings.state.map { it.navSounds to it.navSoundVolume }.distinctUntilChanged().collect { (on, vol) ->
-                tone?.release()
-                tone = if (on) runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, vol.coerceIn(0, 100)) }.getOrNull() else null
+                navVolume = if (on) vol.coerceIn(0, 100) else 0
             }
         }
     }
@@ -96,7 +95,8 @@ class MainActivity : ComponentActivity() {
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller.hide(WindowInsetsCompat.Type.systemBars())
         } else controller.show(WindowInsetsCompat.Type.systemBars())
-        requestedOrientation = if (s.forceLandscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        // Andro-EMU solo funciona en horizontal (gira 180° con el sensor, nunca a vertical).
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
     }
 
     override fun onResume() {
@@ -177,11 +177,11 @@ class MainActivity : ComponentActivity() {
         }
 
         val action = app.input.actionFor(code)
-        if (event.action == KeyEvent.ACTION_DOWN && isNavKey(code)) beep(ToneGenerator.TONE_PROP_BEEP, 20)
+        if (event.action == KeyEvent.ACTION_DOWN && isNavKey(code)) UiSounds.nav(navVolume)
         return when (action) {
             null -> super.dispatchKeyEvent(event)
             InputAction.ACCEPT -> {
-                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) beep(ToneGenerator.TONE_PROP_ACK, 60)
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) UiSounds.accept(navVolume)
                 if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
                     super.dispatchKeyEvent(event)
                 } else {
@@ -194,7 +194,7 @@ class MainActivity : ComponentActivity() {
             }
             InputAction.BACK -> {
                 if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
-                    beep(ToneGenerator.TONE_PROP_NACK, 40)
+                    UiSounds.back(navVolume)
                     onBackPressedDispatcher.onBackPressed()
                 }
                 true
@@ -212,10 +212,6 @@ class MainActivity : ComponentActivity() {
     private fun isNavKey(code: Int) = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN ||
         code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
 
-    private fun beep(type: Int, ms: Int) {
-        runCatching { tone?.startTone(type, ms) }
-    }
-
     fun isDefaultHome(): Boolean {
         val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val res = packageManager.resolveActivity(i, 0)
@@ -224,7 +220,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(mountReceiver) }
-        tone?.release()
         super.onDestroy()
     }
 }
