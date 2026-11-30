@@ -20,8 +20,14 @@ data class RaProfile(
     val devices: Map<Int, Int> = emptyMap(),
     /** Opciones del core (clave = valor) que se escriben en el .opt del sistema. */
     val coreOptions: Map<String, String> = emptyMap(),
+    /** Multitap (PS1: puerto 1, 2 o ambos; SNES: puerto 2). null = Por defecto (desactivado). */
+    val multitap: Multitap? = null,
 ) {
-    val isEmpty: Boolean get() = cfg.isEmpty() && resolution == null && devices.isEmpty() && coreOptions.isEmpty()
+    val isEmpty: Boolean get() = cfg.isEmpty() && resolution == null && devices.isEmpty() && coreOptions.isEmpty() && multitap == null
+}
+
+enum class Multitap(val label: String) {
+    OFF("Desactivado"), PORT1("Puerto 1"), PORT2("Puerto 2"), BOTH("Puertos 1 y 2")
 }
 
 enum class PlayerAssign(val label: String) {
@@ -183,6 +189,44 @@ object RaCatalog {
         }
     }
 
+    /** Sistemas con multitap configurable desde Andro-EMU y los puertos que admiten. */
+    fun multitapChoices(systemId: String): List<Multitap> = when (systemId) {
+        "psx" -> Multitap.entries
+        "snes" -> listOf(Multitap.OFF, Multitap.PORT2)
+        else -> emptyList()
+    }
+
+    /** Jugadores que permite el multitap elegido (para input_max_users). */
+    fun multitapPlayers(systemId: String, m: Multitap?): Int? = when {
+        m == null || m == Multitap.OFF -> null
+        systemId == "psx" -> if (m == Multitap.BOTH) 8 else 5
+        systemId == "snes" -> 5
+        else -> null
+    }
+
+    /**
+     * Opciones de core del multitap de PS1 para los tres cores (se escriben todas: el .opt es por sistema
+     * y cada core solo lee las suyas).
+     */
+    fun psxMultitapOptions(m: Multitap): Map<String, String> {
+        val p1 = m == Multitap.PORT1 || m == Multitap.BOTH
+        val p2 = m == Multitap.PORT2 || m == Multitap.BOTH
+        fun ed(b: Boolean) = if (b) "enabled" else "disabled"
+        return mapOf(
+            "pcsx_rearmed_multitap" to when (m) {
+                Multitap.OFF -> "disabled"; Multitap.PORT1 -> "port 1"; Multitap.PORT2 -> "port 2"; Multitap.BOTH -> "ports 1 and 2"
+            },
+            "swanstation_Controller_MultitapMode" to when (m) {
+                Multitap.OFF -> "Disabled"; Multitap.PORT1 -> "Port1Only"; Multitap.PORT2 -> "Port2Only"; Multitap.BOTH -> "BothPorts"
+            },
+            "beetle_psx_hw_enable_multitap_port1" to ed(p1), "beetle_psx_hw_enable_multitap_port2" to ed(p2),
+            "beetle_psx_enable_multitap_port1" to ed(p1), "beetle_psx_enable_multitap_port2" to ed(p2),
+        )
+    }
+
+    /** Tipo de mando "Super Multitap" de Snes9x / bsnes (RETRO_DEVICE_SUBCLASS(JOYPAD, 0)). */
+    const val SNES_MULTITAP_DEVICE = 257
+
     fun supportsResolution(cores: List<String>): Boolean = cores.any { resolutionOptions(it, 2).isNotEmpty() }
 
     fun label(key: String, value: String?): String {
@@ -192,6 +236,9 @@ object RaCatalog {
 }
 
 object RetroArchConfig {
+
+    /** Jugadores que se pueden asignar y remapear (RetroArch admite hasta 8 en input_max_users). */
+    const val MAX_PLAYERS = 8
 
     fun defaultBase(pkg: String) = "/storage/emulated/0/Android/data/$pkg/files/retroarch.cfg"
 
@@ -204,6 +251,7 @@ object RetroArchConfig {
             resolution = sys.resolution ?: g.resolution,
             devices = g.devices + sys.devices,
             coreOptions = g.coreOptions + sys.coreOptions,
+            multitap = sys.multitap ?: g.multitap,
         )
     }
 
@@ -236,8 +284,13 @@ object RetroArchConfig {
         lines["config_save_on_exit"] = "false"
         lines.putAll(prof.cfg)
         prof.devices.forEach { (port, dev) -> lines["input_libretro_device_p$port"] = "$dev" }
+        // Multitap: sube el número de jugadores si no se eligió otro y activa el adaptador.
+        RaCatalog.multitapPlayers(system.id, prof.multitap)?.let { n ->
+            if ("input_max_users" !in prof.cfg) lines["input_max_users"] = "$n"
+        }
+        if (system.id == "snes" && prof.multitap == Multitap.PORT2) lines["input_libretro_device_p2"] = "${RaCatalog.SNES_MULTITAP_DEVICE}"
         if (s.playerAssign == PlayerAssign.MANUAL) {
-            (1..4).forEach { p ->
+            (1..MAX_PLAYERS).forEach { p ->
                 val d = s.playerDevices[p]
                 if (!d.isNullOrBlank()) {
                     lines["input_player${p}_device_reservation_type"] = "1"
@@ -260,6 +313,7 @@ object RetroArchConfig {
         }
         val coreOpts = LinkedHashMap<String, String>()
         prof.resolution?.let { coreOpts.putAll(RaCatalog.resolutionOptions(core, it)) }
+        if (system.id == "psx" && prof.multitap != null) coreOpts.putAll(RaCatalog.psxMultitapOptions(prof.multitap))
         coreOpts.putAll(prof.coreOptions)
         if (coreOpts.isNotEmpty()) {
             val opt = File(dir, "opciones/${system.id}.opt")

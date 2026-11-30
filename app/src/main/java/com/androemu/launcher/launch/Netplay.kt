@@ -37,9 +37,25 @@ object Netplay {
     /** Opciones de core necesarias para más de 2 jugadores. */
     fun coreOptionsFor(systemId: String, core: String, players: Int): Map<String, String> = when {
         players <= 2 -> emptyMap()
-        core == "pcsx_rearmed" -> mapOf("pcsx_rearmed_multitap" to "port 1")
-        core == "snes9x" -> emptyMap() // el multitap de SNES se elige como tipo de mando del puerto 2
-        else -> emptyMap()
+        systemId == "psx" -> com.androemu.launcher.data.RaCatalog.psxMultitapOptions(multitapFor(systemId, players)!!)
+            .filterKeys { it.startsWith(corePrefix(core)) }
+        else -> emptyMap() // el multitap de SNES es un tipo de mando del puerto 2 (ver multitapFor)
+    }
+
+    /** Multitap necesario para [players] jugadores, o null si no hace falta. */
+    fun multitapFor(systemId: String, players: Int): com.androemu.launcher.data.Multitap? = when {
+        players <= 2 -> null
+        systemId == "psx" -> if (players > 5) com.androemu.launcher.data.Multitap.BOTH else com.androemu.launcher.data.Multitap.PORT1
+        systemId == "snes" -> com.androemu.launcher.data.Multitap.PORT2
+        else -> null
+    }
+
+    private fun corePrefix(core: String) = when (core) {
+        "pcsx_rearmed" -> "pcsx_rearmed_"
+        "swanstation" -> "swanstation_"
+        "mednafen_psx_hw" -> "beetle_psx_hw_"
+        "mednafen_psx" -> "beetle_psx_enable"
+        else -> core
     }
 
     /** IPs v4 de la BOX en la red local (Ethernet y Wi-Fi). */
@@ -95,6 +111,8 @@ object Netplay {
             >> "%CFG%" echo global_core_options = "true"
             >> "%CFG%" echo core_options_path = "%~dp0opciones\$systemId.opt"
         """.trimIndent() else "rem sin opciones de core especiales"
+        val tap = if (systemId == "snes" && multitapFor(systemId, s.netplayPlayers) != null)
+            """>> "%CFG%" echo input_libretro_device_p2 = "${com.androemu.launcher.data.RaCatalog.SNES_MULTITAP_DEVICE}"""" else "rem sin multitap de SNES"
         return batText("""
             @echo off
             setlocal
@@ -124,6 +142,7 @@ object Netplay {
             > "%CFG%" echo input_max_users = "${s.netplayPlayers}"
             $pw
             $opt
+            $tap
             echo Conectando con la BOX %IP%:%PUERTO% como %NICK% ...
             start "" "%RA%" -L "%RADIR%cores\%CORE%" "%ROM%" --connect %IP% --port %PUERTO% --nick "%NICK%" --appendconfig "%CFG%"
         """)

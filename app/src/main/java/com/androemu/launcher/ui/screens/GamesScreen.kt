@@ -405,8 +405,8 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                     scope.launch {
                         val emu = BuiltInEmulators.retroarch(core, listOf(system.id))
                         val extra = NetplayHost.hostCfg(s)
-                        val opts = NetplayHost.coreOptionsFor(system.id, core, s.netplayPlayers)
-                        val s2 = if (opts.isEmpty()) s else s.copy(raSystems = s.raSystems + (system.id to (s.raSystems[system.id] ?: RaProfile()).let { it.copy(coreOptions = it.coreOptions + opts) }))
+                        val tap = NetplayHost.multitapFor(system.id, s.netplayPlayers)
+                        val s2 = if (tap == null) s else s.copy(raSystems = s.raSystems + (system.id to (s.raSystems[system.id] ?: RaProfile()).copy(multitap = tap)))
                         val err = app.launcher.launch(o.game, lib, s2.copy(raGenerateConfig = true), emu, extra)
                         if (err != null) Toast.makeText(context, err, Toast.LENGTH_LONG).show()
                         else {
