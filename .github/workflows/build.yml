@@ -40,15 +40,16 @@ jobs:
           (cd config-pack && zip -qr ../Andro-EMU-config-pack-X5Pro.zip . -x 'dolphin/user/*')
           cp tools/descargas-standalone.html Andro-EMU-descargas.html
           cp docs/Guia-Andro-EMU-X5Pro.pdf Guia-Andro-EMU-X5Pro.pdf
+          cp tools/andro-emu-guia.html Andro-EMU-guia.html
           # Todo en un solo zip: APKs, paquete de configuraciones, página de descargas y guía PDF.
-          rm -rf todo && mkdir -p todo/Andro-EMU && cp Andro-EMU-release.apk Andro-EMU-debug.apk Andro-EMU-descargas.html Guia-Andro-EMU-X5Pro.pdf todo/Andro-EMU/
+          rm -rf todo && mkdir -p todo/Andro-EMU && cp Andro-EMU-release.apk Andro-EMU-debug.apk Andro-EMU-guia.html Andro-EMU-descargas.html Guia-Andro-EMU-X5Pro.pdf todo/Andro-EMU/
           cp -r config-pack todo/Andro-EMU/config-pack && rm -rf todo/Andro-EMU/config-pack/dolphin/user
           (cd todo && zip -qr ../Andro-EMU-todo.zip Andro-EMU)
           TITLE="Andro-EMU · $GITHUB_REF_NAME · $(date -u +%Y-%m-%d) · ${GITHUB_SHA::7}"
-          NOTES="Compilación automática de la rama $GITHUB_REF_NAME (commit ${GITHUB_SHA::7}). Descarga Andro-EMU-todo.zip (APK, configuraciones, guía PDF y página de descargas) o instala Andro-EMU-release.apk. Sin ROMs ni BIOS."
+          NOTES="Compilación automática de la rama $GITHUB_REF_NAME (commit ${GITHUB_SHA::7}). Descarga Andro-EMU-todo.zip (APK, configuraciones, guía HTML completa, guía PDF y página de descargas) o instala Andro-EMU-release.apk. Sin ROMs ni BIOS."
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES"
           else
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "$TITLE" --notes "$NOTES"
           fi
-          gh release upload "$TAG" Andro-EMU-todo.zip Guia-Andro-EMU-X5Pro.pdf Andro-EMU-debug.apk Andro-EMU-release.apk Andro-EMU-config-pack-X5Pro.zip Andro-EMU-descargas.html --clobber -R "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" Andro-EMU-todo.zip Andro-EMU-guia.html Guia-Andro-EMU-X5Pro.pdf Andro-EMU-debug.apk Andro-EMU-release.apk Andro-EMU-config-pack-X5Pro.zip Andro-EMU-descargas.html --clobber -R "$GITHUB_REPOSITORY"
