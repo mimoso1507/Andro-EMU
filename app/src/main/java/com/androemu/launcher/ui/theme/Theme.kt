@@ -92,6 +92,8 @@ data class ThemePack(
         val color: String? = null, val logo: String? = null, val background: String? = null,
         /** Imagen del mando/consola para el carrusel de mandos (png con transparencia). */
         val controller: String? = null,
+        /** Imagen de la consola para el carrusel de consolas. */
+        val console: String? = null,
         /** Sonido al elegir la consola (ogg, mp3 o wav). */
         val sound: String? = null,
     )
@@ -270,7 +272,7 @@ data class ThemeLayout(
     }
 }
 
-/** Los 10 temas de serie. Cada uno cambia colores, distribución de la lista de juegos, tamaños y letra. */
+/** Los 12 temas de serie. Cada uno cambia colores, distribución de la lista de juegos, tamaños y letra. */
 object BuiltInThemes {
     val all: List<Pair<String, ThemeLayout>> = listOf(
         "Neón nocturno" to ThemeLayout("neon"),
@@ -283,6 +285,8 @@ object BuiltInThemes {
         "Alto contraste" to ThemeLayout("contrast", gameView = GameViewStyle.DETAILED, fontScale = 1.25f, focusScale = 1.12f, listDensity = ListDensity.LARGE, background = BackgroundStyle.SOLID),
         "Papel" to ThemeLayout("paper", gameView = GameViewStyle.GRID, gridColumns = 4, font = UiFont.SERIF, cornerRadius = 6, background = BackgroundStyle.SOLID),
         "Caramelo" to ThemeLayout("candy", gameView = GameViewStyle.BIG_COVER, cornerRadius = 28, carouselSize = 300, font = UiFont.SANS, transition = TransitionStyle.SCALE),
+        "Mandos clásicos" to ThemeLayout("midnight", colors = mapOf("background" to "#3A3A3D", "background2" to "#2E2E31", "surface" to "#444448", "surfaceHigh" to "#55555A", "text" to "#F2F2F4", "textDim" to "#B4B4BA", "primary" to "#E6E6EA", "focus" to "#FFFFFF"), font = UiFont.SANS, systemView = SystemViewStyle.CONTROLLERS, background = BackgroundStyle.SOLID, gameView = GameViewStyle.BIG_COVER, transition = TransitionStyle.SLIDE),
+        "Consolas clásicas" to ThemeLayout("midnight", colors = mapOf("background" to "#3A3A3D", "background2" to "#2E2E31", "surface" to "#444448", "surfaceHigh" to "#55555A", "text" to "#F2F2F4", "textDim" to "#B4B4BA", "primary" to "#E6E6EA", "focus" to "#FFFFFF"), font = UiFont.SANS, systemView = SystemViewStyle.CONSOLES, background = BackgroundStyle.SOLID, gameView = GameViewStyle.BIG_COVER, transition = TransitionStyle.SLIDE),
     )
 }
 

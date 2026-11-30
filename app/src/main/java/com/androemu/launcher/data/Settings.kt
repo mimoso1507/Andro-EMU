@@ -21,7 +21,7 @@ enum class UiMode(val label: String) {
 }
 
 enum class SystemViewStyle(val label: String) {
-    CONTROLLERS("Carrusel de mandos"), CAROUSEL("Carrusel horizontal"), VERTICAL("Carrusel vertical"), GRID("Cuadrícula"), LIST("Lista")
+    CONTROLLERS("Carrusel de mandos"), CONSOLES("Carrusel de consolas"), CAROUSEL("Carrusel horizontal"), VERTICAL("Carrusel vertical"), GRID("Cuadrícula"), LIST("Lista")
 }
 
 enum class GameViewStyle(val label: String) {

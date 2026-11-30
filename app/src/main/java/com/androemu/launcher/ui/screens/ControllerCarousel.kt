@@ -70,6 +70,7 @@ internal object SystemExtras {
         exts.asSequence().map { File(configDir, "media/systems/$id.$it") }.firstOrNull { it.isFile }
 
     fun image(configDir: String, id: String) = find(configDir, id, imageExt)
+    fun consoleImage(configDir: String, id: String) = find(configDir, "$id-consola", imageExt)
     fun sound(configDir: String, id: String) = find(configDir, id, soundExt)
 }
 
@@ -90,6 +91,7 @@ internal fun ControllerCarousel(
     entries: List<SystemEntry>,
     selected: Int,
     focusRequester: FocusRequester?,
+    consoles: Boolean = false,
     onFocus: (Int) -> Unit,
     onOpen: (SystemEntry) -> Unit,
 ) {
@@ -132,10 +134,11 @@ internal fun ControllerCarousel(
         onFocus(Math.floorMod(virt, n))
     }
 
-    val extras = remember(entries, s.configDir, pack) {
+    val extras = remember(entries, s.configDir, pack, consoles) {
         entries.associate { e ->
             val id = e.system.id
-            id to (pack?.file(pack.pack.systems[id]?.controller) ?: SystemExtras.image(s.configDir, id))
+            id to if (consoles) (pack?.file(pack.pack.systems[id]?.console) ?: SystemExtras.consoleImage(s.configDir, id))
+            else (pack?.file(pack.pack.systems[id]?.controller) ?: SystemExtras.image(s.configDir, id))
         }
     }
 
@@ -223,7 +226,7 @@ internal fun ControllerCarousel(
                         .alpha(alpha),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    SystemArt(e.system, color, extras[e.system.id], Modifier.width(itemW).height(itemH))
+                    SystemArt(e.system, color, extras[e.system.id], consoles, Modifier.width(itemW).height(itemH))
                 }
                 if (a > 0.5f) {
                     // Nombre pequeño debajo de las vecinas.
@@ -264,7 +267,8 @@ internal fun ControllerCarousel(
 }
 
 @Composable
-private fun SystemArt(system: GameSystem, color: Color, custom: File?, modifier: Modifier) {
+private fun SystemArt(system: GameSystem, color: Color, custom: File?, consoles: Boolean, modifier: Modifier) {
     if (custom != null) AsyncImage(model = custom, contentDescription = system.name, contentScale = ContentScale.Fit, modifier = modifier)
+    else if (consoles) com.androemu.launcher.ui.components.ConsoleArt(system, color, modifier)
     else ControllerArt(system, color, modifier)
 }

@@ -100,12 +100,12 @@ fun ControllerArt(system: GameSystem, accent: Color, modifier: Modifier = Modifi
     }
 }
 
-private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) {
+internal class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) {
     fun o(x: Float, y: Float) = Offset(ox + x * k, oy + y * k)
     fun sz(w: Float, h: Float) = Size(w * k, h * k)
 
     fun shade(c: Color, f: Float): Color = if (f >= 0) lerp(c, Color.White, f) else lerp(c, Color.Black, -f)
-    private fun lerp(a: Color, b: Color, t: Float) = Color(a.red + (b.red - a.red) * t, a.green + (b.green - a.green) * t, a.blue + (b.blue - a.blue) * t, a.alpha)
+    fun lerp(a: Color, b: Color, t: Float) = Color(a.red + (b.red - a.red) * t, a.green + (b.green - a.green) * t, a.blue + (b.blue - a.blue) * t, a.alpha)
 
     fun body(x: Float, y: Float, w: Float, h: Float, r: Float, c: Color, outline: Boolean = true) {
         val brush = Brush.verticalGradient(listOf(shade(c, 0.12f), c, shade(c, -0.12f)), startY = oy + y * k, endY = oy + (y + h) * k)
@@ -161,7 +161,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         }
     }
 
-    private fun padRect(s: ArtStyle) {
+    fun padRect(s: ArtStyle) {
         shadow(100f, 112f, 180f, 18f)
         body(12f, 36f, 176f, 70f, 6f, s.body)
         rr(20f, 46f, 160f, 52f, 4f, s.face)
@@ -173,7 +173,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         circle(138f, 73f, 9f, s.buttons[0]); circle(161f, 73f, 9f, s.buttons.getOrElse(1) { s.buttons[0] })
     }
 
-    private fun dogbone(s: ArtStyle) {
+    fun dogbone(s: ArtStyle) {
         shadow(100f, 112f, 175f, 18f)
         rr(28f, 30f, 40f, 12f, 6f, shade(s.body, -0.2f)); rr(132f, 30f, 40f, 12f, 6f, shade(s.body, -0.2f))
         val p = Path().apply {
@@ -189,7 +189,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         pill(90f, 76f, 12f, shade(s.body, -0.45f)); pill(108f, 76f, 12f, shade(s.body, -0.45f))
     }
 
-    private fun crescent(s: ArtStyle) {
+    fun crescent(s: ArtStyle) {
         shadow(100f, 116f, 175f, 16f)
         circle(48f, 88f, 30f, s.body, rim = false); circle(152f, 88f, 30f, s.body, rim = false)
         body(14f, 34f, 172f, 66f, 33f, s.body, outline = false)
@@ -203,7 +203,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         listOf(124f, 146f, 168f).forEachIndexed { i, x -> circle(x - 2f, 78f, 8.5f, cols[i % cols.size]) }
     }
 
-    private fun dual(s: ArtStyle) {
+    fun dual(s: ArtStyle) {
         shadow(100f, 120f, 170f, 16f)
         rr(38f, 24f, 34f, 12f, 5f, shade(s.body, -0.25f)); rr(128f, 24f, 34f, 12f, 5f, shade(s.body, -0.25f))
         rot(-16f, 52f, 82f) { body(34f, 54f, 38f, 66f, 19f, if (s.buttons.size == 2) s.buttons[0] else s.body, outline = false) }
@@ -230,7 +230,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         rr(88f, 48f, 9f, 4f, 2f, shade(s.face, -0.4f)); rr(103f, 48f, 9f, 4f, 2f, shade(s.face, -0.4f))
     }
 
-    private fun trident(s: ArtStyle) {
+    fun trident(s: ArtStyle) {
         shadow(100f, 122f, 160f, 14f)
         rot(-14f, 42f, 80f) { body(24f, 50f, 38f, 64f, 19f, s.body, outline = false) }
         rot(14f, 158f, 80f) { body(138f, 50f, 38f, 64f, 19f, s.body, outline = false) }
@@ -245,7 +245,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         circle(162f, 38f, 4.5f, c); circle(162f, 56f, 4.5f, c); circle(153f, 47f, 4.5f, c); circle(171f, 47f, 4.5f, c)
     }
 
-    private fun remote(s: ArtStyle) {
+    fun remote(s: ArtStyle) {
         shadow(110f, 124f, 140f, 12f)
         d.drawPath(Path().apply {
             moveTo(ox + 92f * k, oy + 118f * k)
@@ -264,7 +264,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         repeat(4) { i -> d.drawCircle(s.buttons[0], 1.4f * k, o(78f + i * 6f, 114f)) }
     }
 
-    private fun handheldV(s: ArtStyle) {
+    fun handheldV(s: ArtStyle) {
         shadow(100f, 126f, 100f, 10f)
         val p = Path().apply {
             addRoundRect(RoundRect(androidx.compose.ui.geometry.Rect(o(56f, 4f), o(144f, 124f)),
@@ -280,7 +280,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         repeat(5) { i -> line(120f + i * 4f, 116f - i * 1.5f, 128f + i * 4f, 112f - i * 1.5f, shade(s.body, -0.25f), 1.4f) }
     }
 
-    private fun handheldH(s: ArtStyle) {
+    fun handheldH(s: ArtStyle) {
         shadow(100f, 112f, 180f, 14f)
         body(8f, 32f, 184f, 72f, 30f, s.body)
         val wide = s.sticks == 2
@@ -294,7 +294,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         if (wide) stick(168f, 88f, 7f, s.body)
     }
 
-    private fun clamshell(s: ArtStyle) {
+    fun clamshell(s: ArtStyle) {
         shadow(100f, 126f, 140f, 10f)
         body(44f, 4f, 112f, 58f, 7f, s.face)
         rr(56f, 10f, 88f, 46f, 3f, BLACK)
@@ -308,7 +308,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         diamond(143f, 88f, 7f, 3.6f, listOf(LIGHT))
     }
 
-    private fun arcade(s: ArtStyle) {
+    fun arcade(s: ArtStyle) {
         shadow(100f, 116f, 196f, 14f)
         val top = Path().apply {
             moveTo(ox + 22f * k, oy + 58f * k); lineTo(ox + 178f * k, oy + 58f * k)
@@ -326,7 +326,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         } else listOf(100f, 122f, 145f, 168f).forEachIndexed { i, x -> circle(x, 80f - listOf(0f, 8f, 10f, 8f)[i], 8f, cols[i]) }
     }
 
-    private fun joystick(s: ArtStyle) {
+    fun joystick(s: ArtStyle) {
         shadow(100f, 120f, 110f, 12f)
         body(52f, 70f, 96f, 44f, 8f, s.body)
         rr(56f, 72f, 88f, 6f, 3f, shade(s.body, 0.15f))
@@ -336,7 +336,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         circle(100f, 22f, 6f, shade(s.body, 0.1f))
     }
 
-    private fun keyboard(s: ArtStyle) {
+    fun keyboard(s: ArtStyle) {
         shadow(96f, 118f, 186f, 14f)
         body(6f, 50f, 150f, 60f, 6f, s.body)
         rr(12f, 56f, 138f, 48f, 3f, s.face)
@@ -353,7 +353,7 @@ private class Pen(val d: DrawScope, val k: Float, val ox: Float, val oy: Float) 
         }, shade(s.body, -0.35f), style = Stroke(1.4f * k))
     }
 
-    private fun star(s: ArtStyle) {
+    fun star(s: ArtStyle) {
         val cx = 100f; val cy = 66f
         val p = Path()
         for (i in 0 until 10) {
