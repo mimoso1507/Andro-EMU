@@ -237,3 +237,64 @@ internal fun biosPage(c: PageCtx): List<SettingItem> = with(c) {
         }
     }
 }
+
+internal fun themeEditorPage(c: PageCtx): List<SettingItem> = with(c) {
+    fun mark() = set { it.copy(themePack = "", themeName = if (it.themeName.endsWith("*")) it.themeName else it.themeName + "*") }
+    fun edit(block: (com.androemu.launcher.data.AppSettings) -> com.androemu.launcher.data.AppSettings) { set(block); mark() }
+    val pal = com.androemu.launcher.ui.theme.Palettes.byId(s.themeId)
+    fun hex(c: androidx.compose.ui.graphics.Color) = "#%06X".format(0xFFFFFF and c.value.shr(32).toInt())
+    val colorKeys = listOf(
+        "background" to ("Fondo" to pal.background), "background2" to ("Fondo 2 (degradado)" to pal.background2),
+        "surface" to ("Paneles" to pal.surface), "surfaceHigh" to ("Paneles resaltados" to pal.surfaceHigh),
+        "primary" to ("Acento principal" to pal.primary), "secondary" to ("Acento secundario" to pal.secondary),
+        "text" to ("Texto" to pal.text), "textDim" to ("Texto secundario" to pal.textDim), "focus" to ("Borde de foco" to pal.focus),
+    )
+    buildList {
+        add(SettingItem.Info("Tema actual", s.themeName))
+        add(SettingItem.Header("Colores"))
+        add(SettingItem.Choice("Paleta base", s.themeId, com.androemu.launcher.ui.theme.Palettes.all.map { it.id to it.name }) { v -> edit { it.copy(themeId = v) } })
+        colorKeys.forEach { (key, info) ->
+            val (label, def) = info
+            add(SettingItem.TextValue(label, s.customColors[key] ?: "", "#RRGGBB · vacío = ${hex(def)}") { v ->
+                edit { st -> st.copy(customColors = if (v.isBlank()) st.customColors - key else st.customColors + (key to v.trim())) }
+            })
+        }
+        add(SettingItem.Header("Letra"))
+        add(choice("Tipo de letra", s.uiFont, com.androemu.launcher.data.UiFont.entries, { it.label }) { v -> edit { it.copy(uiFont = v) } })
+        add(SettingItem.Slider("Tamaño de letra", s.fontScale, 0.7f, 1.6f, 0.05f, { "x%.2f".format(it) }) { v -> edit { it.copy(fontScale = v) } })
+        add(SettingItem.Header("Lista de juegos"))
+        add(choice("Vista de juegos", s.gameViewStyle, com.androemu.launcher.data.GameViewStyle.entries, { it.label }) { v -> edit { it.copy(gameViewStyle = v) } })
+        add(choice("Vista de sistemas", s.systemViewStyle, com.androemu.launcher.data.SystemViewStyle.entries, { it.label }) { v -> edit { it.copy(systemViewStyle = v) } })
+        add(SettingItem.Slider("Ancho de la lista (vista con detalles)", s.listWidth, 0.25f, 0.7f, 0.02f, { "${(it * 100).toInt()}%" }) { v -> edit { it.copy(listWidth = v) } })
+        add(SettingItem.Slider("Tamaño de carátulas en carrusel", s.carouselSize.toFloat(), 180f, 520f, 20f, { "${it.toInt()} dp" }) { v -> edit { it.copy(carouselSize = v.toInt()) } })
+        add(SettingItem.Slider("Columnas de la cuadrícula", s.gridColumns.toFloat(), 2f, 10f, 1f) { v -> edit { it.copy(gridColumns = v.toInt()) } })
+        add(choice("Forma de las carátulas", s.coverAspect, com.androemu.launcher.data.CoverAspect.entries, { it.label }) { v -> edit { it.copy(coverAspect = v) } })
+        add(choice("Alto de las filas", s.listDensity, com.androemu.launcher.data.ListDensity.entries, { it.label }) { v -> edit { it.copy(listDensity = v) } })
+        add(SettingItem.Header("Imagen y vídeo del detalle"))
+        add(SettingItem.Slider("Tamaño de imagen/vídeo", s.mediaSize, 0.3f, 0.85f, 0.05f, { "${(it * 100).toInt()}%" }) { v -> edit { it.copy(mediaSize = v) } })
+        add(SettingItem.Toggle("Reproducir vídeo del juego", s.showVideoInDetail) { v -> edit { it.copy(showVideoInDetail = v) } })
+        add(SettingItem.Slider("Esperar antes del vídeo", s.videoDelayMs.toFloat(), 0f, 5000f, 250f, { "%.1f s".format(it / 1000f) }) { v -> set { it.copy(videoDelayMs = v.toInt()) } })
+        add(SettingItem.Toggle("Vídeo sin sonido", s.videoMuted) { v -> set { it.copy(videoMuted = v) } })
+        add(SettingItem.Header("Formas y movimiento"))
+        add(SettingItem.Slider("Redondeo de esquinas", s.cornerRadius.toFloat(), 0f, 32f, 2f) { v -> edit { it.copy(cornerRadius = v.toInt()) } })
+        add(SettingItem.Slider("Zoom al enfocar", s.focusScale, 1f, 1.2f, 0.02f, { "x%.2f".format(it) }) { v -> edit { it.copy(focusScale = v) } })
+        add(choice("Fondo", s.backgroundStyle, com.androemu.launcher.data.BackgroundStyle.entries, { it.label }) { v -> edit { it.copy(backgroundStyle = v) } })
+        add(SettingItem.Slider("Oscurecer fondo", s.backgroundDim, 0f, 0.95f, 0.05f, { "${(it * 100).toInt()}%" }) { v -> edit { it.copy(backgroundDim = v) } })
+        add(choice("Transición", s.transitionStyle, com.androemu.launcher.data.TransitionStyle.entries, { it.label }) { v -> edit { it.copy(transitionStyle = v) } })
+        add(SettingItem.Header("Guardar y compartir"))
+        val baseName = s.themeName.removeSuffix("*")
+        add(SettingItem.TextValue("Guardar como…", "", "Escribe un nombre: se guarda en ${s.configDir}/themes") { v ->
+            if (v.isNotBlank()) runCatching { app.themes.saveCurrent(s, v.trim()) }
+                .onSuccess { dir -> set { it.copy(themeName = v.trim(), themePack = dir.name) }; toast("Tema \"${v.trim()}\" guardado") }
+                .onFailure { toast("No se pudo guardar: ${it.message}") }
+        })
+        add(SettingItem.Action("Exportar tema actual (.zip)", "Se guarda en Descargas") {
+            runCatching { app.themes.exportZip(s, baseName) }
+                .onSuccess { toast("Exportado: ${it.absolutePath}") }.onFailure { toast("No se pudo exportar: ${it.message}") }
+        })
+        add(SettingItem.Action("Importar tema", "Desde un .zip o theme.json") { pickThemeFile() })
+        add(SettingItem.Action("Deshacer cambios", "Vuelve al tema de serie \"Neón nocturno\"") {
+            com.androemu.launcher.ui.theme.BuiltInThemes.all.first().let { (n, l) -> set { l.applyTo(it, n).copy(themePack = "") } }
+        })
+    }
+}

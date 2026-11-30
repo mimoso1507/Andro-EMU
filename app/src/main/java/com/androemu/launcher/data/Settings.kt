@@ -25,7 +25,12 @@ enum class SystemViewStyle(val label: String) {
 }
 
 enum class GameViewStyle(val label: String) {
-    DETAILED("Lista con detalles"), GRID("Cuadrícula de carátulas"), BIG_COVER("Carátula grande"), COMPACT("Lista compacta")
+    DETAILED("Lista con detalles"), COMPACT("Lista compacta"), GRID("Cuadrícula de carátulas"),
+    BIG_COVER("Carrusel horizontal"), CAROUSEL_V("Carrusel vertical")
+}
+
+enum class UiFont(val label: String) {
+    DEFAULT("Del sistema"), SANS("Sans"), SERIF("Con serifa"), MONO("Monoespaciada (retro)"), CURSIVE("Manuscrita")
 }
 
 enum class BackgroundStyle(val label: String) {
@@ -94,6 +99,15 @@ data class AppSettings(
     // --- Interfaz ---
     val themeId: String = "neon",
     val themePack: String = "",
+    val themeName: String = "Neón nocturno",
+    val customColors: Map<String, String> = emptyMap(),
+    val uiFont: UiFont = UiFont.DEFAULT,
+    val carouselSize: Int = 320,
+    val listWidth: Float = 0.46f,
+    val mediaSize: Float = 0.55f,
+    val showVideoInDetail: Boolean = true,
+    val videoDelayMs: Int = 1200,
+    val videoMuted: Boolean = false,
     val accentOverride: String = "",
     val fontScale: Float = 1f,
     val cornerRadius: Int = 14,

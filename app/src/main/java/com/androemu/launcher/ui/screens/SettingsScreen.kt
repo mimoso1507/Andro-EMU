@@ -81,6 +81,7 @@ internal class PageCtx(
     val pickBackground: () -> Unit,
     val askPin: () -> Unit,
     val installedApps: List<com.androemu.launcher.data.InstalledApp>,
+    val pickThemeFile: () -> Unit = {},
 ) {
     fun set(block: (AppSettings) -> AppSettings) = app.settings.update(block)
     fun go(page: String) = nav.navigate(Routes.settings(page))
@@ -106,7 +107,26 @@ fun SettingsScreen(nav: NavHostController, page: String) {
         }
     }
     val installedApps = remember(page) { if (page == "apps") app.apps.installedApps() else emptyList() }
-    val ctx = PageCtx(app, s, lib, nav, context, scope, { bgPicker.launch("image/*") }, { pinPrompt = true }, installedApps)
+    val themePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            val r = runCatching {
+                val name = context.contentResolver.query(uri, null, null, null, null)?.use { c ->
+                    val i = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                    if (c.moveToFirst() && i >= 0) c.getString(i) else null
+                } ?: "tema"
+                val bytes = context.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                val dir = app.themes.import(app.settings.current, bytes, name)
+                val pack = app.themes.available(app.settings.current).firstOrNull { it.dir.name == dir }
+                app.settings.update { st ->
+                    val base = pack?.pack?.layout?.applyTo(st, pack.pack.name) ?: st
+                    base.copy(themePack = dir, themeName = pack?.pack?.name ?: dir)
+                }
+                pack?.pack?.name ?: dir
+            }
+            Toast.makeText(context, r.fold({ "Tema \"$it\" importado y aplicado" }, { "No se pudo importar: ${it.message}" }), Toast.LENGTH_LONG).show()
+        }
+    }
+    val ctx = PageCtx(app, s, lib, nav, context, scope, { bgPicker.launch("image/*") }, { pinPrompt = true }, installedApps, { themePicker.launch("*/*") })
 
     val (title, items) = when (page) {
         "root" -> "Menú principal" to rootPage(ctx)
@@ -131,6 +151,7 @@ fun SettingsScreen(nav: NavHostController, page: String) {
         "players" -> "Jugadores y mandos" to playersPage(ctx)
         "netplay" -> "Netplay (jugar en red)" to netplayPage(ctx)
         "bios" -> "Comprobar BIOS" to biosPage(ctx)
+        "themeEditor" -> "Editor de tema" to themeEditorPage(ctx)
         else -> if (page.startsWith("system:")) systemPageTitle(ctx, page.removePrefix("system:")) to systemPage(ctx, page.removePrefix("system:")) else
             "Ajustes" to rootPage(ctx)
     }
@@ -234,7 +255,23 @@ private fun uiPage(c: PageCtx): List<SettingItem> = with(c) {
 
 private fun themePage(c: PageCtx): List<SettingItem> = with(c) {
     val packs = app.themes.available(s)
+    val builtIn = com.androemu.launcher.ui.theme.BuiltInThemes.all
+    val current = if (s.themePack.isNotBlank()) "pack:${s.themePack}" else builtIn.firstOrNull { it.first == s.themeName }?.let { "builtin:${it.first}" } ?: "custom"
+    val options = builtIn.map { "builtin:${it.first}" to it.first } +
+        packs.map { "pack:${it.dir.name}" to "${it.pack.name} (guardado)" } +
+        (if (current == "custom") listOf("custom" to "${s.themeName} (modificado)") else emptyList())
     listOf(
+        SettingItem.Header("Temas completos"),
+        SettingItem.Choice("Tema", current, options, "Cambia colores, vista de juegos, tamaños y letra") { v ->
+            when {
+                v.startsWith("builtin:") -> builtIn.firstOrNull { "builtin:${it.first}" == v }?.let { (n, l) -> set { l.applyTo(it, n).copy(themePack = "") } }
+                v.startsWith("pack:") -> packs.firstOrNull { "pack:${it.dir.name}" == v }?.let { lp ->
+                    set { st -> (lp.pack.layout?.applyTo(st, lp.pack.name) ?: st.copy(themeName = lp.pack.name)).copy(themePack = lp.dir.name) }
+                }
+            }
+        },
+        SettingItem.Action("Editor de tema", "Modifica todo y guárdalo o expórtalo") { go("themeEditor") },
+        SettingItem.Action("Importar tema", "Desde un .zip o theme.json") { pickThemeFile() },
         SettingItem.Header("Colores"),
         SettingItem.Choice("Paleta", s.themeId, Palettes.all.map { it.id to it.name }) { v -> set { it.copy(themeId = v) } },
         SettingItem.Choice(

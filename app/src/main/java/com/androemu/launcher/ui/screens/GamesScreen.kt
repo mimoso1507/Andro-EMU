@@ -256,6 +256,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                     GameViewStyle.COMPACT -> CompactView(games, focusers, listState, { selected = it }, ::requestLaunch) { overlay = Overlay.Options }
                     GameViewStyle.GRID -> GridView(games, focusers, gridState, { selected = it }, ::requestLaunch) { overlay = Overlay.Options }
                     GameViewStyle.BIG_COVER -> BigCoverView(games, selected, focusers, listState, { selected = it }, ::requestLaunch) { overlay = Overlay.Options }
+                    GameViewStyle.CAROUSEL_V -> VerticalCarouselView(games, selected, focusers, listState, { selected = it }, ::requestLaunch) { overlay = Overlay.Options }
                 }
                 if (s.showScrollLetter && current != null && games.size > 30) {
                     Text(
@@ -284,7 +285,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                         app.library.toggleFavorite(g.id); overlay = null
                     })
                     add(MenuEntry("Información del juego", icon = Icons.Filled.Info) { overlay = Overlay.Info(g) })
-                    if (!g.isAndroidApp && system.retroarchCores.isNotEmpty()) add(MenuEntry("Jugar en red (anfitrión)", "Netplay con laptops y celular", Icons.Filled.Wifi) { overlay = Overlay.Netplay(g) })
+                    if (!g.isAndroidApp && lib.system(g.systemId)?.retroarchCores?.isNotEmpty() == true) add(MenuEntry("Jugar en red (anfitrión)", "Netplay con laptops y celular", Icons.Filled.Wifi) { overlay = Overlay.Netplay(g) })
                     if (!g.isAndroidApp) add(MenuEntry("Emulador para este juego", g.emulatorOverride ?: "Por defecto", Icons.Filled.SportsEsports) { overlay = Overlay.Emulator(g, false) })
                     add(MenuEntry("Añadir a colección…", icon = Icons.Filled.PlaylistAdd) { overlay = Overlay.Collection(g) })
                     if (!inKid) {
@@ -323,8 +324,12 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
         } + MenuEntry("Usar este orden en todos los sistemas", icon = Icons.Filled.Sort) {
             app.settings.update { it.copy(defaultSort = sort, perSystemSort = emptyMap()) }; overlay = null
         }, onDismiss = { overlay = null })
-        Overlay.View -> OverlayMenu("Vista de la lista", GameViewStyle.entries.map { v ->
-            MenuEntry(v.label, if (v == view) "●" else null) {
+        Overlay.View -> OverlayMenu("Vista de ${system.shortName}", listOf(
+            MenuEntry("Por defecto (${s.gameViewStyle.label})", if (systemId !in s.perSystemGameView) "●" else null) {
+                app.settings.update { it.copy(perSystemGameView = it.perSystemGameView - systemId) }; overlay = null
+            },
+        ) + GameViewStyle.entries.map { v ->
+            MenuEntry(v.label, if (systemId in s.perSystemGameView && v == view) "●" else null) {
                 app.settings.update { it.copy(perSystemGameView = it.perSystemGameView + (systemId to v)) }; overlay = null
             }
         } + MenuEntry("Usar esta vista en todos los sistemas", icon = Icons.Filled.Brush) {
@@ -387,6 +392,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
         is Overlay.Info -> InfoOverlay(o.game, system, onDismiss = { overlay = null })
         is Overlay.Netplay -> {
             val ips = remember { NetplayHost.localIps() }
+            val system = lib.system(o.game.systemId) ?: system
             val core = NetplayHost.coreFor(s, system)
             val entries = listOf(
                 MenuEntry("IP de la BOX", ips.firstOrNull() ?: "Sin red", enabled = false) {},
@@ -502,11 +508,12 @@ private fun DetailedView(
     onFocus: (Int) -> Unit, onLaunch: (Game) -> Unit, onOptions: () -> Unit,
 ) {
     Row(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        LazyColumn(state = state, modifier = Modifier.weight(0.46f).fillMaxHeight(), contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        val lw = LocalLook.current.listWidth
+        LazyColumn(state = state, modifier = Modifier.weight(lw).fillMaxHeight(), contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             itemsIndexed(games, key = { _, g -> g.id }) { i, g -> GameRow(g, i, focusers, onFocus, onLaunch, onOptions, showThumb = false) }
         }
         Spacer(Modifier.width(20.dp))
-        games.getOrNull(selected)?.let { DetailPane(it, Modifier.weight(0.54f).fillMaxHeight()) }
+        games.getOrNull(selected)?.let { DetailPane(it, Modifier.weight(1f - lw).fillMaxHeight()) }
     }
 }
 
@@ -545,7 +552,7 @@ private fun BigCoverView(games: List<Game>, selected: Int, focusers: List<FocusR
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize()) {
         LazyRow(
-            state = state, modifier = Modifier.fillMaxWidth().height(320.dp),
+            state = state, modifier = Modifier.fillMaxWidth().height(LocalLook.current.carouselSize.dp),
             contentPadding = PaddingValues(horizontal = 60.dp, vertical = 20.dp), horizontalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             itemsIndexed(games, key = { _, g -> g.id }) { i, g ->
@@ -557,6 +564,31 @@ private fun BigCoverView(games: List<Game>, selected: Int, focusers: List<FocusR
             }
         }
         games.getOrNull(selected)?.let { DetailPane(it, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 40.dp), showCover = false) }
+    }
+}
+
+@Composable
+private fun VerticalCarouselView(games: List<Game>, selected: Int, focusers: List<FocusRequester>, state: androidx.compose.foundation.lazy.LazyListState, onFocus: (Int) -> Unit, onLaunch: (Game) -> Unit, onOptions: () -> Unit) {
+    val s = LocalSettings.current
+    val look = LocalLook.current
+    val scope = rememberCoroutineScope()
+    Row(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
+        LazyColumn(
+            state = state, modifier = Modifier.width((look.carouselSize * 0.9f).dp).fillMaxHeight(),
+            contentPadding = PaddingValues(vertical = 120.dp), verticalArrangement = Arrangement.spacedBy(18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            itemsIndexed(games, key = { _, g -> g.id }) { i, g ->
+                val sel = i == selected
+                FocusCard(
+                    Modifier.width(((if (sel) 1f else 0.72f) * look.carouselSize * 0.8f).dp).aspectRatio(s.coverAspect.ratio),
+                    onClick = { onLaunch(g) }, onLongClick = { onFocus(i); onOptions() },
+                    onFocus = { onFocus(i); scope.launch { state.animateScrollToItem((i - 1).coerceAtLeast(0)) } }, focusRequester = focusers[i],
+                ) { GameArt(g, MediaType.BOX_FRONT, Modifier.fillMaxSize()) }
+            }
+        }
+        Spacer(Modifier.width(28.dp))
+        games.getOrNull(selected)?.let { DetailPane(it, Modifier.weight(1f).fillMaxHeight(), showCover = false) }
     }
 }
 
