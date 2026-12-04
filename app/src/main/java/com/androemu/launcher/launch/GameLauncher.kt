@@ -94,7 +94,7 @@ class GameLauncher(private val context: Context) {
         val vars = mapOf(
             "%ROM%" to file.absolutePath,
             "%ROMURI%" to (providerUri?.toString() ?: Uri.fromFile(file).toString()),
-            "%ROMSAF%" to safUri(file.absolutePath),
+            "%ROMSAF%" to ((if (settings.romUriViaProvider) null else safUriFor(file)) ?: providerUri?.toString() ?: safUri(file.absolutePath)),
             "%ROMFILE%" to Uri.fromFile(file).toString(),
             "%BASENAME%" to file.nameWithoutExtension,
             "%FILENAME%" to file.name,
@@ -127,6 +127,26 @@ class GameLauncher(private val context: Context) {
         }
         return if (spec.chooser) Intent.createChooser(intent, "Abrir ${game.name} con…").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) else intent
     }
+
+    /**
+     * URI de documento SAF con el identificador real de la unidad según Android (StorageVolume.uuid).
+     * Devuelve null si Android no anuncia la unidad (algunas cajas montan discos USB/SATA en
+     * /storage/<id> sin registrarlos): en ese caso el proveedor de documentos no la conoce y se usa
+     * el FileProvider de Andro-EMU, que sí puede leerla.
+     */
+    private fun safUriFor(file: File): String? = runCatching {
+        val sm = context.getSystemService(android.os.storage.StorageManager::class.java) ?: return null
+        val vol = sm.getStorageVolume(file) ?: return null
+        val id = if (vol.isPrimary) "primary" else vol.uuid ?: return null
+        val root = if (android.os.Build.VERSION.SDK_INT >= 30) vol.directory?.absolutePath else null
+        val rel = when {
+            root != null && file.absolutePath.startsWith("$root/") -> file.absolutePath.removePrefix("$root/")
+            vol.isPrimary -> return safUri(file.absolutePath).takeIf { it.startsWith("content://") }
+            file.absolutePath.startsWith("/storage/$id/") -> file.absolutePath.removePrefix("/storage/$id/")
+            else -> return null
+        }
+        "content://com.android.externalstorage.documents/document/" + Uri.encode("$id:$rel")
+    }.getOrNull()
 
     companion object {
         /** /storage/emulated/0/ROMs/x.iso -> content://com.android.externalstorage.documents/document/primary%3AROMs%2Fx.iso */

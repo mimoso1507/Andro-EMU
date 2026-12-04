@@ -361,6 +361,10 @@ private fun emulatorsPage(c: PageCtx): List<SettingItem> = with(c) {
             "Usar RetroArch", s.useRetroArch,
             "En «Automático» siempre se usa primero el emulador suelto instalado. Apágalo para no usar RetroArch nunca.",
         ) { v -> set { it.copy(useRetroArch = v) } })
+        add(SettingItem.Toggle(
+            "Abrir juegos con el enlace de Andro-EMU", s.romUriViaProvider,
+            "Actívalo si un emulador dice que el archivo no existe (p. ej. Dolphin o DuckStation con discos USB/SATA). No hace falta dar acceso a la carpeta dentro del emulador.",
+        ) { v -> set { it.copy(romUriViaProvider = v) } })
         add(SettingItem.Header("RetroArch"))
         add(SettingItem.Choice("Paquete de RetroArch", s.retroarchPackage, BuiltInEmulators.retroarchPackages.map { it to it }) { v -> set { it.copy(retroarchPackage = v) } })
         add(SettingItem.Toggle("Confirmar antes de lanzar", s.confirmLaunch) { v -> set { it.copy(confirmLaunch = v) } })
