@@ -67,6 +67,7 @@ import coil.compose.AsyncImage
 import com.androemu.launcher.data.GameQuery
 import com.androemu.launcher.data.SystemEntry
 import com.androemu.launcher.data.SystemViewStyle
+import com.androemu.launcher.data.UiMode
 import com.androemu.launcher.input.InputAction
 import com.androemu.launcher.model.GameSystem
 import com.androemu.launcher.model.SystemKind
@@ -175,7 +176,7 @@ fun SystemsScreen(nav: NavHostController) {
             }
 
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (entries.isEmpty()) EmptyLibrary(nav) { scope.launch { hasAccess = hasStorageAccess(context); app.library.rescan() } }
+                if (entries.isEmpty()) EmptyLibrary(nav, lib.allGames().count { !it.offline }) { scope.launch { hasAccess = hasStorageAccess(context); app.library.rescan() } }
                 else when (s.systemViewStyle) {
                     SystemViewStyle.CONTROLLERS, SystemViewStyle.CONSOLES -> ControllerCarousel(
                         entries, selected, focusers.getOrNull(0), consoles = s.systemViewStyle == SystemViewStyle.CONSOLES,
@@ -334,9 +335,41 @@ private fun GridSystems(entries: List<SystemEntry>, selected: Int, focusers: Lis
 }
 
 @Composable
-private fun EmptyLibrary(nav: NavHostController, onRescan: () -> Unit) {
+private fun EmptyLibrary(nav: NavHostController, found: Int, onRescan: () -> Unit) {
     val p = LocalLook.current.palette
     val s = LocalSettings.current
+    if (found > 0) {
+        // Hay juegos escaneados, pero los filtros (sistemas ocultos, modo infantil, solo favoritos…) los esconden todos.
+        val app = LocalApp.current
+        val reasons = buildList {
+            if (s.hiddenSystems.isNotEmpty()) add("${s.hiddenSystems.size} sistemas ocultos en «Sistemas visibles»")
+            if (s.uiMode == UiMode.KID) add("modo Infantil activo (solo juegos marcados para niños)")
+            if (s.showOnlyFavorites) add("«Solo favoritos» activo")
+            if (s.showOnlyScraped) add("«Solo juegos con datos» activo")
+        }
+        Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text("Hay $found juegos, pero están ocultos", style = MaterialTheme.typography.headlineSmall, color = p.text, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                if (reasons.isEmpty()) "Ningún sistema pasa los filtros actuales. Pulsa «Mostrar todo» para quitarlos."
+                else "Motivo: " + reasons.joinToString("; ") + ". Pulsa «Mostrar todo» para quitarlos.",
+                color = p.textDim, textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(onClick = {
+                    app.settings.update {
+                        it.copy(
+                            hiddenSystems = emptySet(), showOnlyFavorites = false, showOnlyScraped = false,
+                            uiMode = if (it.uiMode == UiMode.KID) UiMode.FULL else it.uiMode,
+                        )
+                    }
+                }) { Text("Mostrar todo") }
+                OutlinedButton(onClick = onRescan) { Text("Reescanear") }
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text("Todavía no hay juegos", style = MaterialTheme.typography.headlineSmall, color = p.text, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
