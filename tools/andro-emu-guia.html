@@ -318,7 +318,7 @@ td.mono { font-family: var(--mono); font-size: 12px; word-break: break-all; }
   </div>
   <div class="carousel" id="carousel" role="listbox" aria-label="Elige una guía" tabindex="0">
     <a class="citem" href="#descargas" data-t="Guía de descargas" data-d="Emuladores con su enlace oficial, lista de lo instalado y comprobador de BIOS por MD5."><svg viewBox="0 0 100 62"><use href="#i-down"/></svg><span>Descargas</span></a>
-    <a class="citem" href="#pasos" data-t="Guía paso a paso" data-d="De la caja a jugar: preparar la BOX, instalar, carpetas, mandos, RetroArch y cada emulador."><svg viewBox="0 0 100 62"><use href="#i-steps"/></svg><span>Paso a paso</span></a>
+    <a class="citem" href="#pasos" data-t="Guía paso a paso" data-d="De la caja a jugar: preparar la BOX, instalar, carpetas, mandos y cada emulador suelto."><svg viewBox="0 0 100 62"><use href="#i-steps"/></svg><span>Paso a paso</span></a>
     <a class="citem" href="#consolas" data-t="Configuración por consola" data-d="Cada consola y su emulador: automáticas, con archivo listo y manuales."><svg viewBox="0 0 100 62"><use href="#i-dual"/></svg><span>Consolas</span></a>
     <a class="citem" href="#manual" data-t="Manual de Andro-EMU" data-d="Pantallas, botones, todos los ajustes, hotkeys, multijugador, netplay, temas y créditos."><svg viewBox="0 0 100 62"><use href="#i-book"/></svg><span>Manual</span></a>
     <button type="button" class="cnav prev" id="cPrev" aria-label="Anterior">&#8249;</button>
@@ -335,7 +335,7 @@ td.mono { font-family: var(--mono); font-size: 12px; word-break: break-all; }
 <!-- ===================== DESCARGAS ===================== -->
 <div class="page" data-page="descargas" data-title="Guía de descargas">
   <div class="guide-head"><h1>Guía de descargas</h1><svg viewBox="0 0 100 62" aria-hidden="true"><use href="#i-down"/></svg></div>
-  <p class="lead">Emuladores aparte de RetroArch para la X5 Pro, con su página oficial o comunitaria, y un comprobador de BIOS que revisa tus archivos aquí mismo, sin subirlos a ningún sitio.</p>
+  <p class="lead">Un emulador suelto por consola para la X5 Pro (RetroArch solo como respaldo de NES y SNES), con su página oficial o comunitaria, y un comprobador de BIOS que revisa tus archivos aquí mismo, sin subirlos a ningún sitio.</p>
   <div class="legend">
     <div><b>Nada se descarga solo.</b> Cada botón abre la página oficial. Tú eliges la versión y confirmas la instalación en la BOX.</div>
     <div><b>Sin ROMs ni BIOS.</b> Aquí no hay juegos ni BIOS. Las BIOS y claves se sacan de tus propias consolas.</div>
@@ -431,10 +431,10 @@ Andro-EMU/media/systems/            (imágenes y sonidos propios del carrusel)</
         <p>Después: <b>Ajustes › Jugadores y mandos</b> (quién es cada jugador), <b>Remapear botones</b> (asistente pulsando botones) y <b>Teclas rápidas</b> (base Home). Todo explicado en el <a href="#manual/m5">manual</a>.</p>
       </section>
 
-      <section class="sec" id="pasos/p6"><h2><span class="n">6</span>RetroArch (consolas retro)</h2>
+      <section class="sec" id="pasos/p6"><h2><span class="n">6</span>RetroArch (opcional: respaldo para NES y SNES)</h2>
         <ol class="steps">
           <li><b>Descargar:</b> <a href="https://www.retroarch.com/?page=platforms" target="_blank" rel="noopener">retroarch.com</a> › Android <b>64 bits (aarch64)</b>. Instala el APK.</li>
-          <li><b>Cores:</b> RetroArch › Actualizador en línea › Descargador de cores. Baja los de la tabla de <a href="#consolas">Configuración por consola</a> (sección "Automáticas").</li>
+          <li><b>Cores:</b> RetroArch › Actualizador en línea › Descargador de cores. Solo hacen falta <b>FCEUmm</b> (NES) y <b>Snes9x</b> (SNES). El resto de consolas usa su emulador suelto.</li>
           <li><b>Autoconfiguración de mandos:</b> Actualizador en línea › Actualizar archivos de autoconfiguración.</li>
           <li><b>BIOS:</b> cópialas a la carpeta <code>system</code> de RetroArch (Ajustes › Directorio › Sistema/BIOS) o a <code>Andro-EMU/bios</code>.</li>
           <li><b>Ajustes de la X5 Pro:</b> Andro-EMU › Ajustes › RetroArch: Por defecto › <b>Ajustes recomendados X5 Pro</b>. Tu <code>retroarch.cfg</code> no se toca.</li>
@@ -483,8 +483,8 @@ Andro-EMU/media/systems/            (imágenes y sonidos propios del carrusel)</
 <div class="page" data-page="consolas" data-title="Configuración por consola">
   <div class="guide-head"><h1>Configuración de todas las consolas</h1><svg viewBox="0 0 100 62" aria-hidden="true"><use href="#i-dual"/></svg></div>
   <div class="legend">
-    <div><span class="badge auto">Automática</span><p>Usa RetroArch. Andro-EMU aplica los ajustes al lanzar el juego; solo descargas el core una vez.</p></div>
-    <div><span class="badge file">Archivo listo</span><p>Emulador aparte con un archivo de configuración en <code>config-pack/</code> que copias y pegas.</p></div>
+    <div><span class="badge auto">Automática</span><p>RetroArch, solo como respaldo para NES y Super Nintendo si no tienes su emulador suelto. Andro-EMU aplica los ajustes al lanzar el juego.</p></div>
+    <div><span class="badge file">Archivo listo</span><p>Emulador suelto con ajustes listos para la X5 Pro. Son opcionales: todos funcionan de fábrica. PPSSPP se aplica con un botón en Andro-EMU y Dolphin se importa en un paso.</p></div>
     <div><span class="badge man">Manual</span><p>Emulador aparte que guarda sus ajustes dentro de la app. Se configura en sus menús, una sola vez.</p></div>
   </div>
   <div class="filters" role="group" aria-label="Filtrar">
@@ -568,7 +568,7 @@ Andro-EMU/media/systems/            (imágenes y sonidos propios del carrusel)</
           <tr><td>Tema y aspecto</td><td>12 temas, editor (colores, letra, tamaños), fondo, guardar, exportar e importar temas.</td></tr>
           <tr><td>Sistemas visibles</td><td>Qué consolas salen en el carrusel y en qué orden.</td></tr>
           <tr><td>Colecciones</td><td>Favoritos, recientes y colecciones propias.</td></tr>
-          <tr><td>Emuladores</td><td>Qué emulador usa cada consola (RetroArch o uno aparte).</td></tr>
+          <tr><td>Emuladores</td><td>Qué emulador usa cada consola. Siempre va primero el emulador suelto instalado; RetroArch solo puede emular NES y SNES (se cambia en «Consolas que puede emular RetroArch»).</td></tr>
           <tr><td>Ajustes por consola</td><td>Emulador, multijugador (jugadores y multitap), tipo de mando, proporción, resolución interna, latencia, partidas… de cada consola. Lo de la consola manda sobre "Por defecto".</td></tr>
           <tr><td>RetroArch: Por defecto</td><td>Lo que usan todas las consolas sin ajuste propio, y el botón "Ajustes recomendados X5 Pro".</td></tr>
           <tr><td>Jugadores y mandos</td><td>Automático (orden de conexión) o manual (qué mando es cada jugador, J1–J8).</td></tr>
@@ -818,12 +818,30 @@ document.addEventListener("keydown", e => {
 
 /* ---------- Descargas ---------- */
 const EMUS = [
-  { sys: "Casi todas las consolas retro", folder: "nes, snes, psx, n64, gba, megadrive…", items: [
-    { name: "RetroArch", note: "Versión Android 64 bits (aarch64). Los cores se bajan dentro: Actualizador en línea.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] } ] },
   { sys: "NES / Famicom", folder: "ROMs/nes", items: [
     { name: "NES.emu", tag: "paid", note: "Emulador suelto recomendado. Al abrirlo la primera vez, dale acceso a la carpeta de ROMs.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.NesEmu"]] } ] },
   { sys: "Super Nintendo", folder: "ROMs/snes", items: [
     { name: "Snes9x EX+", note: "Gratis. Al abrirlo la primera vez, dale acceso a la carpeta de ROMs.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.Snes9xPlus"]] } ] },
+  { sys: "Game Boy / Game Boy Color", folder: "ROMs/gb · ROMs/gbc", items: [
+    { name: "GBC.emu", tag: "paid", note: "Recomendado.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.GbcEmu"]] },
+    { name: "Pizza Boy GBC", tag: "paid", note: "Alternativa.", links: [["Google Play", "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboypro"]] } ] },
+  { sys: "Game Boy Advance", folder: "ROMs/gba", items: [
+    { name: "GBA.emu", tag: "paid", note: "Recomendado.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.GbaEmu"]] },
+    { name: "Pizza Boy GBA", tag: "paid", note: "Alternativa.", links: [["Google Play", "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboygbapro"]] } ] },
+  { sys: "Mega Drive · Master System · Sega CD", folder: "ROMs/megadrive · ROMs/mastersystem · ROMs/segacd", items: [
+    { name: "MD.emu", tag: "paid", note: "Recomendado. Sega CD necesita BIOS.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.MdEmu"]] },
+    { name: "Pizza Boy SC", tag: "paid", note: "También Game Gear.", links: [["Google Play", "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboyscpro"]] } ] },
+  { sys: "PC Engine / TurboGrafx", folder: "ROMs/pcengine", items: [
+    { name: "PCE.emu", tag: "paid", note: "Cartuchos y CD (CD necesita syscard3.pce).", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.PceEmu"]] } ] },
+  { sys: "Neo Geo", folder: "ROMs/neogeo", items: [
+    { name: "NEO.emu", tag: "paid", note: "Necesita neogeo.zip junto a los juegos.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.NeoEmu"]] } ] },
+  { sys: "Neo Geo Pocket · WonderSwan · Lynx", folder: "ROMs/ngp · ROMs/wonderswan · ROMs/lynx", items: [
+    { name: "NGP.emu", note: "Neo Geo Pocket / Color.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.NgpEmu"]] },
+    { name: "Swan.emu", note: "WonderSwan / Color.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.SwanEmu"]] },
+    { name: "Lynx.emu", note: "Atari Lynx.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.LynxEmu"]] } ] },
+  { sys: "MSX · Commodore 64", folder: "ROMs/msx · ROMs/c64", items: [
+    { name: "MSX.emu", note: "MSX / MSX2.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.MsxEmu"]] },
+    { name: "C64.emu", note: "Commodore 64.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.C64Emu"]] } ] },
   { sys: "PlayStation (PS1)", folder: "ROMs/psx", items: [
     { name: "DuckStation", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation"], ["Web", "https://www.duckstation.org/"]] } ] },
   { sys: "PlayStation 2", folder: "ROMs/ps2", items: [
@@ -845,7 +863,7 @@ const EMUS = [
     { name: "DraStic", tag: "paid", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.dsemu.drastic"]] },
     { name: "melonDS", links: [["GitHub", "https://github.com/rafaelvcaetano/melonDS-android/releases"]] } ] },
   { sys: "Nintendo 64", folder: "ROMs/n64", items: [
-    { name: "M64Plus FZ", note: "Opcional: RetroArch (mupen64plus_next) suele ir mejor.", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita"]] } ] },
+    { name: "M64Plus FZ", note: "Recomendado para N64.", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita"]] } ] },
   { sys: "Dreamcast", folder: "ROMs/dreamcast", items: [
     { name: "Redream", links: [["Google Play", "https://play.google.com/store/apps/details?id=io.recompiled.redream"], ["Web", "https://redream.io/download"]] },
     { name: "Flycast", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.flycast.emulator"], ["GitHub", "https://github.com/flyinghead/flycast/releases"]] } ] },
@@ -853,6 +871,8 @@ const EMUS = [
     { name: "Yaba Sanshiro 2", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.devmiyax.yabasanshioro2"]] } ] },
   { sys: "Arcade", folder: "ROMs/arcade", items: [
     { name: "MAME4droid 2024", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.seleuco.mame4d2024"], ["GitHub", "https://github.com/seleuco/MAME4droid-2024/releases"]] } ] },
+  { sys: "Respaldo solo para NES y Super Nintendo", folder: "ROMs/nes · ROMs/snes", items: [
+    { name: "RetroArch", note: "Opcional. Solo se usa si no tienes NES.emu o Snes9x EX+. Versión Android 64 bits (aarch64); cores FCEUmm y Snes9x en Actualizador en línea.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] } ] },
   { sys: "Juegos de Windows", folder: "ROMs/windows (.desktop)", items: [
     { name: "Winlator Cmod", tag: "community", note: "Mejor soporte de mandos.", links: [["GitHub", "https://github.com/coffincolors/winlator/releases"]] } ] },
   { sys: "Explorador de archivos para la BOX", folder: "Android/data", items: [
@@ -1043,40 +1063,39 @@ use_docked_mode=1`,
 const RA = "Andro-EMU lo configura solo al lanzar el juego (Ajustes recomendados X5 Pro). Solo descarga el core en RetroArch › Actualizador en línea › Descargador de cores.";
 // t: auto | file | man   ·  ill: dibujo
 const CONSOLES = [
-  { n: "NES / Famicom", f: "nes", ill: "dogbone", t: "auto", emu: "NES.emu (suelto, prioridad) · alternativa: RetroArch core FCEUmm", bios: "No. Famicom Disk System: disksys.rom", steps: ["Resolución nativa; run-ahead 1 frame recomendado.", "Proporción 8:7 o 4:3 en Ajustes de la consola."] },
-  { n: "Super Nintendo", f: "snes", ill: "dogbone", t: "auto", emu: "Snes9x EX+ (suelto, prioridad) · alternativa: RetroArch core Snes9x", bios: "No", steps: ["Nativa + run-ahead 1 frame.", "Más de 2 jugadores: Ajustes de la consola › Multitap › Puerto 2 (hasta 5)."] },
-  { n: "Nintendo 64", f: "n64", ill: "trident", t: "auto", emu: "RetroArch · core Mupen64Plus-Next (GLideN64)", bios: "No", steps: ["Resolución 2x (aplicada por el preset X5 Pro).", "4 jugadores sin adaptador."] },
-  { n: "Game Boy / Color", f: "gb · gbc", ill: "handv", t: "auto", emu: "RetroArch · core Gambatte (alternativas: SameBoy, mGBA)", bios: "No", steps: ["Escalado entero para píxeles nítidos (Ajustes de la consola › Vídeo)."] },
-  { n: "Game Boy Advance", f: "gba", ill: "handh", t: "auto", emu: "RetroArch · core mGBA", bios: "Opcional: gba_bios.bin", steps: ["Proporción 3:2 y escalado entero."] },
-  { n: "Nintendo DS", f: "nds", ill: "clam", t: "auto", emu: "RetroArch · core melonDS (o DraStic / melonDS Android aparte)", bios: "Opcionales: bios7.bin, bios9.bin, firmware.bin", steps: ["Resolución 2x.", "En TV conviene la disposición de pantalla grande + pequeña.", "DraStic (de pago): Ajustes › Pantalla \"Single screen + toggle\"."] },
-  { n: "Master System / Game Gear", f: "mastersystem · gamegear", ill: "handh", t: "auto", emu: "RetroArch · core Genesis Plus GX", bios: "No", steps: ["Nativa + run-ahead 1 frame."] },
-  { n: "Mega Drive / Genesis", f: "megadrive", ill: "dual", t: "auto", emu: "RetroArch · core Genesis Plus GX (32X: PicoDrive)", bios: "No", steps: ["Nativa + run-ahead 1 frame.", "Mando de 6 botones automático."] },
-  { n: "Mega-CD / Sega CD", f: "segacd", ill: "disc", t: "auto", emu: "RetroArch · core Genesis Plus GX", bios: "Sí: bios_CD_U.bin / bios_CD_E.bin / bios_CD_J.bin", steps: ["Juegos en .cue/.chd."] },
-  { n: "Saturn", f: "saturn", ill: "disc", t: "auto", emu: "RetroArch · core Yaba Sanshiro (o Yaba Sanshiro 2 aparte)", bios: "Opcional: saturn_bios.bin (mejora compatibilidad)", steps: ["Resolución nativa."] },
-  { n: "Dreamcast", f: "dreamcast", ill: "disc", t: "auto", emu: "RetroArch · core Flycast (o Redream / Flycast aparte)", bios: "Sí en Flycast: dc/dc_boot.bin (dc_flash.bin opcional)", steps: ["Resolución 3x (1920x1440), aplicada por el preset X5 Pro.", "Redream: Video › 3x–4x, BIOS opcional."] },
-  { n: "PlayStation", f: "psx", ill: "dual", t: "auto", emu: "RetroArch · core SwanStation (PCSX-ReARMed para Netplay) · o DuckStation aparte", bios: "Sí: scph5501.bin (u otra scph de tu consola)", steps: ["Resolución 4x y PGXP (preset X5 Pro).", "Más jugadores: Ajustes de la consola › Multitap › Puerto 1, 2 o ambos.", "DuckStation aparte: ver la tarjeta de DuckStation."] },
-  { n: "PSP", f: "psp", ill: "handh", t: "file", emu: "PPSSPP", bios: "No", file: { what: "ppsspp.ini", src: "config-pack/ppsspp/ppsspp.ini", dst: "PSP/SYSTEM/ppsspp.ini (en la carpeta que eligió PPSSPP; si no, /storage/emulated/0/PSP/)", ini: "ppsspp" }, steps: ["Cierra PPSSPP antes de copiar.", "Resultado: Vulkan, resolución 3x (1440x816), multihilo, sin salto de frames."] },
+  { n: "NES / Famicom", f: "nes", ill: "dogbone", t: "man", emu: "NES.emu (prioridad) · respaldo: RetroArch core FCEUmm", bios: "No. Famicom Disk System: disksys.rom", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "NES.emu › Opciones › Vídeo: escalado entero y proporción 4:3.", "Si no tienes NES.emu, Andro-EMU usa RetroArch (FCEUmm) con sus ajustes automáticos."] },
+  { n: "Super Nintendo", f: "snes", ill: "dogbone", t: "man", emu: "Snes9x EX+ (prioridad) · respaldo: RetroArch core Snes9x", bios: "No", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Snes9x EX+ › Opciones › Vídeo: escalado entero y proporción 4:3.", "Más de 2 jugadores: Opciones › Entrada › Multitap.", "Si no tienes Snes9x EX+, Andro-EMU usa RetroArch (Snes9x) con sus ajustes automáticos."] },
+  { n: "Nintendo 64", f: "n64", ill: "trident", t: "man", emu: "M64Plus FZ", bios: "No", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Ajustes › Vídeo: GLideN64, resolución 2x.", "4 jugadores: asigna cada mando en Ajustes › Mandos."] },
+  { n: "Game Boy / Color", f: "gb · gbc", ill: "handv", t: "man", emu: "GBC.emu (o Pizza Boy GBC)", bios: "No", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Opciones › Vídeo: escalado entero para píxeles nítidos."] },
+  { n: "Game Boy Advance", f: "gba", ill: "handh", t: "man", emu: "GBA.emu (o Pizza Boy GBA)", bios: "Opcional: gba_bios.bin", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Opciones › Vídeo: proporción 3:2 y escalado entero."] },
+  { n: "Nintendo DS", f: "nds", ill: "clam", t: "man", emu: "DraStic (o melonDS)", bios: "melonDS: bios7.bin, bios9.bin, firmware.bin. DraStic no necesita.", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "En TV: pantallas una al lado de la otra o la principal grande (menú del emulador › Pantallas).", "Resolución 2x si va fluido."] },
+  { n: "Master System / Game Gear", f: "mastersystem · gamegear", ill: "handh", t: "man", emu: "Master System: MD.emu · Game Gear: Pizza Boy SC", bios: "No", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Resolución nativa y escalado entero."] },
+  { n: "Mega Drive / Genesis", f: "megadrive", ill: "dual", t: "man", emu: "MD.emu (o Pizza Boy SC)", bios: "No", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Opciones › Entrada: mando de 6 botones.", "32X no tiene emulador suelto (solo «Abrir con…»)."] },
+  { n: "Mega-CD / Sega CD", f: "segacd", ill: "disc", t: "man", emu: "MD.emu (o Pizza Boy SC)", bios: "Sí: bios_CD_U.bin / bios_CD_E.bin / bios_CD_J.bin (MD.emu te pide dónde están)", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Juegos en .cue/.chd."] },
+  { n: "Saturn", f: "saturn", ill: "disc", t: "man", emu: "Yaba Sanshiro 2 (o Saturn.emu)", bios: "Opcional: saturn_bios.bin (mejora compatibilidad)", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Resolución nativa; renderizador OpenGL/Vulkan según vaya mejor."] },
+  { n: "Dreamcast", f: "dreamcast", ill: "disc", t: "man", emu: "Redream (o Flycast)", bios: "Redream no necesita. Flycast: dc_boot.bin", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Redream: resolución 1080p (la de pago permite subirla).", "Flycast: Vídeo › resolución 3x."] },
+  { n: "PSP", f: "psp", ill: "handh", t: "file", emu: "PPSSPP", bios: "No", file: { what: "ppsspp.ini", src: "config-pack/ppsspp/ppsspp.ini", dst: "Automático: Andro-EMU › Ajustes › Instalar emuladores › PPSSPP: aplicar ajustes X5 Pro. (A mano: PSP/SYSTEM/ppsspp.ini)", ini: "ppsspp" }, steps: ["Cierra PPSSPP y pulsa el botón en Andro-EMU. No hay que copiar nada.", "Resultado: Vulkan, resolución 3x (1440x816), multihilo, sin salto de frames."] },
   { n: "GameCube", f: "gc", ill: "dual", t: "file", emu: "Dolphin", bios: "No", file: { what: "dolphin-x5pro.zip", src: "config-pack/dolphin/dolphin-x5pro.zip", dst: "Dolphin › Configuración › Datos de usuario › Importar datos de usuario" }, steps: ["Importar reemplaza la configuración de Dolphin: exporta la tuya antes si la tienes.", "Vulkan, resolución 2x, ubershaders híbridos (sin tirones), JIT ARM64.", "Mando: perfil \"Andro-EMU GameCube\" en Controles."] },
   { n: "Wii", f: "wii", ill: "remote", t: "file", emu: "Dolphin", bios: "No", file: { what: "dolphin-x5pro.zip (el mismo que GameCube)", src: "config-pack/dolphin/dolphin-x5pro.zip", dst: "Dolphin › Configuración › Datos de usuario › Importar datos de usuario" }, steps: ["Juegos exigentes: resolución 1x.", "Controles › Wii Remote 1–4 › Perfil: \"Wiimote + Nunchuk\" (juegos 3D), \"Wiimote horizontal\" (clásicos), \"Classic Controller\".", "Wiimote real: DolphinBar en modo 4 y \"Wii Remote real\"."] },
-  { n: "Nintendo 3DS", f: "n3ds", ill: "clam", t: "file", emu: "Azahar", bios: "No (juegos descifrados .3ds/.cci/.cxi)", file: { what: "config.ini", src: "config-pack/azahar/config/config.ini", dst: "<carpeta de usuario de Azahar>/config/config.ini", ini: "azahar" }, steps: ["Abre Azahar una vez, ciérralo y haz copia del config.ini original.", "Resultado: Vulkan, 2x, shaders asíncronos, pantalla grande + pequeña."] },
-  { n: "Nintendo Switch", f: "switch", ill: "handh", t: "file", emu: "Eden", bios: "prod.keys y firmware de TU Switch (Eden › Ajustes › Instalar claves / firmware)", file: { what: "config.ini", src: "config-pack/eden/config/config.ini", dst: "Android/data/<paquete de Eden>/files/config/config.ini (con X-plore o MiXplorer)", ini: "eden" }, steps: ["Resultado: Vulkan, 1x, GPU normal, shaders asíncronos, modo TV.", "Joy-Con suelto: \"Joy-Con único\". DS4: \"Pro Controller\".", "Empieza por juegos 2D o ligeros."] },
-  { n: "PlayStation (DuckStation)", f: "psx", ill: "dual", t: "man", emu: "DuckStation", bios: "Sí: scph5501.bin u otra de tu consola (te pide la carpeta)", steps: ["Ajustes › Gráficos: Renderizador Vulkan, escala 4x, PGXP activado + corrección de texturas, entrelazado adaptativo.", "Ajustes › Controles: DualShock analógico. 3–4 jugadores: Multitap puerto 1.", "Netplay se hace con RetroArch (PCSX-ReARMed), no con DuckStation."] },
+  { n: "Nintendo 3DS", f: "n3ds", ill: "clam", t: "file", emu: "Azahar", bios: "No (juegos descifrados .3ds/.cci/.cxi)", file: { what: "config.ini", src: "config-pack/azahar/config/config.ini", dst: "<carpeta de usuario de Azahar>/config/config.ini", ini: "azahar" }, steps: ["OPCIONAL: Azahar funciona bien de fábrica. Úsalo solo si un juego va lento.", "Abre Azahar una vez, ciérralo y haz copia del config.ini original.", "Resultado: Vulkan, 2x, shaders asíncronos, pantalla grande + pequeña."] },
+  { n: "Nintendo Switch", f: "switch", ill: "handh", t: "file", emu: "Eden", bios: "prod.keys y firmware de TU Switch (Eden › Ajustes › Instalar claves / firmware)", file: { what: "config.ini", src: "config-pack/eden/config/config.ini", dst: "Android/data/<paquete de Eden>/files/config/config.ini (con X-plore o MiXplorer)", ini: "eden" }, steps: ["OPCIONAL: lo mismo se puede elegir en Eden › Ajustes (modo TV, 1x, filtro FSR).", "Resultado: Vulkan, 1x, GPU normal, shaders asíncronos, modo TV.", "Joy-Con suelto: \"Joy-Con único\". DS4: \"Pro Controller\".", "Empieza por juegos 2D o ligeros."] },
+  { n: "PlayStation", f: "psx", ill: "dual", t: "man", emu: "DuckStation", bios: "Sí: scph5501.bin u otra de tu consola (te pide la carpeta)", steps: ["Ajustes › Gráficos: Renderizador Vulkan, escala 4x, PGXP activado + corrección de texturas, entrelazado adaptativo.", "Ajustes › Controles: DualShock analógico. 3–4 jugadores: Multitap puerto 1.", "Netplay se hace con RetroArch (PCSX-ReARMed), no con DuckStation."] },
   { n: "PlayStation 2", f: "ps2", ill: "dual", t: "man", emu: "NetherSX2", bios: "Sí: la BIOS de tu PS2 (se elige al primer arranque)", steps: ["Gráficos: Vulkan, resolución 2x (720p); juegos ligeros 3x.", "Filtrado bilineal suave, precisión de mezcla básica.", "Emulación: EE Cycle Rate 0 (si va lento, -1), EE Cycle Skip 0, hilo MTVU activado, Fast CDVD desactivado.", "Audio: latencia 60–80 ms.", "Por juego (mantener pulsado › Propiedades): baja a 1x los muy exigentes.", "Más de 2 jugadores: Ajustes › Controladores › Multitap (puerto 1, 2 o ambos)."] },
   { n: "PlayStation 3", f: "ps3", ill: "disc", t: "man", emu: "aPS3e", bios: "PS3UPDAT.PUP oficial y gratuito (aPS3e › Instalar firmware)", steps: ["Renderizador Vulkan, escala 100 % (2D ligeros 150 %).", "PPU y SPU: LLVM recompiler (si falla SPU, ASMJIT); 2 hilos SPU; bloques SPU Mega.", "Limitador Auto; compilación de shaders asíncrona.", "Juegos: carpeta con PS3_GAME o ISO en ROMs/ps3. La primera vez compila varios minutos."] },
   { n: "Wii U", f: "wiiu", ill: "handh", t: "man", emu: "Cemu (Android, experimental)", bios: "keys.txt de tu Wii U solo para juegos cifrados (.wud/.wux)", steps: ["Gráficos: Vulkan, resolución 1x (720p).", "Prueba juegos ligeros primero."] },
   { n: "Windows (PC)", f: "windows", ill: "pc", t: "man", emu: "Winlator Cmod", bios: "No", steps: ["Contenedor: 1280x720, VirGL (DX9/OpenGL) o DXVK 1.10.x + Vulkan (DX10/11), Box64 Performance, núcleos 4–7, 2048 MB de vídeo, audio ALSA.", "Crea el acceso del juego en Winlator › ⋮ › Exportar acceso (.desktop) y cópialo a ROMs/windows.", "Mandos: Ajustes › Controladores de entrada › Mando XInput."] },
-  { n: "Arcade / Neo Geo", f: "arcade · neogeo", ill: "arcade", t: "auto", emu: "RetroArch · core FBNeo (o MAME4droid 2024 aparte)", bios: "neogeo.zip con los ROMs (versión según tu romset)", steps: ["Resolución nativa.", "MAME4droid: romset de la misma versión de MAME."] },
-  { n: "PC Engine / TurboGrafx", f: "pcengine", ill: "dogbone", t: "auto", emu: "RetroArch · core Beetle PCE Fast", bios: "Solo CD: syscard3.pce", steps: ["Nativa."] },
-  { n: "Atari 2600 / 7800 / Lynx", f: "atari2600 · atari7800 · lynx", ill: "arcade", t: "auto", emu: "RetroArch · Stella, ProSystem, Handy", bios: "No (Lynx: lynxboot.img opcional)", steps: ["Nativa."] },
-  { n: "WonderSwan / Neo Geo Pocket", f: "wonderswan · ngp", ill: "handh", t: "auto", emu: "RetroArch · Beetle Cygne, Beetle NeoPop", bios: "No", steps: ["Nativa."] },
-  { n: "MSX / Commodore 64 / DOS", f: "msx · c64 · dos", ill: "pc", t: "auto", emu: "RetroArch · blueMSX, VICE, DOSBox Pure", bios: "MSX: archivos de sistema de blueMSX", steps: ["Teclado en pantalla desde el menú de RetroArch.", "DOS: .zip o carpeta del juego."] },
-  { n: "ScummVM", f: "scummvm", ill: "pc", t: "auto", emu: "RetroArch · core ScummVM", bios: "No", steps: ["Una carpeta por juego con un archivo .scummvm."] },
+  { n: "Arcade / Neo Geo", f: "arcade · neogeo", ill: "arcade", t: "man", emu: "MAME4droid 2024 (arcade) · NEO.emu (Neo Geo)", bios: "neogeo.zip en la misma carpeta que los juegos", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "MAME4droid necesita el romset de su misma versión de MAME."] },
+  { n: "PC Engine / TurboGrafx", f: "pcengine", ill: "dogbone", t: "man", emu: "PCE.emu", bios: "Solo CD: syscard3.pce (PCE.emu te pide dónde está)", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Resolución nativa."] },
+  { n: "Atari 2600 / 7800 / Lynx", f: "atari2600 · atari7800 · lynx", ill: "arcade", t: "man", emu: "Lynx: Lynx.emu · 2600/7800: sin emulador suelto (solo «Abrir con…»)", bios: "No (Lynx: lynxboot.img opcional)", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco."] },
+  { n: "WonderSwan / Neo Geo Pocket", f: "wonderswan · ngp", ill: "handh", t: "man", emu: "Swan.emu · NGP.emu", bios: "No", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco."] },
+  { n: "MSX / Commodore 64 / DOS", f: "msx · c64 · dos", ill: "pc", t: "man", emu: "MSX.emu · C64.emu · DOS: sin emulador suelto (solo «Abrir con…»)", bios: "MSX: archivos de sistema que pide MSX.emu", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Teclado en pantalla desde el menú del emulador."] },
+  { n: "ScummVM", f: "scummvm", ill: "pc", t: "man", emu: "ScummVM para Android (añade los juegos dentro de la app; desde Andro-EMU solo «Abrir con…»)", bios: "No", steps: ["Instala ScummVM de Google Play y añade cada juego en su lista."] },
 ];
 let cf = "all";
 function renderConsoles() {
   const q = ($("#cq").value || "").trim().toLowerCase();
   const list = $("#consoleList"); list.replaceChildren();
-  const groups = [["auto", "Automáticas (RetroArch)"], ["file", "Con archivo listo"], ["man", "Manuales (en el emulador)"]];
+  const groups = [["auto", "Automáticas (RetroArch, respaldo)"], ["file", "Con archivo listo"], ["man", "Manuales (en el emulador)"]];
   groups.forEach(([t, title]) => {
     if (cf !== "all" && cf !== t) return;
     const items = CONSOLES.filter(c => c.t === t && (!q || (c.n + " " + c.f + " " + c.emu).toLowerCase().includes(q)));
