@@ -356,6 +356,11 @@ private fun collectionsPage(c: PageCtx): List<SettingItem> = with(c) {
 
 private fun emulatorsPage(c: PageCtx): List<SettingItem> = with(c) {
     buildList {
+        add(SettingItem.Header("Prioridad"))
+        add(SettingItem.Toggle(
+            "Usar RetroArch", s.useRetroArch,
+            "En «Automático» siempre se usa primero el emulador suelto instalado. Apágalo para no usar RetroArch nunca.",
+        ) { v -> set { it.copy(useRetroArch = v) } })
         add(SettingItem.Header("RetroArch"))
         add(SettingItem.Choice("Paquete de RetroArch", s.retroarchPackage, BuiltInEmulators.retroarchPackages.map { it to it }) { v -> set { it.copy(retroarchPackage = v) } })
         add(SettingItem.Toggle("Confirmar antes de lanzar", s.confirmLaunch) { v -> set { it.copy(confirmLaunch = v) } })
@@ -364,7 +369,7 @@ private fun emulatorsPage(c: PageCtx): List<SettingItem> = with(c) {
         add(SettingItem.Info("Emuladores propios", "${lib.customEmulators.size} en custom_emulators.json"))
         add(SettingItem.Header("Emulador por sistema"))
         lib.systems.filter { it.kind == SystemKind.ROMS && (lib.games[it.id]?.isNotEmpty() == true || it.id in s.systemEmulator) }.forEach { sys ->
-            val options = BuiltInEmulators.forSystem(sys, lib.customEmulators)
+            val options = BuiltInEmulators.forSystem(sys, lib.customEmulators, s.useRetroArch)
             val labels = listOf<Pair<String?, String>>(null to "Automático") + options.map { e ->
                 e.id to (e.name + if (app.launcher.isInstalled(e, s)) " ✓" else "")
             }

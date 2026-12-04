@@ -820,6 +820,10 @@ document.addEventListener("keydown", e => {
 const EMUS = [
   { sys: "Casi todas las consolas retro", folder: "nes, snes, psx, n64, gba, megadrive…", items: [
     { name: "RetroArch", note: "Versión Android 64 bits (aarch64). Los cores se bajan dentro: Actualizador en línea.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] } ] },
+  { sys: "NES / Famicom", folder: "ROMs/nes", items: [
+    { name: "NES.emu", tag: "paid", note: "Emulador suelto recomendado. Al abrirlo la primera vez, dale acceso a la carpeta de ROMs.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.NesEmu"]] } ] },
+  { sys: "Super Nintendo", folder: "ROMs/snes", items: [
+    { name: "Snes9x EX+", note: "Gratis. Al abrirlo la primera vez, dale acceso a la carpeta de ROMs.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.Snes9xPlus"]] } ] },
   { sys: "PlayStation (PS1)", folder: "ROMs/psx", items: [
     { name: "DuckStation", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation"], ["Web", "https://www.duckstation.org/"]] } ] },
   { sys: "PlayStation 2", folder: "ROMs/ps2", items: [
@@ -1039,8 +1043,8 @@ use_docked_mode=1`,
 const RA = "Andro-EMU lo configura solo al lanzar el juego (Ajustes recomendados X5 Pro). Solo descarga el core en RetroArch › Actualizador en línea › Descargador de cores.";
 // t: auto | file | man   ·  ill: dibujo
 const CONSOLES = [
-  { n: "NES / Famicom", f: "nes", ill: "dogbone", t: "auto", emu: "RetroArch · core FCEUmm (alternativas: Nestopia, Mesen)", bios: "No. Famicom Disk System: disksys.rom", steps: ["Resolución nativa; run-ahead 1 frame recomendado.", "Proporción 8:7 o 4:3 en Ajustes de la consola."] },
-  { n: "Super Nintendo", f: "snes", ill: "dogbone", t: "auto", emu: "RetroArch · core Snes9x (alternativa: bsnes)", bios: "No", steps: ["Nativa + run-ahead 1 frame.", "Más de 2 jugadores: Ajustes de la consola › Multitap › Puerto 2 (hasta 5)."] },
+  { n: "NES / Famicom", f: "nes", ill: "dogbone", t: "auto", emu: "NES.emu (suelto, prioridad) · alternativa: RetroArch core FCEUmm", bios: "No. Famicom Disk System: disksys.rom", steps: ["Resolución nativa; run-ahead 1 frame recomendado.", "Proporción 8:7 o 4:3 en Ajustes de la consola."] },
+  { n: "Super Nintendo", f: "snes", ill: "dogbone", t: "auto", emu: "Snes9x EX+ (suelto, prioridad) · alternativa: RetroArch core Snes9x", bios: "No", steps: ["Nativa + run-ahead 1 frame.", "Más de 2 jugadores: Ajustes de la consola › Multitap › Puerto 2 (hasta 5)."] },
   { n: "Nintendo 64", f: "n64", ill: "trident", t: "auto", emu: "RetroArch · core Mupen64Plus-Next (GLideN64)", bios: "No", steps: ["Resolución 2x (aplicada por el preset X5 Pro).", "4 jugadores sin adaptador."] },
   { n: "Game Boy / Color", f: "gb · gbc", ill: "handv", t: "auto", emu: "RetroArch · core Gambatte (alternativas: SameBoy, mGBA)", bios: "No", steps: ["Escalado entero para píxeles nítidos (Ajustes de la consola › Vídeo)."] },
   { n: "Game Boy Advance", f: "gba", ill: "handh", t: "auto", emu: "RetroArch · core mGBA", bios: "Opcional: gba_bios.bin", steps: ["Proporción 3:2 y escalado entero."] },

@@ -144,7 +144,7 @@ internal fun systemPage(c: PageCtx, id: String): List<SettingItem> = with(c) {
         st.copy(raSystems = if (np.isEmpty) st.raSystems - id else st.raSystems + (id to np))
     }
     buildList {
-        val options = BuiltInEmulators.forSystem(sys, lib.customEmulators)
+        val options = BuiltInEmulators.forSystem(sys, lib.customEmulators, s.useRetroArch)
         add(SettingItem.Header("Emulador"))
         val labels = listOf<Pair<String?, String>>(null to "Automático") + options.map { e ->
             e.id to (e.name + if (app.launcher.isInstalled(e, s)) " ✓" else "")

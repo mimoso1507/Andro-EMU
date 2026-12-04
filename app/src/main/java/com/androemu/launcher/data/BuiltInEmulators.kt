@@ -40,6 +40,7 @@ object BuiltInEmulators {
     // Paquetes, actividades y extras contrastados con las reglas públicas de lanzamiento para Android de ES-DE (2026).
     private const val LEANBACK = "android.intent.category.LEANBACK_LAUNCHER"
     private const val DEFAULT_CAT = "android.intent.category.DEFAULT"
+    private const val IMAGINE = "com.imagine.BaseActivity"
 
     val standalone: List<EmulatorDef> = listOf(
         EmulatorDef(
@@ -144,6 +145,90 @@ object BuiltInEmulators {
             "mame4droid", "MAME4droid 2024", listOf("arcade", "neogeo"),
             LaunchSpec("com.seleuco.mame4d2024", "com.seleuco.mame4droid.MAME4droid", LaunchAction.VIEW, data = "%ROMURI%"),
         ),
+        // ---- Emuladores sueltos para consolas clásicas (reglas de ES-DE para Android) ----
+        EmulatorDef(
+            "nes_emu", "NES.emu", listOf("nes"),
+            LaunchSpec("com.explusalpha.NesEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMURI%", clearTask = false),
+        ),
+        EmulatorDef(
+            "ines", "iNES", listOf("nes"),
+            LaunchSpec("com.fms.ines.free", "com.fms.emulib.TVActivity", LaunchAction.VIEW, data = "%ROMSAF%"),
+            altPackages = listOf("com.fms.ines"),
+        ),
+        EmulatorDef(
+            "nesoid", "Nesoid", listOf("nes"),
+            LaunchSpec("com.androidemu.nes", "com.androidemu.nes.EmulatorActivity", LaunchAction.VIEW, data = "%ROM%", clearTask = false),
+        ),
+        EmulatorDef(
+            "snes9x_explus", "Snes9x EX+", listOf("snes"),
+            LaunchSpec("com.explusalpha.Snes9xPlus", IMAGINE, LaunchAction.VIEW, data = "%ROMSAF%", clearTask = false),
+        ),
+        EmulatorDef(
+            "gbc_emu", "GBC.emu", listOf("gb", "gbc"),
+            LaunchSpec("com.explusalpha.GbcEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMURI%", clearTask = false),
+        ),
+        EmulatorDef(
+            "pizzaboy_gbc", "Pizza Boy GBC", listOf("gb", "gbc"),
+            LaunchSpec("it.dbtecno.pizzaboypro", "it.dbtecno.pizzaboypro.MainActivity", LaunchAction.MAIN, extras = mapOf("rom_uri" to "%ROMSAF%")),
+        ),
+        EmulatorDef(
+            "gba_emu", "GBA.emu", listOf("gba"),
+            LaunchSpec("com.explusalpha.GbaEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMURI%", clearTask = false),
+        ),
+        EmulatorDef(
+            "pizzaboy_gba", "Pizza Boy GBA", listOf("gba"),
+            LaunchSpec("it.dbtecno.pizzaboygbapro", "it.dbtecno.pizzaboygbapro.MainActivity", LaunchAction.MAIN, extras = mapOf("rom_uri" to "%ROMSAF%")),
+        ),
+        EmulatorDef(
+            "md_emu", "MD.emu", listOf("megadrive", "mastersystem"),
+            LaunchSpec("com.explusalpha.MdEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMURI%", clearTask = false),
+        ),
+        EmulatorDef(
+            "md_emu_cd", "MD.emu (CD)", listOf("segacd"),
+            LaunchSpec("com.explusalpha.MdEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMSAF%", clearTask = false),
+        ),
+        EmulatorDef(
+            "pizzaboy_sc", "Pizza Boy SC", listOf("megadrive", "mastersystem", "gamegear", "segacd"),
+            LaunchSpec("it.dbtecno.pizzaboyscpro", "it.dbtecno.pizzaboyscpro.MainActivity", LaunchAction.MAIN, extras = mapOf("rom_uri" to "%ROMSAF%")),
+        ),
+        EmulatorDef(
+            "saturn_emu", "Saturn.emu", listOf("saturn"),
+            LaunchSpec("com.explusalpha.SaturnEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMSAF%", clearTask = false),
+        ),
+        EmulatorDef(
+            "pce_emu", "PCE.emu", listOf("pcengine"),
+            LaunchSpec("com.PceEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMURI%", clearTask = false),
+            onlyExtensions = listOf("pce", "sgx", "zip", "7z"),
+        ),
+        EmulatorDef(
+            "pce_emu_cd", "PCE.emu (CD)", listOf("pcengine"),
+            LaunchSpec("com.PceEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMSAF%", clearTask = false),
+            onlyExtensions = listOf("cue", "chd", "ccd"),
+        ),
+        EmulatorDef(
+            "neo_emu", "NEO.emu", listOf("neogeo", "arcade"),
+            LaunchSpec("com.explusalpha.NeoEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMSAF%", clearTask = false),
+        ),
+        EmulatorDef(
+            "ngp_emu", "NGP.emu", listOf("ngp"),
+            LaunchSpec("com.explusalpha.NgpEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMURI%", clearTask = false),
+        ),
+        EmulatorDef(
+            "lynx_emu", "Lynx.emu", listOf("lynx"),
+            LaunchSpec("com.explusalpha.LynxEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMURI%", clearTask = false),
+        ),
+        EmulatorDef(
+            "swan_emu", "Swan.emu", listOf("wonderswan"),
+            LaunchSpec("com.explusalpha.SwanEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMURI%", clearTask = false),
+        ),
+        EmulatorDef(
+            "msx_emu", "MSX.emu", listOf("msx"),
+            LaunchSpec("com.explusalpha.MsxEmu", IMAGINE, LaunchAction.VIEW, data = "%ROMSAF%", clearTask = false),
+        ),
+        EmulatorDef(
+            "c64_emu", "C64.emu", listOf("c64"),
+            LaunchSpec("com.explusalpha.C64Emu", IMAGINE, LaunchAction.VIEW, data = "%ROMSAF%", clearTask = false),
+        ),
         EmulatorDef(
             CHOOSER_ID, "Abrir con… (elegir app)", emptyList(),
             LaunchSpec("", action = LaunchAction.VIEW, data = "%ROMURI%", chooser = true),
@@ -151,12 +236,16 @@ object BuiltInEmulators {
         ),
     )
 
-    /** Emuladores aplicables a un sistema: standalone primero si el sistema los declara, luego cores. */
-    fun forSystem(system: GameSystem, custom: List<EmulatorDef>): List<EmulatorDef> {
+    /**
+     * Emuladores aplicables a un sistema, en orden de prioridad: propios, sueltos (los que declara el
+     * sistema y luego cualquier otro que lo soporte), núcleos de RetroArch (si [useRetroArch]) y "Abrir con…".
+     */
+    fun forSystem(system: GameSystem, custom: List<EmulatorDef>, useRetroArch: Boolean = true): List<EmulatorDef> {
         val list = mutableListOf<EmulatorDef>()
         custom.filter { it.systems.isEmpty() || system.id in it.systems }.let(list::addAll)
         system.standaloneEmulators.mapNotNull { id -> standalone.firstOrNull { it.id == id } }.let(list::addAll)
-        system.retroarchCores.forEach { list += retroarch(it, listOf(system.id)) }
+        standalone.filter { system.id in it.systems }.let(list::addAll)
+        if (useRetroArch) system.retroarchCores.forEach { list += retroarch(it, listOf(system.id)) }
         standalone.filter { it.systems.isEmpty() }.let(list::addAll)
         return list.distinctBy { it.id }
     }

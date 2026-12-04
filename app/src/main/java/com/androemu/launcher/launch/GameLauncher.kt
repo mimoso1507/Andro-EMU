@@ -18,10 +18,10 @@ import java.io.File
 
 class GameLauncher(private val context: Context) {
 
-    fun emulatorsFor(game: Game, lib: LibraryState): List<EmulatorDef> {
+    fun emulatorsFor(game: Game, lib: LibraryState, useRetroArch: Boolean = true): List<EmulatorDef> {
         val system = lib.system(game.systemId) ?: return emptyList()
         val ext = File(game.path).extension.lowercase()
-        return BuiltInEmulators.forSystem(system, lib.customEmulators)
+        return BuiltInEmulators.forSystem(system, lib.customEmulators, useRetroArch)
             .filter { it.onlyExtensions.isEmpty() || ext in it.onlyExtensions }
     }
 
@@ -39,9 +39,9 @@ class GameLauncher(private val context: Context) {
         }
     }
 
-    /** Emulador que se usará: override del juego > elección del sistema > primero instalado > primero de la lista. */
+    /** Emulador que se usará: override del juego > elección del sistema > primer suelto instalado > RetroArch > primero de la lista. */
     fun chooseEmulator(game: Game, lib: LibraryState, settings: AppSettings): EmulatorDef? {
-        val options = emulatorsFor(game, lib)
+        val options = emulatorsFor(game, lib, settings.useRetroArch)
         if (options.isEmpty()) return null
         val wanted = game.emulatorOverride ?: settings.systemEmulator[game.systemId]
         wanted?.let { id -> options.firstOrNull { it.id == id }?.let { return it } }

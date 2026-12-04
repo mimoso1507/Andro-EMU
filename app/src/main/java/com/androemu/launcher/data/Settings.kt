@@ -162,6 +162,8 @@ data class AppSettings(
     val retroarchPackage: String = "com.retroarch.aarch64",
     // Ajustes de RetroArch generados por Andro-EMU (global = "Por defecto", por sistema manda)
     val raGenerateConfig: Boolean = true,
+    /** Si es false, Andro-EMU no ofrece núcleos de RetroArch: solo emuladores sueltos. */
+    val useRetroArch: Boolean = true,
     val raBaseConfig: String = "/storage/emulated/0/Android/data/%RAPKG%/files/retroarch.cfg",
     val raGlobal: RaProfile = RaProfile(),
     val raSystems: Map<String, RaProfile> = emptyMap(),
