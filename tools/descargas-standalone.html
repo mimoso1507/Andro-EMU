@@ -112,8 +112,26 @@ td.mono { font-family: var(--mono); font-size: 12px; word-break: break-all; font
 
 <script>
 const EMUS = [
-  { sys: "Casi todas las consolas retro", folder: "nes, snes, psx, n64, gba, megadrive…", items: [
-    { name: "RetroArch", note: "Versión Android 64 bits (aarch64). Los cores se bajan dentro: Actualizador en línea.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] } ] },
+  { sys: "Game Boy / Game Boy Color", folder: "ROMs/gb · ROMs/gbc", items: [
+    { name: "GBC.emu", tag: "paid", note: "Recomendado.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.GbcEmu"]] },
+    { name: "Pizza Boy GBC", tag: "paid", note: "Alternativa.", links: [["Google Play", "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboypro"]] } ] },
+  { sys: "Game Boy Advance", folder: "ROMs/gba", items: [
+    { name: "GBA.emu", tag: "paid", note: "Recomendado.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.GbaEmu"]] },
+    { name: "Pizza Boy GBA", tag: "paid", note: "Alternativa.", links: [["Google Play", "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboygbapro"]] } ] },
+  { sys: "Mega Drive · Master System · Sega CD", folder: "ROMs/megadrive · ROMs/mastersystem · ROMs/segacd", items: [
+    { name: "MD.emu", tag: "paid", note: "Recomendado. Sega CD necesita BIOS.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.MdEmu"]] },
+    { name: "Pizza Boy SC", tag: "paid", note: "También Game Gear.", links: [["Google Play", "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboyscpro"]] } ] },
+  { sys: "PC Engine / TurboGrafx", folder: "ROMs/pcengine", items: [
+    { name: "PCE.emu", tag: "paid", note: "Cartuchos y CD (CD necesita syscard3.pce).", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.PceEmu"]] } ] },
+  { sys: "Neo Geo", folder: "ROMs/neogeo", items: [
+    { name: "NEO.emu", tag: "paid", note: "Necesita neogeo.zip junto a los juegos.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.NeoEmu"]] } ] },
+  { sys: "Neo Geo Pocket · WonderSwan · Lynx", folder: "ROMs/ngp · ROMs/wonderswan · ROMs/lynx", items: [
+    { name: "NGP.emu", note: "Neo Geo Pocket / Color.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.NgpEmu"]] },
+    { name: "Swan.emu", note: "WonderSwan / Color.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.SwanEmu"]] },
+    { name: "Lynx.emu", note: "Atari Lynx.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.LynxEmu"]] } ] },
+  { sys: "MSX · Commodore 64", folder: "ROMs/msx · ROMs/c64", items: [
+    { name: "MSX.emu", note: "MSX / MSX2.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.MsxEmu"]] },
+    { name: "C64.emu", note: "Commodore 64.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.C64Emu"]] } ] },
   { sys: "PlayStation (PS1)", folder: "ROMs/psx", items: [
     { name: "DuckStation", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation"], ["Web", "https://www.duckstation.org/"]] } ] },
   { sys: "PlayStation 2", folder: "ROMs/ps2", items: [
@@ -135,7 +153,7 @@ const EMUS = [
     { name: "DraStic", tag: "paid", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.dsemu.drastic"]] },
     { name: "melonDS", links: [["GitHub", "https://github.com/rafaelvcaetano/melonDS-android/releases"]] } ] },
   { sys: "Nintendo 64", folder: "ROMs/n64", items: [
-    { name: "M64Plus FZ", note: "Opcional: RetroArch (mupen64plus_next) suele ir mejor.", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita"]] } ] },
+    { name: "M64Plus FZ", note: "Recomendado para N64.", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita"]] } ] },
   { sys: "Dreamcast", folder: "ROMs/dreamcast", items: [
     { name: "Redream", links: [["Google Play", "https://play.google.com/store/apps/details?id=io.recompiled.redream"], ["Web", "https://redream.io/download"]] },
     { name: "Flycast", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.flycast.emulator"], ["GitHub", "https://github.com/flyinghead/flycast/releases"]] } ] },
@@ -143,6 +161,8 @@ const EMUS = [
     { name: "Yaba Sanshiro 2", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.devmiyax.yabasanshioro2"]] } ] },
   { sys: "Arcade", folder: "ROMs/arcade", items: [
     { name: "MAME4droid 2024", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.seleuco.mame4d2024"], ["GitHub", "https://github.com/seleuco/MAME4droid-2024/releases"]] } ] },
+  { sys: "Respaldo solo para NES y Super Nintendo", folder: "ROMs/nes · ROMs/snes", items: [
+    { name: "RetroArch", note: "Opcional. Solo se usa si no tienes NES.emu o Snes9x EX+. Versión Android 64 bits (aarch64); cores FCEUmm y Snes9x en Actualizador en línea.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] } ] },
   { sys: "Juegos de Windows", folder: "ROMs/windows (.desktop)", items: [
     { name: "Winlator Cmod", tag: "community", note: "Mejor soporte de mandos. Ver winlator/LEEME.md del paquete.", links: [["GitHub", "https://github.com/coffincolors/winlator/releases"]] } ] },
   { sys: "Netplay en las laptops (Windows 10)", folder: "netplay-kit.zip", items: [
