@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Eden y aPS3e en la X5 Pro</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink:#1d1d22; --dim:#5b5b66; --line:#d9d9e0; --accent:#5b46c9; --soft:#f2f0fb; --warn:#fff5e0; --warnline:#e8b54a; --ok:#e9f7ee; --okline:#4caf6a; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", "Noto Sans", Arial, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 6px; letter-spacing: -0.5px; }
+  h2 { font-size: 15pt; margin: 22px 0 8px; padding: 6px 10px; background: var(--accent); color: #fff; border-radius: 6px; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 16px 0 6px; color: var(--accent); break-after: avoid; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+  h4 { font-size: 10.5pt; margin: 10px 0 4px; break-after: avoid; }
+  p { margin: 4px 0 6px; }
+  ol, ul { margin: 4px 0 8px; padding-left: 26px; }
+  li { margin: 2px 0; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: #f1f1f4; padding: 0 3px; border-radius: 3px; word-break: break-all; }
+  a { color: var(--accent); text-decoration: none; word-break: break-all; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.2pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+  .cover .tag { color: var(--accent); font-weight: bold; letter-spacing: 2px; font-size: 10pt; }
+  .cover .sub { font-size: 13pt; color: var(--dim); margin-bottom: 26px; }
+  .box { border-left: 4px solid var(--accent); background: var(--soft); padding: 8px 10px; border-radius: 4px; margin: 8px 0; break-inside: avoid; }
+  .warn { border-left-color: var(--warnline); background: var(--warn); }
+  .ok { border-left-color: var(--okline); background: var(--ok); }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+  .card h3 { margin-top: 4px; }
+  .kv { display: grid; grid-template-columns: 30mm 1fr; gap: 2px 8px; font-size: 9.4pt; }
+  .kv b { color: var(--dim); font-weight: 600; }
+  .step { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: bold; font-size: 9pt; text-align: center; margin-right: 4px; }
+  .toc li { margin: 3px 0; }
+  .small { font-size: 8.8pt; color: var(--dim); }
+  .page-break { break-before: page; }
+</style>
+<style>
+  .rec { color:#1e7a3c; font-weight:bold; }
+  .no { color:#b3261e; font-weight:bold; }
+  td:first-child { width: 34%; }
+  .menu { font-size:9pt; color:var(--dim); margin:-2px 0 4px; }
+</style>
+</head><body>
+<div class="cover">
+  <div class="tag">ANDRO-EMU · X5 PRO</div>
+  <h1>Eden (Switch) y aPS3e (PS3)</h1>
+  <div class="sub">Cada ajuste explicado en simple y qué valor poner en la X5 Pro (RK3588S · Mali-G610 · 8 GB)</div>
+  <div class="box warn"><b>Antes de empezar.</b> Esta guía no trae capturas reales de las apps: describe cada opción en el orden de sus menús.
+  Los nombres pueden cambiar un poco entre versiones, y se muestran en español y en inglés para que los reconozca.
+  Si una opción no aparece en su versión, sáltela.</div>
+  <div class="box">La GPU de la X5 Pro (Mali-G610) es justa para Switch y PS3. Con estos ajustes los juegos ligeros van bien y los pesados pueden ir lentos haga lo que haga.
+  Empiece siempre por los ajustes recomendados y cambie una sola cosa a la vez.</div>
+</div>
+
+<h2>1. Eden (Nintendo Switch)</h2>
+<div class="box ok"><b>Lo más rápido: el archivo listo.</b> El paquete de ajustes trae <code>eden/config/config.ini</code> con todo lo de esta página.
+<ol>
+<li>Abra Eden una vez y ciérrelo.</li>
+<li>Con <b>X-plore</b> (Google Play) vaya a <code>Android/data/dev.eden.eden_emulator/files/config/</code>. En Android 12, X-plore le pide permiso para esa carpeta: acéptelo.</li>
+<li>Copie su <code>config.ini</code> como <code>config.ini.bak</code> (respaldo) y pegue el del paquete encima.</li>
+<li>Abra Eden: ya tiene modo TV, 1x, FSR, FXAA, GPU Normal y shaders asíncronos.</li>
+</ol>
+Si prefiere hacerlo a mano, siga las tablas de abajo.</div>
+
+<h3>Ajustes por juego (lo mejor)</h3>
+<p>En la lista de Eden, <b>mantenga presionado el juego › Ajustes del juego</b>. Lo que cambie ahí vale solo para ese juego. Si un juego va lento, bájele ahí la resolución sin tocar los demás.</p>
+
+<h3>Ajustes › Sistema</h3>
+<table><tr><th>Opción (como aparece)</th><th>Qué hace, en simple</th><th>Ponga</th></tr><tr><td><b>Modo dock / Docked mode</b></td><td>Hace creer al juego que la Switch está en la base conectada a la TV. Los juegos se dibujan a 1080p en vez de 720p o menos.</td><td class="rec">Activado</td></tr><tr><td><b>Límite de velocidad / Limit speed</b></td><td>Evita que el juego vaya más rápido de lo normal.</td><td class="rec">Activado, 100 %</td></tr><tr><td><b>Región / Idioma</b></td><td>Idioma de los menús del juego.</td><td class="rec">Su región · Español</td></tr></table>
+<h3>Ajustes › CPU</h3>
+<table><tr><th>Opción (como aparece)</th><th>Qué hace, en simple</th><th>Ponga</th></tr><tr><td><b>Precisión de CPU / CPU accuracy</b></td><td>Cuánto cuida el emulador los cálculos del procesador. Más precisión = más lento.</td><td class="rec">Auto</td></tr></table>
+<h3>Ajustes › Gráficos</h3>
+<table><tr><th>Opción (como aparece)</th><th>Qué hace, en simple</th><th>Ponga</th></tr><tr><td><b>API gráfica / Graphics API</b></td><td>El sistema de dibujo. En Android solo hay Vulkan.</td><td class="rec">Vulkan</td></tr><tr><td><b>Precisión de GPU / Accuracy level</b></td><td>Normal es rápido. Alta y Extrema arreglan fallos raros, pero en la Mali van muy lentas.</td><td class="rec">Normal</td></tr><tr><td><b>Escala de resolución / Resolution</b></td><td>Tamaño al que se dibuja el juego: 0.5x y 0.75x se ven borrosos, 1x es lo original y 1.5x o más es más nítido pero más pesado.</td><td class="rec">1x (1.5x solo en juegos ligeros)</td></tr><tr><td><b>Filtro de escalado / Window adapting filter</b></td><td>Cómo se agranda la imagen hasta su pantalla. FSR la agranda con más nitidez que Bilineal.</td><td class="rec">FSR</td></tr><tr><td><b>Nitidez FSR / FSR sharpness</b></td><td>Cuánto enfoque añade FSR. Mucho crea bordes con brillo.</td><td class="rec">40–60 %</td></tr><tr><td><b>Antialiasing</b></td><td>Suaviza los bordes dentados. SMAA suaviza de más y cuesta rendimiento en la Mali.</td><td class="rec">FXAA o Ninguno</td></tr><tr><td><b>Relación de aspecto / Aspect ratio</b></td><td>Forma de la imagen.</td><td class="rec">16:9 (por defecto)</td></tr><tr><td><b>Modo VSync</b></td><td>Sincroniza con la pantalla para evitar cortes en la imagen.</td><td class="rec">FIFO (activado)</td></tr><tr><td><b>Shaders asíncronos / Asynchronous shaders</b></td><td>Compila los efectos en segundo plano: menos tirones, aunque a veces falta un efecto un instante.</td><td class="rec">Activado</td></tr><tr><td><b>Caché de shaders en disco / Disk shader cache</b></td><td>Guarda los efectos ya compilados: la segunda vez el juego va más fluido.</td><td class="rec">Activado</td></tr><tr><td><b>Filtrado anisotrópico</b></td><td>Nitidez de las texturas del suelo vistas de lado.</td><td class="rec">2x o Automático</td></tr><tr><td><b>Decodificación ASTC / ASTC decoding</b></td><td>Formato de texturas de Switch. La Mali-G610 lo entiende sola, así que no importa mucho.</td><td class="rec">Por defecto</td></tr><tr><td><b>Drivers de GPU personalizados</b></td><td>Drivers alternativos (Turnip) que solo sirven para GPU Adreno. La X5 Pro tiene Mali.</td><td class="rec">No usar</td></tr></table>
+
+<h3>Claves, firmware, actualizaciones y DLC</h3>
+<ul>
+<li><b>prod.keys y firmware</b> de SU Switch: Eden › Ajustes › Instalar claves / Instalar firmware.</li>
+<li><b>Juego base</b> (XCI o NSP): en <code>ROMs/switch</code>. Andro-EMU lo abre con Eden.</li>
+<li><b>Actualizaciones y DLC</b>: fuera de <code>ROMs/switch</code>. Instálelos con Eden › <b>+</b> › Instalar archivos en la NAND.</li>
+</ul>
+
+<h3>Si se ve borroso o va lento</h3>
+<table><tr><th>Problema</th><th>Prueba en este orden</th></tr>
+<tr><td>Borroso</td><td>Modo dock activado › Resolución 1x (no 0.5x/0.75x) › Filtro FSR › Antialiasing FXAA o Ninguno</td></tr>
+<tr><td>Lento o con tirones</td><td>Resolución 0.75x solo en ese juego › Shaders asíncronos activados › Dejar jugar unos minutos (la caché de shaders se va llenando)</td></tr>
+<tr><td>Se cierra al abrir el juego</td><td>Claves y firmware instalados y de la misma versión › Instalar la última actualización del juego</td></tr>
+</table>
+
+<h2 class="page-break">2. aPS3e (PlayStation 3)</h2>
+<div class="box"><b>No hay archivo para pegar:</b> aPS3e guarda sus ajustes dentro de la app, así que se hace en sus menús, una sola vez.
+Lo que sí hace falta: el firmware oficial <code>PS3UPDAT.PUP</code> (gratis en la web de PlayStation) instalado desde aPS3e › Instalar firmware.</div>
+
+<h3>Ajustes › CPU</h3>
+<table><tr><th>Opción (como aparece)</th><th>Qué hace, en simple</th><th>Ponga</th></tr><tr><td><b>PPU Decoder</b></td><td>Cómo se traduce el procesador principal de la PS3. LLVM es la traducción rápida; Interpreter es lentísimo y solo sirve para pruebas.</td><td class="rec">LLVM Recompiler</td></tr><tr><td><b>SPU Decoder</b></td><td>Igual, para los coprocesadores SPU (donde la PS3 hace mucho trabajo).</td><td class="rec">LLVM Recompiler · si el juego se cuelga: ASMJIT</td></tr><tr><td><b>SPU Block Size</b></td><td>Tamaño de los trozos de código SPU que se traducen juntos. Mega da más velocidad; Safe es más compatible.</td><td class="rec">Safe (prueba Mega si va lento)</td></tr><tr><td><b>Preferred SPU Threads</b></td><td>Hilos para los SPU. Auto deja decidir al emulador.</td><td class="rec">Auto</td></tr><tr><td><b>Accurate xfloat / Approximate xfloat</b></td><td>Precisión de ciertos cálculos. La precisa es mucho más lenta; solo algunos juegos la necesitan.</td><td class="rec">Approximate (Accurate apagado)</td></tr><tr><td><b>Thread Scheduler</b></td><td>Reparto de trabajo entre los 8 núcleos del RK3588S.</td><td class="rec">Por defecto / OS</td></tr></table>
+<h3>Ajustes › GPU / Video</h3>
+<table><tr><th>Opción (como aparece)</th><th>Qué hace, en simple</th><th>Ponga</th></tr><tr><td><b>Renderer</b></td><td>Sistema de dibujo.</td><td class="rec">Vulkan</td></tr><tr><td><b>Resolution</b></td><td>Resolución que el juego cree tener.</td><td class="rec">1280x720</td></tr><tr><td><b>Resolution Scale</b></td><td>Agranda el dibujo. 100 % es lo original (720p) y 150 % se ve más nítido pero cuesta mucho.</td><td class="rec">100 % (150 % en juegos 2D/ligeros)</td></tr><tr><td><b>Shader Mode</b></td><td>Cómo se preparan los efectos. «Async» evita tirones mientras compila.</td><td class="rec">Async Shader Recompiler</td></tr><tr><td><b>Multithreaded RSX</b></td><td>Usa otro hilo para la parte gráfica: en 8 núcleos suele ayudar.</td><td class="rec">Activado (desactívalo si hay fallos)</td></tr><tr><td><b>Write Color Buffers</b></td><td>Arregla gráficos en algunos juegos concretos, pero es más lento.</td><td class="rec">Desactivado (solo si el juego lo pide)</td></tr><tr><td><b>Strict Rendering Mode</b></td><td>Modo exacto para depurar, muy lento.</td><td class="rec">Desactivado</td></tr><tr><td><b>ZCULL Accuracy</b></td><td>Precisión de un truco de ocultar objetos. Relaxed es más rápido.</td><td class="rec">Relaxed</td></tr><tr><td><b>Anisotropic Filter</b></td><td>Nitidez de texturas de lado.</td><td class="rec">Automático o 2x</td></tr><tr><td><b>Anti-Aliasing</b></td><td>Suavizado de bordes. Cuesta mucho en la Mali.</td><td class="rec">Desactivado</td></tr><tr><td><b>Frame Limit</b></td><td>Límite de cuadros por segundo.</td><td class="rec">Auto</td></tr><tr><td><b>VSync</b></td><td>Evita cortes en la imagen.</td><td class="rec">Activado</td></tr><tr><td><b>Custom Driver</b></td><td>Drivers Turnip solo para Adreno. La X5 Pro tiene Mali.</td><td class="rec">No usar</td></tr></table>
+
+<h3>Juegos en carpeta o ISO</h3>
+<ul>
+<li><b>Carpeta</b> (con <code>PS3_GAME</code> dentro): póngala en <code>ROMs/ps3</code> con la extensión <code>.ps3</code> en el nombre de la carpeta (ej. <code>Juego.ps3</code>). Andro-EMU usa «aPS3e (juego en carpeta)».</li>
+<li><b>ISO</b>: en <code>ROMs/ps3</code>. Andro-EMU usa «aPS3e (ISO)».</li>
+<li>La primera vez que abre un juego, aPS3e compila mucho (PPU/SPU) y puede tardar varios minutos. Las siguientes veces abre rápido.</li>
+</ul>
+
+<h3>Si va mal</h3>
+<table><tr><th>Problema</th><th>Prueba en este orden</th></tr>
+<tr><td>Se cuelga o pantalla negra</td><td>SPU Decoder: ASMJIT › SPU Block Size: Safe › Multithreaded RSX desactivado</td></tr>
+<tr><td>Gráficos rotos o faltan cosas</td><td>Write Color Buffers activado (solo para ese juego) › ZCULL Accuracy: Approximate</td></tr>
+<tr><td>Muy lento</td><td>Resolution Scale 100 % › Anti-Aliasing desactivado › SPU Block Size: Mega › Aceptar que es un juego pesado para la X5 Pro</td></tr>
+</table>
+
+<div class="box"><b>¿Quiere que le diga exactamente qué cambiar?</b> Mande fotos de sus pantallas de ajustes actuales de Eden y de aPS3e, y se le marca cada diferencia.</div>
+</body>
+</html>
