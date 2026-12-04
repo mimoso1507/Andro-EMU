@@ -1,5 +1,6 @@
 package com.androemu.launcher.launch
 
+import com.androemu.launcher.data.retroarchAllowed
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -41,7 +42,7 @@ class GameLauncher(private val context: Context) {
 
     /** Emulador que se usará: override del juego > elección del sistema > primer suelto instalado > RetroArch > primero de la lista. */
     fun chooseEmulator(game: Game, lib: LibraryState, settings: AppSettings): EmulatorDef? {
-        val options = emulatorsFor(game, lib, settings.useRetroArch)
+        val options = emulatorsFor(game, lib, settings.retroarchAllowed(game.systemId))
         if (options.isEmpty()) return null
         val wanted = game.emulatorOverride ?: settings.systemEmulator[game.systemId]
         wanted?.let { id -> options.firstOrNull { it.id == id }?.let { return it } }

@@ -57,7 +57,7 @@
     <li>Instalar Andro-EMU</li>
     <li>Carpetas de juegos y BIOS</li>
     <li>Mandos, botones y teclas rápidas</li>
-    <li>RetroArch (consolas retro)</li>
+    <li>RetroArch (opcional, solo NES y SNES)</li>
     <li>Emuladores aparte, uno por uno</li>
     <li>Comprobar BIOS</li>
     <li>Multijugador y juego en red</li>
@@ -100,24 +100,24 @@ Descarga <b>Andro-EMU-todo.zip</b> y descomprímelo en <code>Download/Andro-EMU<
 <p>Dentro de <code>ROMs</code> (en la memoria interna, el pendrive o el disco SATA) crea una carpeta por consola. Andro-EMU detecta solo el disco o pendrive cuando lo conectas.</p>
 <table>
   <tr><th>Consola</th><th>Carpeta</th><th>Emulador que usa Andro-EMU</th></tr>
-  <tr><td>NES / Famicom</td><td><code>ROMs/nes</code></td><td>RetroArch (FCEUmm)</td></tr>
-  <tr><td>Super Nintendo</td><td><code>ROMs/snes</code></td><td>RetroArch (Snes9x)</td></tr>
-  <tr><td>Nintendo 64</td><td><code>ROMs/n64</code></td><td>RetroArch (Mupen64Plus-Next)</td></tr>
-  <tr><td>Game Boy / Color / Advance</td><td><code>ROMs/gb</code>, <code>gbc</code>, <code>gba</code></td><td>RetroArch (Gambatte, mGBA)</td></tr>
-  <tr><td>Nintendo DS</td><td><code>ROMs/nds</code></td><td>RetroArch (melonDS) o DraStic</td></tr>
+  <tr><td>NES / Famicom</td><td><code>ROMs/nes</code></td><td>NES.emu (respaldo: RetroArch FCEUmm)</td></tr>
+  <tr><td>Super Nintendo</td><td><code>ROMs/snes</code></td><td>Snes9x EX+ (respaldo: RetroArch Snes9x)</td></tr>
+  <tr><td>Nintendo 64</td><td><code>ROMs/n64</code></td><td>M64Plus FZ</td></tr>
+  <tr><td>Game Boy / Color / Advance</td><td><code>ROMs/gb</code>, <code>gbc</code>, <code>gba</code></td><td>GBC.emu, GBA.emu (o Pizza Boy)</td></tr>
+  <tr><td>Nintendo DS</td><td><code>ROMs/nds</code></td><td>DraStic o melonDS</td></tr>
   <tr><td>Nintendo 3DS</td><td><code>ROMs/n3ds</code></td><td>Azahar</td></tr>
   <tr><td>GameCube / Wii</td><td><code>ROMs/gc</code>, <code>ROMs/wii</code></td><td>Dolphin</td></tr>
   <tr><td>Wii U</td><td><code>ROMs/wiiu</code></td><td>Cemu (experimental)</td></tr>
   <tr><td>Switch</td><td><code>ROMs/switch</code></td><td>Eden</td></tr>
-  <tr><td>Master System / Mega Drive / 32X / Game Gear</td><td><code>mastersystem</code>, <code>megadrive</code>, <code>sega32x</code>, <code>gamegear</code></td><td>RetroArch (Genesis Plus GX, PicoDrive)</td></tr>
-  <tr><td>Mega-CD / Saturn</td><td><code>ROMs/segacd</code>, <code>ROMs/saturn</code></td><td>RetroArch (Genesis Plus GX, Yaba Sanshiro)</td></tr>
-  <tr><td>Dreamcast</td><td><code>ROMs/dreamcast</code></td><td>RetroArch (Flycast) o Redream</td></tr>
-  <tr><td>PlayStation</td><td><code>ROMs/psx</code></td><td>RetroArch (SwanStation) o DuckStation</td></tr>
+  <tr><td>Master System / Mega Drive / 32X / Game Gear</td><td><code>mastersystem</code>, <code>megadrive</code>, <code>sega32x</code>, <code>gamegear</code></td><td>MD.emu, Pizza Boy SC (32X: «Abrir con…»)</td></tr>
+  <tr><td>Mega-CD / Saturn</td><td><code>ROMs/segacd</code>, <code>ROMs/saturn</code></td><td>MD.emu, Yaba Sanshiro 2 / Saturn.emu</td></tr>
+  <tr><td>Dreamcast</td><td><code>ROMs/dreamcast</code></td><td>Redream o Flycast</td></tr>
+  <tr><td>PlayStation</td><td><code>ROMs/psx</code></td><td>DuckStation</td></tr>
   <tr><td>PlayStation 2</td><td><code>ROMs/ps2</code></td><td>NetherSX2</td></tr>
   <tr><td>PlayStation 3</td><td><code>ROMs/ps3</code></td><td>aPS3e</td></tr>
   <tr><td>PSP</td><td><code>ROMs/psp</code></td><td>PPSSPP</td></tr>
-  <tr><td>Arcade / Neo Geo</td><td><code>ROMs/arcade</code>, <code>ROMs/neogeo</code></td><td>RetroArch (FBNeo) o MAME4droid</td></tr>
-  <tr><td>PC Engine, Atari, MSX, C64, DOS, ScummVM</td><td><code>pcengine</code>, <code>atari2600</code>, <code>msx</code>, <code>c64</code>, <code>dos</code>, <code>scummvm</code></td><td>RetroArch</td></tr>
+  <tr><td>Arcade / Neo Geo</td><td><code>ROMs/arcade</code>, <code>ROMs/neogeo</code></td><td>MAME4droid 2024, NEO.emu</td></tr>
+  <tr><td>PC Engine, Atari, MSX, C64, DOS, ScummVM</td><td><code>pcengine</code>, <code>atari2600</code>, <code>msx</code>, <code>c64</code>, <code>dos</code>, <code>scummvm</code></td><td>PCE.emu, MSX.emu, C64.emu (Atari 2600/7800, DOS, ScummVM: «Abrir con…»)</td></tr>
   <tr><td>Juegos de Windows</td><td><code>ROMs/windows</code></td><td>Winlator Cmod (accesos <code>.desktop</code>)</td></tr>
 </table>
 <p><b>BIOS:</b> cópialas de tus consolas a <code>Andro-EMU/bios/</code>. Andro-EMU las busca ahí y en la carpeta <code>system</code> de RetroArch. Imágenes y vídeos propios: <code>ROMs/&lt;consola&gt;/media/covers</code> y <code>media/videos</code> con el mismo nombre que el juego.</p>
@@ -147,7 +147,8 @@ Descarga <b>Andro-EMU-todo.zip</b> y descomprímelo en <code>Download/Andro-EMU<
 </table>
 <p class="small">Estas teclas rápidas valen para RetroArch. Para los emuladores aparte, mira <code>config-pack/mandos/hotkeys.md</code>.</p>
 
-<h2>6. RetroArch (consolas retro)</h2>
+<h2>6. RetroArch (opcional: respaldo para NES y SNES)</h2>
+<div class="box">Andro-EMU usa siempre primero el emulador suelto de cada consola. RetroArch solo puede emular NES y Super Nintendo, y solo si no tienes NES.emu o Snes9x EX+ (Ajustes › Emuladores › Consolas que puede emular RetroArch). Si no lo vas a usar, sáltate este paso.</div>
 <div class="card">
   <h3><span class="step">1</span> Descargar</h3>
   <div class="kv"><b>Web oficial</b><a href="https://www.retroarch.com/?page=platforms">retroarch.com/?page=platforms</a><b>Versión</b><span>Android <b>64 bits (aarch64)</b>. Instala el APK.</span></div>
@@ -175,18 +176,25 @@ Descarga <b>Andro-EMU-todo.zip</b> y descomprímelo en <code>Download/Andro-EMU<
 </div>
 
 <h2 class="page-break">7. Emuladores aparte, uno por uno</h2>
-<div class="box warn"><b>Siempre igual:</b> instala el emulador, <b>ábrelo una vez</b> (crea sus carpetas), ciérralo y luego copia la configuración o ajusta los menús. Haz copia de cualquier archivo que vayas a reemplazar.</div>
+<div class="box warn"><b>Siempre igual:</b> instala el emulador, <b>ábrelo una vez</b> y dale acceso a la carpeta de ROMs del disco. Los ajustes de este paso son <b>opcionales</b>: todos funcionan de fábrica. Si un emulador dice que el archivo no existe, activa Andro-EMU › Ajustes › Emuladores › «Abrir juegos con el enlace de Andro-EMU».</div>
+
+<div class="card">
+  <h3>NES.emu y Snes9x EX+ · NES y Super Nintendo</h3>
+  <div class="kv"><b>Descarga</b><span>Google Play "NES.emu" (de pago) y "Snes9x EX+" (gratis)</span>
+  <b>BIOS</b><span>No necesitan (Famicom Disk System: disksys.rom).</span>
+  <b>Configuración</b><span>Opciones › Vídeo: escalado entero y proporción 4:3. SNES con más de 2 jugadores: Opciones › Entrada › Multitap.</span></div>
+</div>
 
 <div class="card">
   <h3>PPSSPP · PSP</h3>
   <div class="kv"><b>Descarga</b><span>Google Play "PPSSPP" o <a href="https://www.ppsspp.org/download/">ppsspp.org/download</a></span>
   <b>BIOS</b><span>No necesita.</span>
-  <b>Configuración</b><span><span class="step">archivo listo</span> Copia <code>config-pack/ppsspp/ppsspp.ini</code> a <code>PSP/SYSTEM/ppsspp.ini</code> (en la carpeta que eligió PPSSPP).</span>
+  <b>Configuración</b><span><span class="step">automático</span> Cierra PPSSPP y en Andro-EMU pulsa <b>Ajustes › Instalar emuladores › PPSSPP: aplicar ajustes X5 Pro</b>. No hay que copiar nada.</span>
   <b>Resultado</b><span>Vulkan, resolución 3x, multihilo.</span></div>
 </div>
 
 <div class="card">
-  <h3>DuckStation · PlayStation (alternativa a RetroArch)</h3>
+  <h3>DuckStation · PlayStation</h3>
   <div class="kv"><b>Descarga</b><span>Google Play "DuckStation" · <a href="https://www.duckstation.org/">duckstation.org</a></span>
   <b>BIOS</b><span><code>scph5501.bin</code> (u otra de tu consola). DuckStation te pide la carpeta al empezar.</span>
   <b>Configuración</b><span>En sus menús (guarda los ajustes dentro de la app):</span></div>

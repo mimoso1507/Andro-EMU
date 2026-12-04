@@ -1,5 +1,6 @@
 package com.androemu.launcher.ui.screens
 
+import com.androemu.launcher.data.retroarchAllowed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Refresh
@@ -144,7 +145,7 @@ internal fun systemPage(c: PageCtx, id: String): List<SettingItem> = with(c) {
         st.copy(raSystems = if (np.isEmpty) st.raSystems - id else st.raSystems + (id to np))
     }
     buildList {
-        val options = BuiltInEmulators.forSystem(sys, lib.customEmulators, s.useRetroArch)
+        val options = BuiltInEmulators.forSystem(sys, lib.customEmulators, s.retroarchAllowed(sys.id))
         add(SettingItem.Header("Emulador"))
         val labels = listOf<Pair<String?, String>>(null to "Automático") + options.map { e ->
             e.id to (e.name + if (app.launcher.isInstalled(e, s)) " ✓" else "")
@@ -367,11 +368,7 @@ internal fun installPage(c: PageCtx): List<SettingItem> = with(c) {
     }
     buildList {
         add(SettingItem.Info("Nada se instala solo", "Se abre Google Play o la web oficial y tú confirmas. Android pedirá permiso para instalar APKs la primera vez."))
-        add(SettingItem.Header("RetroArch (la mayoría de consolas)"))
-        add(SettingItem.Action("RetroArch", com.androemu.launcher.data.EmulatorSources.retroarch.note, detail = if (raInstalled) "✓ instalado" else "Instalar") {
-            openSource(com.androemu.launcher.data.EmulatorSources.retroarch)
-        })
-        val systems = lib.systems.filter { it.kind == SystemKind.ROMS && it.standaloneEmulators.isNotEmpty() }
+        val systems = lib.systems.filter { it.kind == SystemKind.ROMS }
             .sortedByDescending { (lib.games[it.id]?.size ?: 0) > 0 }
         systems.forEach { sys ->
             val n = lib.games[sys.id]?.size ?: 0
@@ -386,6 +383,21 @@ internal fun installPage(c: PageCtx): List<SettingItem> = with(c) {
                     if (src != null) openSource(src) else toast("Sin enlace oficial conocido")
                 })
             }
+        }
+        add(SettingItem.Header("Ajustes automáticos"))
+        add(SettingItem.Action("PPSSPP: aplicar ajustes X5 Pro", "Vulkan, resolución 3x y sin controles táctiles. Se escriben solos en PSP/SYSTEM/ppsspp.ini (se guarda copia .bak). Cierra PPSSPP antes.") {
+            runCatching { com.androemu.launcher.data.PpssppConfig.apply() }
+                .onSuccess { toast("Listo: ${it.absolutePath}") }
+                .onFailure { toast(it.message ?: "No se pudo escribir ppsspp.ini") }
+        })
+        add(SettingItem.Info("Dolphin (GameCube/Wii)", "Un paso: Dolphin › Configuración › Datos de usuario › Importar › dolphin-x5pro.zip (en el zip de Releases)."))
+        add(SettingItem.Info("Los demás", "Funcionan bien con sus ajustes de fábrica. Android no deja a Andro-EMU escribir en Android/data de otras apps, así que Azahar, Eden, DuckStation, NetherSX2… se ajustan desde su propio menú si hace falta."))
+        if (s.useRetroArch && s.retroarchSystems.isNotEmpty()) {
+            val names = lib.systems.filter { it.id in s.retroarchSystems }.joinToString(", ") { it.shortName }
+            add(SettingItem.Header("RetroArch (respaldo: $names)"))
+            add(SettingItem.Action("RetroArch", com.androemu.launcher.data.EmulatorSources.retroarch.note, detail = if (raInstalled) "✓ instalado" else "Instalar") {
+                openSource(com.androemu.launcher.data.EmulatorSources.retroarch)
+            })
         }
         add(SettingItem.Action("Comprobar BIOS", "Algunas consolas necesitan BIOS de tu propia consola") { go("bios") })
     }

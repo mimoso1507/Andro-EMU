@@ -1,5 +1,6 @@
 package com.androemu.launcher.ui.screens
 
+import com.androemu.launcher.data.retroarchAllowed
 import android.content.Context
 import com.androemu.launcher.ui.components.GameVideo
 import kotlinx.coroutines.withContext
@@ -357,7 +358,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
         Overlay.Search -> SearchOverlay(filter.text, onDone = { t -> filter = filter.copy(text = t); overlay = null; selected = 0 }, onDismiss = { overlay = null })
         is Overlay.Emulator -> {
             val sample = o.game ?: games.firstOrNull { !it.isAndroidApp } ?: lib.games[systemId]?.firstOrNull()
-            val options = if (sample != null) app.launcher.emulatorsFor(sample, lib, s.useRetroArch) else emptyList()
+            val options = if (sample != null) app.launcher.emulatorsFor(sample, lib, s.retroarchAllowed(sample.systemId)) else emptyList()
             val currentId = if (o.forSystem) s.systemEmulator[systemId] else o.game?.emulatorOverride
             val entries = buildList {
                 add(MenuEntry(if (o.forSystem) "Automático (primero instalado)" else "Usar el del sistema", if (currentId == null) "●" else null) {

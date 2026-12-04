@@ -1,5 +1,6 @@
 package com.androemu.launcher.ui.screens
 
+import com.androemu.launcher.data.retroarchAllowed
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -361,6 +362,14 @@ private fun emulatorsPage(c: PageCtx): List<SettingItem> = with(c) {
             "Usar RetroArch", s.useRetroArch,
             "En «Automático» siempre se usa primero el emulador suelto instalado. Apágalo para no usar RetroArch nunca.",
         ) { v -> set { it.copy(useRetroArch = v) } })
+        if (s.useRetroArch) {
+            add(SettingItem.Header("Consolas que puede emular RetroArch"))
+            lib.systems.filter { it.retroarchCores.isNotEmpty() }.forEach { sys ->
+                add(SettingItem.Toggle(sys.name, sys.id in s.retroarchSystems, "Solo como respaldo si no hay emulador suelto instalado") { v ->
+                    set { it.copy(retroarchSystems = if (v) it.retroarchSystems + sys.id else it.retroarchSystems - sys.id) }
+                })
+            }
+        }
         add(SettingItem.Toggle(
             "Abrir juegos con el enlace de Andro-EMU", s.romUriViaProvider,
             "Actívalo si un emulador dice que el archivo no existe (p. ej. Dolphin o DuckStation con discos USB/SATA). No hace falta dar acceso a la carpeta dentro del emulador.",
@@ -373,7 +382,7 @@ private fun emulatorsPage(c: PageCtx): List<SettingItem> = with(c) {
         add(SettingItem.Info("Emuladores propios", "${lib.customEmulators.size} en custom_emulators.json"))
         add(SettingItem.Header("Emulador por sistema"))
         lib.systems.filter { it.kind == SystemKind.ROMS && (lib.games[it.id]?.isNotEmpty() == true || it.id in s.systemEmulator) }.forEach { sys ->
-            val options = BuiltInEmulators.forSystem(sys, lib.customEmulators, s.useRetroArch)
+            val options = BuiltInEmulators.forSystem(sys, lib.customEmulators, s.retroarchAllowed(sys.id))
             val labels = listOf<Pair<String?, String>>(null to "Automático") + options.map { e ->
                 e.id to (e.name + if (app.launcher.isInstalled(e, s)) " ✓" else "")
             }
