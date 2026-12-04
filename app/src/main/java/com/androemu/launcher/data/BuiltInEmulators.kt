@@ -86,7 +86,7 @@ object BuiltInEmulators {
         EmulatorDef(
             "eden", "Eden", listOf("switch"),
             LaunchSpec("dev.eden.eden_emulator", "org.yuzu.yuzu_emu.activities.EmulationActivity", LaunchAction.NFC_TECH, data = "%ROMURI%"),
-            altPackages = listOf("dev.legacy.eden_emulator"),
+            altPackages = listOf("dev.legacy.eden_emulator", "com.miHoYo.Yuanshen", "dev.eden.eden_emulator.nightly", "dev.legacy.eden_emulator.nightly", "com.miHoYo.Yuanshen.nightly"),
         ),
         EmulatorDef(
             "switch_generic", "Emulador de Switch (Abrir con…)", listOf("switch"),
