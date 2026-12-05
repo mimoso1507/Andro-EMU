@@ -23,7 +23,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Preparar la firma fija (si hay secretos)
+        env:
+          KEY_B64: ${{ secrets.ANDROEMU_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEY_B64" ]; then echo "$KEY_B64" | base64 -d > app/androemu.keystore; echo "Firma fija activada"; else echo "Sin secretos: se usa la clave debug"; fi
       - name: Compilar APK debug y release
+        env:
+          ANDROEMU_KEYSTORE_PASSWORD: ${{ secrets.ANDROEMU_KEYSTORE_PASSWORD }}
         run: ./gradlew --no-daemon assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:
