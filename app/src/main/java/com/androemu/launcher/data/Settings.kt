@@ -246,9 +246,15 @@ data class AppSettings(
     val swapAcceptBack: Boolean = false,
     val enableTouchButtons: Boolean = true,
     val fastScrollStep: Int = 10,
+    /** L1/R1 mantenidos: recorren la lista de uno en uno a alta velocidad (si es false, saltan de [fastScrollStep] en [fastScrollStep]). */
+    val fastScrollOneByOne: Boolean = true,
+    /** Milisegundos entre juego y juego al mantener L1/R1. */
+    val fastScrollIntervalMs: Int = 40,
+    /** En la lista de juegos, L2/R2 cambian a la consola anterior/siguiente (si es false, saltan por letra). */
+    val l2r2SwitchSystem: Boolean = false,
 
     // --- Sonido ---
-    val navSounds: Boolean = false,
+    val navSounds: Boolean = true,
     val navSoundVolume: Int = 40,
     /** Melodía de cada consola al elegirla en el carrusel. */
     val consoleSounds: Boolean = true,

@@ -116,13 +116,13 @@ class RomScanner(private val settings: AppSettings, private val extraRoots: List
  */
 class LocalMediaFinder(private val globalRoots: List<File>) {
 
-    private val imageExt = setOf("png", "jpg", "jpeg", "webp", "gif")
-    private val videoExt = setOf("mp4", "mkv", "webm", "avi", "mov")
+    private val imageExt = setOf("png", "jpg", "jpeg", "jfif", "webp", "gif", "bmp", "heic", "heif", "avif")
+    private val videoExt = setOf("mp4", "m4v", "mkv", "webm", "avi", "mov", "3gp", "ts")
 
     private val typeFolders: Map<MediaType, List<String>> = mapOf(
-        MediaType.BOX_FRONT to listOf("covers", "box2dfront", "boxart", "box_front", "boxfront", "cover", "boxes"),
+        MediaType.BOX_FRONT to listOf("covers", "box2dfront", "boxart", "box_front", "boxfront", "cover", "boxes", "3dboxes", "box3d", "miximages", "mixrbv2", "thumbnails"),
         MediaType.BOX_BACK to listOf("backcovers", "box2dback", "box_back", "boxback"),
-        MediaType.SCREENSHOT to listOf("screenshots", "screenshot", "snaps", "snap", "snapshots"),
+        MediaType.SCREENSHOT to listOf("screenshots", "screenshot", "snaps", "snap", "snapshots", "ss"),
         MediaType.TITLE_SCREEN to listOf("titlescreens", "titles", "title_screen", "titlescreen"),
         MediaType.LOGO to listOf("wheel", "wheels", "logos", "logo"),
         MediaType.MARQUEE to listOf("marquees", "marquee"),

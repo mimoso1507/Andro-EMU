@@ -202,13 +202,11 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
 
     val pickCover = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         val g = current ?: return@rememberLauncherForActivityResult
-        if (uri != null) scope.launch {
-            val target = File(app.scraper.mediaRoot(s), "${g.systemId}/box_front/custom_${File(g.path).nameWithoutExtension}.img")
-            runCatching {
-                target.parentFile?.mkdirs()
-                context.contentResolver.openInputStream(uri)!!.use { input -> target.outputStream().use { input.copyTo(it) } }
-                app.library.updateGame(g.id) { it.copy(media = it.media + (MediaType.BOX_FRONT to target.absolutePath)) }
-            }.onFailure { Toast.makeText(context, "No se pudo copiar la imagen: ${it.message}", Toast.LENGTH_LONG).show() }
+        if (uri != null) scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val r = runCatching { app.scraper.importMedia(g, MediaType.BOX_FRONT, uri, s) }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                Toast.makeText(context, r.fold({ "Carátula guardada como ${it.name}" }, { "No se pudo copiar la imagen: ${it.message}" }), Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -219,9 +217,22 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
             InputAction.FAVORITE -> current?.let { app.library.toggleFavorite(it.id) }
             InputAction.SEARCH -> overlay = Overlay.Search
             InputAction.RANDOM -> if (games.isNotEmpty()) focus(games.indices.random())
-            InputAction.PAGE_DOWN -> focus(selected + s.fastScrollStep)
-            InputAction.PAGE_UP -> focus(selected - s.fastScrollStep)
-            InputAction.LETTER_DOWN, InputAction.LETTER_UP -> {
+            InputAction.PAGE_DOWN -> focus(selected + if (s.fastScrollOneByOne) 1 else s.fastScrollStep)
+            InputAction.PAGE_UP -> focus(selected - if (s.fastScrollOneByOne) 1 else s.fastScrollStep)
+            InputAction.LETTER_DOWN, InputAction.LETTER_UP -> if (s.l2r2SwitchSystem) {
+                // Cambia a la consola anterior/siguiente del carrusel, sin apilar pantallas:
+                // B sigue volviendo al carrusel de consolas.
+                val ids = GameQuery.visibleSystems(lib, s).map { it.system.id }
+                val i = ids.indexOf(systemId)
+                if (ids.size > 1) {
+                    val next = ids[((if (i < 0) 0 else i) + (if (a == InputAction.LETTER_DOWN) 1 else -1) + ids.size) % ids.size]
+                    val here = nav.currentBackStackEntry?.destination?.id
+                    nav.navigate(Routes.games(next)) {
+                        if (here != null) popUpTo(here) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            } else {
                 fun letterAt(i: Int) = GameQuery.sortKeyName(games[i], s).firstOrNull()
                 if (games.isEmpty()) return@OnInputAction
                 val letter = letterAt(selected)
@@ -268,7 +279,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                     )
                 }
             }
-            HelpBar(listOf("A" to "Jugar", "B" to "Atrás", "Y" to "Favorito", "X" to "Buscar", "SELECT" to "Opciones", "L/R" to "Página", "L2/R2" to "Letra"))
+            HelpBar(listOf("A" to "Jugar", "B" to "Atrás", "Y" to "Favorito", "X" to "Buscar", "SELECT" to "Opciones", "L/R" to "Página", "L2/R2" to if (s.l2r2SwitchSystem) "Consola" else "Letra"))
         }
     }
 
@@ -293,6 +304,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                     if (!inKid) {
                         add(MenuEntry("Editar metadatos", icon = Icons.Filled.Edit) { overlay = null; nav.navigate(Routes.edit(g.id)) })
                         add(MenuEntry("Elegir carátula desde archivo", icon = Icons.Filled.Image) { overlay = null; pickCover.launch("image/*") })
+                        add(MenuEntry("Elegir otros medios desde archivo", "Vídeo, captura, logo, fondo…", Icons.Filled.Image) { overlay = null; nav.navigate(Routes.edit(g.id)) })
                         add(MenuEntry("Scrapear este juego", icon = Icons.Filled.CloudDownload) {
                             overlay = null; app.scraper.start(listOf(g)); Toast.makeText(context, "Buscando datos de ${g.name}…", Toast.LENGTH_SHORT).show()
                         })

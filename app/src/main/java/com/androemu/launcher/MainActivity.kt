@@ -42,6 +42,14 @@ object ActivityEvents {
 }
 
 class MainActivity : ComponentActivity() {
+    private var fastScrollJob: Job? = null
+
+    // Si se pierde el foco (se abre un emulador, un diálogo…) sin soltar L1/R1, se detiene el recorrido.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) { fastScrollJob?.cancel(); fastScrollJob = null }
+    }
+
     private val app get() = application as AndroEmuApp
     @Volatile private var navVolume = 0
 
@@ -200,7 +208,33 @@ class MainActivity : ComponentActivity() {
                 true
             }
             else -> {
-                if (event.action == KeyEvent.ACTION_DOWN && (event.repeatCount == 0 || action.repeats())) app.input.emit(action)
+                val st = app.settings.current
+                val isPage = action == InputAction.PAGE_UP || action == InputAction.PAGE_DOWN
+                if (isPage && st.fastScrollOneByOne) {
+                    // Mantener L1/R1: avanza de uno en uno a ritmo fijo (más rápido que la repetición
+                    // de las flechas) hasta soltar el botón. Se ignoran las repeticiones del sistema.
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                        fastScrollJob?.cancel()
+                        fastScrollJob = lifecycleScope.launch {
+                            app.input.emit(action); UiSounds.jump(navVolume)
+                            delay(260)
+                            var lastSound = 0L
+                            while (true) {
+                                app.input.emit(action)
+                                val now = System.currentTimeMillis()
+                                if (now - lastSound > 90) { UiSounds.nav(navVolume); lastSound = now }
+                                delay(app.settings.current.fastScrollIntervalMs.coerceIn(10, 500).toLong())
+                            }
+                        }
+                    } else if (event.action == KeyEvent.ACTION_UP) {
+                        fastScrollJob?.cancel(); fastScrollJob = null
+                    }
+                    return true
+                }
+                if (event.action == KeyEvent.ACTION_DOWN && (event.repeatCount == 0 || action.repeats())) {
+                    if (action.repeats()) UiSounds.jump(navVolume)
+                    app.input.emit(action)
+                }
                 true
             }
         }

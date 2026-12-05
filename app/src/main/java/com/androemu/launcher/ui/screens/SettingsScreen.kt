@@ -85,6 +85,8 @@ internal class PageCtx(
     val askPin: () -> Unit,
     val installedApps: List<com.androemu.launcher.data.InstalledApp>,
     val pickThemeFile: () -> Unit = {},
+    /** Abre el navegador de carpetas de Android y entrega la ruta elegida (o un aviso si no se puede usar). */
+    val pickFolder: ((String) -> Unit) -> Unit = {},
 ) {
     fun set(block: (AppSettings) -> AppSettings) = app.settings.update(block)
     fun go(page: String) = nav.navigate(Routes.settings(page))
@@ -129,7 +131,16 @@ fun SettingsScreen(nav: NavHostController, page: String) {
             Toast.makeText(context, r.fold({ "Tema \"$it\" importado y aplicado" }, { "No se pudo importar: ${it.message}" }), Toast.LENGTH_LONG).show()
         }
     }
-    val ctx = PageCtx(app, s, lib, nav, context, scope, { bgPicker.launch("image/*") }, { pinPrompt = true }, installedApps, { themePicker.launch("*/*") })
+    var folderCallback by remember { mutableStateOf<((String) -> Unit)?>(null) }
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        val cb = folderCallback; folderCallback = null
+        if (uri != null && cb != null) {
+            val path = treeUriToPath(context, uri)
+            if (path != null) cb(path) else Toast.makeText(context, "No se pudo leer esa carpeta. Prueba con otra unidad o escribe la ruta.", Toast.LENGTH_LONG).show()
+        }
+    }
+    val ctx = PageCtx(app, s, lib, nav, context, scope, { bgPicker.launch("image/*") }, { pinPrompt = true }, installedApps, { themePicker.launch("*/*") },
+        { cb -> folderCallback = cb; runCatching { folderPicker.launch(null) }.onFailure { Toast.makeText(context, "Esta caja no tiene navegador de carpetas: escribe la ruta.", Toast.LENGTH_LONG).show() } })
 
     val (title, items) = when (page) {
         "root" -> "Menú principal" to rootPage(ctx)
@@ -398,6 +409,15 @@ private fun libraryPage(c: PageCtx): List<SettingItem> = with(c) {
     val volumes = StorageVolumes.mounted(context)
     listOf(
         SettingItem.Header("Carpetas"),
+        SettingItem.Action("Añadir carpeta de ROMs…", "Elegir con el navegador de carpetas") {
+            pickFolder { p -> set { it.copy(romRoots = (it.romRoots + p).distinct()) }; toast("Añadida: $p. Reescanea para ver los juegos.") }
+        },
+        SettingItem.Action("Elegir carpeta de medios…", s.mediaDir.ifBlank { "Carpeta privada de la app" }) {
+            pickFolder { p -> set { it.copy(mediaDir = p) }; toast("Medios en: $p. Dentro van <sistema>/covers, videos, wheel… Reescanea para aplicarlos.") }
+        },
+        SettingItem.Action("Elegir carpeta de configuración…", s.configDir) {
+            pickFolder { p -> set { it.copy(configDir = p) }; toast("Configuración en: $p") }
+        },
         SettingItem.TextValue("Carpetas de ROMs", s.romRoots.joinToString(";"), "Separa varias con ;  Cada una contiene subcarpetas por sistema (snes, psx…)") { v ->
             set { it.copy(romRoots = v.split(';').map { r -> r.trim().trimEnd('/') }.filter { r -> r.isNotEmpty() }) }
         },
@@ -477,12 +497,21 @@ private fun scraperPage(c: PageCtx): List<SettingItem> = with(c) {
         add(SettingItem.Header("Fuentes"))
         add(choice("Fuente para ROMs", s.scraperSource, ScraperSource.entries, { it.label }) { v -> set { it.copy(scraperSource = v) } })
         add(choice("Fuente para apps Android", s.appScraperSource, AppScraperSource.entries, { it.label }) { v -> set { it.copy(appScraperSource = v) } })
+        // Enlaces para crear cuentas y pedir claves (si la caja no tiene navegador, la dirección queda a la vista).
+        fun link(title: String, url: String) = SettingItem.Action(title, url) {
+            open(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        }
         add(SettingItem.Header("ScreenScraper"))
+        add(link("Crear cuenta de usuario", "https://www.screenscraper.fr/membreinscription.php"))
+        add(link("Pedir Dev ID (foro, sección desarrolladores)", "https://www.screenscraper.fr/forumsujets.php?frub=12&numpage=0"))
         add(SettingItem.TextValue("Usuario", s.ssUser) { v -> set { it.copy(ssUser = v) } })
         add(SettingItem.TextValue("Contraseña", s.ssPassword, password = true) { v -> set { it.copy(ssPassword = v) } })
         add(SettingItem.TextValue("Dev ID", s.ssDevId, "Credenciales de desarrollador (se piden en el foro de ScreenScraper)") { v -> set { it.copy(ssDevId = v) } })
         add(SettingItem.TextValue("Dev password", s.ssDevPassword, password = true) { v -> set { it.copy(ssDevPassword = v) } })
         add(SettingItem.Header("Otras claves"))
+        add(link("SteamGridDB: obtener API key (al instante)", "https://www.steamgriddb.com/profile/preferences/api"))
+        add(link("IGDB: crear app en Twitch (Client ID y Secret)", "https://dev.twitch.tv/console/apps"))
+        add(link("TheGamesDB: pedir API key (foro)", "https://forums.thegamesdb.net/viewforum.php?f=10"))
         add(SettingItem.TextValue("TheGamesDB API key", s.tgdbApiKey, password = true) { v -> set { it.copy(tgdbApiKey = v) } })
         add(SettingItem.TextValue("SteamGridDB API key", s.sgdbApiKey, "steamgriddb.com › Preferencias › API", password = true) { v -> set { it.copy(sgdbApiKey = v) } })
         add(SettingItem.Choice("Formato de carátula SteamGridDB", s.sgdbGridStyle, listOf("600x900" to "Vertical 600×900", "342x482" to "Vertical 342×482", "920x430" to "Horizontal 920×430", "460x215" to "Horizontal 460×215", "1024x1024" to "Cuadrada")) { v ->
@@ -525,7 +554,10 @@ private fun controllerPage(c: PageCtx): List<SettingItem> = with(c) {
         SettingItem.Action("Emparejar mandos Bluetooth", "Buscar y conectar mandos sin salir de Andro-EMU", Icons.Filled.Bluetooth) { nav.navigate(Routes.BLUETOOTH) },
         SettingItem.Action("Reasignar botones", "Elige qué botón hace cada acción", Icons.Filled.Gamepad) { nav.navigate(Routes.CONTROLLER) },
         SettingItem.Toggle("Intercambiar A y B", s.swapAcceptBack, "Distribución estilo Nintendo (A a la derecha confirma)") { v -> set { it.copy(swapAcceptBack = v) } },
+        SettingItem.Toggle("L1/R1: recorrido rápido de uno en uno", s.fastScrollOneByOne, "Mantén L1/R1 para bajar o subir por la lista mucho más rápido que con las flechas. Apagado: salta de varios en varios.") { v -> set { it.copy(fastScrollOneByOne = v) } },
+        SettingItem.Slider("Velocidad del recorrido rápido", s.fastScrollIntervalMs.toFloat(), 15f, 120f, 5f, { "${(1000 / it).toInt()} juegos/s" }) { v -> set { it.copy(fastScrollIntervalMs = v.toInt()) } },
         SettingItem.Slider("Salto con L/R (juegos)", s.fastScrollStep.toFloat(), 5f, 50f, 5f) { v -> set { it.copy(fastScrollStep = v.toInt()) } },
+        SettingItem.Toggle("L2/R2 cambian de consola", s.l2r2SwitchSystem, "En la lista de juegos pasa a la consola anterior/siguiente. Apagado: saltan a la letra anterior/siguiente.") { v -> set { it.copy(l2r2SwitchSystem = v) } },
         SettingItem.Action("Restablecer botones") { set { it.copy(keyMap = emptyMap(), swapAcceptBack = false) }; toast("Botones restablecidos") },
     )
 }
@@ -605,3 +637,21 @@ private fun PinOverlay(onResult: (String) -> Unit, onDismiss: () -> Unit) {
     val item = SettingItem.TextValue("Introduce el PIN", "", password = true, numeric = true) { onResult(it) }
     SettingsTextPrompt(item, onDismiss)
 }
+
+
+/**
+ * Convierte la carpeta elegida en el navegador de Android (content://…/tree/<volumen>:<ruta>)
+ * en una ruta normal (/storage/…), que Andro-EMU lee directamente con el permiso de archivos.
+ */
+internal fun treeUriToPath(context: Context, uri: Uri): String? = runCatching {
+    val docId = android.provider.DocumentsContract.getTreeDocumentId(uri)
+    val vol = docId.substringBefore(':')
+    val rel = docId.substringAfter(':', "").trim('/')
+    val root = if (vol.equals("primary", true)) android.os.Environment.getExternalStorageDirectory().absolutePath else {
+        val sm = context.getSystemService(android.os.storage.StorageManager::class.java)
+        val v = sm?.storageVolumes?.firstOrNull { it.uuid.equals(vol, true) }
+        (if (android.os.Build.VERSION.SDK_INT >= 30) v?.directory?.absolutePath else null) ?: "/storage/$vol"
+    }
+    val f = if (rel.isEmpty()) File(root) else File(root, rel)
+    f.absolutePath.takeIf { f.isDirectory }
+}.getOrNull()
