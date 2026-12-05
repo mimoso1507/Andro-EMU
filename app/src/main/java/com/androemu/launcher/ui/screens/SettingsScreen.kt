@@ -85,6 +85,8 @@ internal class PageCtx(
     val askPin: () -> Unit,
     val installedApps: List<com.androemu.launcher.data.InstalledApp>,
     val pickThemeFile: () -> Unit = {},
+    /** Abre el navegador de carpetas de Android y entrega la ruta elegida (o un aviso si no se puede usar). */
+    val pickFolder: ((String) -> Unit) -> Unit = {},
 ) {
     fun set(block: (AppSettings) -> AppSettings) = app.settings.update(block)
     fun go(page: String) = nav.navigate(Routes.settings(page))
@@ -129,7 +131,16 @@ fun SettingsScreen(nav: NavHostController, page: String) {
             Toast.makeText(context, r.fold({ "Tema \"$it\" importado y aplicado" }, { "No se pudo importar: ${it.message}" }), Toast.LENGTH_LONG).show()
         }
     }
-    val ctx = PageCtx(app, s, lib, nav, context, scope, { bgPicker.launch("image/*") }, { pinPrompt = true }, installedApps, { themePicker.launch("*/*") })
+    var folderCallback by remember { mutableStateOf<((String) -> Unit)?>(null) }
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        val cb = folderCallback; folderCallback = null
+        if (uri != null && cb != null) {
+            val path = treeUriToPath(context, uri)
+            if (path != null) cb(path) else Toast.makeText(context, "No se pudo leer esa carpeta. Prueba con otra unidad o escribe la ruta.", Toast.LENGTH_LONG).show()
+        }
+    }
+    val ctx = PageCtx(app, s, lib, nav, context, scope, { bgPicker.launch("image/*") }, { pinPrompt = true }, installedApps, { themePicker.launch("*/*") },
+        { cb -> folderCallback = cb; runCatching { folderPicker.launch(null) }.onFailure { Toast.makeText(context, "Esta caja no tiene navegador de carpetas: escribe la ruta.", Toast.LENGTH_LONG).show() } })
 
     val (title, items) = when (page) {
         "root" -> "Menú principal" to rootPage(ctx)
@@ -398,6 +409,15 @@ private fun libraryPage(c: PageCtx): List<SettingItem> = with(c) {
     val volumes = StorageVolumes.mounted(context)
     listOf(
         SettingItem.Header("Carpetas"),
+        SettingItem.Action("Añadir carpeta de ROMs…", "Elegir con el navegador de carpetas") {
+            pickFolder { p -> set { it.copy(romRoots = (it.romRoots + p).distinct()) }; toast("Añadida: $p. Reescanea para ver los juegos.") }
+        },
+        SettingItem.Action("Elegir carpeta de medios…", s.mediaDir.ifBlank { "Carpeta privada de la app" }) {
+            pickFolder { p -> set { it.copy(mediaDir = p) }; toast("Medios en: $p. Dentro van <sistema>/covers, videos, wheel… Reescanea para aplicarlos.") }
+        },
+        SettingItem.Action("Elegir carpeta de configuración…", s.configDir) {
+            pickFolder { p -> set { it.copy(configDir = p) }; toast("Configuración en: $p") }
+        },
         SettingItem.TextValue("Carpetas de ROMs", s.romRoots.joinToString(";"), "Separa varias con ;  Cada una contiene subcarpetas por sistema (snes, psx…)") { v ->
             set { it.copy(romRoots = v.split(';').map { r -> r.trim().trimEnd('/') }.filter { r -> r.isNotEmpty() }) }
         },
@@ -617,3 +637,21 @@ private fun PinOverlay(onResult: (String) -> Unit, onDismiss: () -> Unit) {
     val item = SettingItem.TextValue("Introduce el PIN", "", password = true, numeric = true) { onResult(it) }
     SettingsTextPrompt(item, onDismiss)
 }
+
+
+/**
+ * Convierte la carpeta elegida en el navegador de Android (content://…/tree/<volumen>:<ruta>)
+ * en una ruta normal (/storage/…), que Andro-EMU lee directamente con el permiso de archivos.
+ */
+internal fun treeUriToPath(context: Context, uri: Uri): String? = runCatching {
+    val docId = android.provider.DocumentsContract.getTreeDocumentId(uri)
+    val vol = docId.substringBefore(':')
+    val rel = docId.substringAfter(':', "").trim('/')
+    val root = if (vol.equals("primary", true)) android.os.Environment.getExternalStorageDirectory().absolutePath else {
+        val sm = context.getSystemService(android.os.storage.StorageManager::class.java)
+        val v = sm?.storageVolumes?.firstOrNull { it.uuid.equals(vol, true) }
+        (if (android.os.Build.VERSION.SDK_INT >= 30) v?.directory?.absolutePath else null) ?: "/storage/$vol"
+    }
+    val f = if (rel.isEmpty()) File(root) else File(root, rel)
+    f.absolutePath.takeIf { f.isDirectory }
+}.getOrNull()
