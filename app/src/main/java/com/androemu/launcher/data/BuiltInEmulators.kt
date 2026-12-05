@@ -80,8 +80,15 @@ object BuiltInEmulators {
             altPackages = listOf("io.github.lime3ds.android"),
         ),
         EmulatorDef(
+            "citra", "Citra", listOf("n3ds"),
+            LaunchSpec("org.citra.citra_emu", "org.citra.citra_emu.activities.EmulationActivity", LaunchAction.VIEW, data = "%ROMSAF%"),
+            // Citra oficial (descontinuado), Canary/Nightly y bifurcaciones que conservan sus clases.
+            altPackages = listOf("org.citra.citra_emu.canary", "org.citra.citra_emu.nightly", "org.gamerytb.citra", "io.github.borked3ds.android", "org.pablo.citra"),
+        ),
+        EmulatorDef(
             "citra_mmj", "Citra MMJ", listOf("n3ds"),
             LaunchSpec("org.citra.emu", "org.citra.emu.ui.EmulationActivity", LaunchAction.MAIN, extras = mapOf("GamePath" to "%ROM%")),
+            altPackages = listOf("com.antutu.ABenchMark", "org.citra.emu.mmj"),
         ),
         EmulatorDef(
             "eden", "Eden", listOf("switch"),
