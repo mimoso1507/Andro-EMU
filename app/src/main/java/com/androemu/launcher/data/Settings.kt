@@ -247,7 +247,7 @@ data class AppSettings(
     val enableTouchButtons: Boolean = true,
     val fastScrollStep: Int = 10,
     /** En la lista de juegos, L2/R2 cambian a la consola anterior/siguiente (si es false, saltan por letra). */
-    val l2r2SwitchSystem: Boolean = true,
+    val l2r2SwitchSystem: Boolean = false,
 
     // --- Sonido ---
     val navSounds: Boolean = false,
