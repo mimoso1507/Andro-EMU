@@ -25,11 +25,31 @@ android {
         versionName = if (run != null) "0.2.$run ($fecha${sha?.let { " · $it" } ?: ""})" else "0.2.0-local"
     }
 
+    // Firma fija: si GitHub Actions tiene los secretos ANDROEMU_KEYSTORE_B64 y
+    // ANDROEMU_KEYSTORE_PASSWORD, el flujo escribe app/androemu.keystore y todas las APK salen
+    // con la misma clave, así Android deja instalar encima sin desinstalar. Sin secretos se usa
+    // la clave debug (que GitHub genera nueva en cada compilación).
+    val fixedKey = file("androemu.keystore")
+    val fixedPass = System.getenv("ANDROEMU_KEYSTORE_PASSWORD")
+    val useFixed = fixedKey.isFile && !fixedPass.isNullOrEmpty()
+    if (useFixed) {
+        signingConfigs {
+            create("androemu") {
+                storeFile = fixedKey
+                storePassword = fixedPass
+                keyAlias = "androemu"
+                keyPassword = fixedPass
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (useFixed) signingConfig = signingConfigs.getByName("androemu")
+        }
         release {
             isMinifyEnabled = false
-            // Firmado con la clave debug para poder instalar el APK de release sin configurar nada.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (useFixed) "androemu" else "debug")
         }
     }
     compileOptions {

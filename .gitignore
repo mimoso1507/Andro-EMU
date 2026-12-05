@@ -11,3 +11,7 @@ build/
 *.aab
 *.keystore
 !debug.keystore
+
+# Clave de firma (se crea en CI desde los secretos; nunca se sube)
+app/androemu.keystore
+*.jks
