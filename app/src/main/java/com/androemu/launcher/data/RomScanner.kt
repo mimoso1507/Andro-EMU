@@ -120,9 +120,9 @@ class LocalMediaFinder(private val globalRoots: List<File>) {
     private val videoExt = setOf("mp4", "mkv", "webm", "avi", "mov")
 
     private val typeFolders: Map<MediaType, List<String>> = mapOf(
-        MediaType.BOX_FRONT to listOf("covers", "box2dfront", "boxart", "box_front", "boxfront", "cover", "boxes"),
+        MediaType.BOX_FRONT to listOf("covers", "box2dfront", "boxart", "box_front", "boxfront", "cover", "boxes", "3dboxes", "box3d", "miximages", "mixrbv2", "thumbnails"),
         MediaType.BOX_BACK to listOf("backcovers", "box2dback", "box_back", "boxback"),
-        MediaType.SCREENSHOT to listOf("screenshots", "screenshot", "snaps", "snap", "snapshots"),
+        MediaType.SCREENSHOT to listOf("screenshots", "screenshot", "snaps", "snap", "snapshots", "ss"),
         MediaType.TITLE_SCREEN to listOf("titlescreens", "titles", "title_screen", "titlescreen"),
         MediaType.LOGO to listOf("wheel", "wheels", "logos", "logo"),
         MediaType.MARQUEE to listOf("marquees", "marquee"),

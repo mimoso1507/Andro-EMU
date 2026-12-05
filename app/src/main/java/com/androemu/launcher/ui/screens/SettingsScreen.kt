@@ -477,12 +477,21 @@ private fun scraperPage(c: PageCtx): List<SettingItem> = with(c) {
         add(SettingItem.Header("Fuentes"))
         add(choice("Fuente para ROMs", s.scraperSource, ScraperSource.entries, { it.label }) { v -> set { it.copy(scraperSource = v) } })
         add(choice("Fuente para apps Android", s.appScraperSource, AppScraperSource.entries, { it.label }) { v -> set { it.copy(appScraperSource = v) } })
+        // Enlaces para crear cuentas y pedir claves (si la caja no tiene navegador, la dirección queda a la vista).
+        fun link(title: String, url: String) = SettingItem.Action(title, url) {
+            open(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        }
         add(SettingItem.Header("ScreenScraper"))
+        add(link("Crear cuenta de usuario", "https://www.screenscraper.fr/membreinscription.php"))
+        add(link("Pedir Dev ID (foro, sección desarrolladores)", "https://www.screenscraper.fr/forumsujets.php?frub=12&numpage=0"))
         add(SettingItem.TextValue("Usuario", s.ssUser) { v -> set { it.copy(ssUser = v) } })
         add(SettingItem.TextValue("Contraseña", s.ssPassword, password = true) { v -> set { it.copy(ssPassword = v) } })
         add(SettingItem.TextValue("Dev ID", s.ssDevId, "Credenciales de desarrollador (se piden en el foro de ScreenScraper)") { v -> set { it.copy(ssDevId = v) } })
         add(SettingItem.TextValue("Dev password", s.ssDevPassword, password = true) { v -> set { it.copy(ssDevPassword = v) } })
         add(SettingItem.Header("Otras claves"))
+        add(link("SteamGridDB: obtener API key (al instante)", "https://www.steamgriddb.com/profile/preferences/api"))
+        add(link("IGDB: crear app en Twitch (Client ID y Secret)", "https://dev.twitch.tv/console/apps"))
+        add(link("TheGamesDB: pedir API key (foro)", "https://forums.thegamesdb.net/viewforum.php?f=10"))
         add(SettingItem.TextValue("TheGamesDB API key", s.tgdbApiKey, password = true) { v -> set { it.copy(tgdbApiKey = v) } })
         add(SettingItem.TextValue("SteamGridDB API key", s.sgdbApiKey, "steamgriddb.com › Preferencias › API", password = true) { v -> set { it.copy(sgdbApiKey = v) } })
         add(SettingItem.Choice("Formato de carátula SteamGridDB", s.sgdbGridStyle, listOf("600x900" to "Vertical 600×900", "342x482" to "Vertical 342×482", "920x430" to "Horizontal 920×430", "460x215" to "Horizontal 460×215", "1024x1024" to "Cuadrada")) { v ->

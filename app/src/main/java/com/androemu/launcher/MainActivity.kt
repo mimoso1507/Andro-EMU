@@ -200,7 +200,10 @@ class MainActivity : ComponentActivity() {
                 true
             }
             else -> {
-                if (event.action == KeyEvent.ACTION_DOWN && (event.repeatCount == 0 || action.repeats())) app.input.emit(action)
+                if (event.action == KeyEvent.ACTION_DOWN && (event.repeatCount == 0 || action.repeats())) {
+                    if (action.repeats()) UiSounds.jump(navVolume)
+                    app.input.emit(action)
+                }
                 true
             }
         }

@@ -250,7 +250,7 @@ data class AppSettings(
     val l2r2SwitchSystem: Boolean = false,
 
     // --- Sonido ---
-    val navSounds: Boolean = false,
+    val navSounds: Boolean = true,
     val navSoundVolume: Int = 40,
     /** Melodía de cada consola al elegirla en el carrusel. */
     val consoleSounds: Boolean = true,

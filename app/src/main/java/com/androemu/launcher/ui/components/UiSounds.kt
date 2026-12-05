@@ -31,6 +31,8 @@ object UiSounds {
     private data class Note(val semis: Int, val beats: Float)
 
     fun nav(volume: Int) = play("ui", "nav", volume) { synth(listOf(Note(19, 0.6f)), Wave.TRIANGLE, 330f, 0.07f, 0.35f) }
+    /** Salto rápido en listas (L1/R1, L2/R2): dos golpes cortos, más graves que el de las flechas. */
+    fun jump(volume: Int) = play("ui", "jump", volume) { synth(listOf(Note(12, 0.35f), Note(17, 0.5f)), Wave.TRIANGLE, 330f, 0.05f, 0.4f) }
     fun accept(volume: Int) = play("ui", "accept", volume) { synth(listOf(Note(12, 1f), Note(19, 1.4f)), Wave.TRIANGLE, 330f, 0.06f, 0.45f) }
     fun back(volume: Int) = play("ui", "back", volume) { synth(listOf(Note(12, 1f), Note(7, 1.4f)), Wave.TRIANGLE, 330f, 0.06f, 0.4f) }
 
