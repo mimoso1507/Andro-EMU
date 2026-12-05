@@ -221,7 +221,20 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
             InputAction.RANDOM -> if (games.isNotEmpty()) focus(games.indices.random())
             InputAction.PAGE_DOWN -> focus(selected + s.fastScrollStep)
             InputAction.PAGE_UP -> focus(selected - s.fastScrollStep)
-            InputAction.LETTER_DOWN, InputAction.LETTER_UP -> {
+            InputAction.LETTER_DOWN, InputAction.LETTER_UP -> if (s.l2r2SwitchSystem) {
+                // Cambia a la consola anterior/siguiente del carrusel, sin apilar pantallas:
+                // B sigue volviendo al carrusel de consolas.
+                val ids = GameQuery.visibleSystems(lib, s).map { it.system.id }
+                val i = ids.indexOf(systemId)
+                if (ids.size > 1) {
+                    val next = ids[((if (i < 0) 0 else i) + (if (a == InputAction.LETTER_DOWN) 1 else -1) + ids.size) % ids.size]
+                    val here = nav.currentBackStackEntry?.destination?.id
+                    nav.navigate(Routes.games(next)) {
+                        if (here != null) popUpTo(here) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            } else {
                 fun letterAt(i: Int) = GameQuery.sortKeyName(games[i], s).firstOrNull()
                 if (games.isEmpty()) return@OnInputAction
                 val letter = letterAt(selected)
@@ -268,7 +281,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                     )
                 }
             }
-            HelpBar(listOf("A" to "Jugar", "B" to "Atrás", "Y" to "Favorito", "X" to "Buscar", "SELECT" to "Opciones", "L/R" to "Página", "L2/R2" to "Letra"))
+            HelpBar(listOf("A" to "Jugar", "B" to "Atrás", "Y" to "Favorito", "X" to "Buscar", "SELECT" to "Opciones", "L/R" to "Página", "L2/R2" to if (s.l2r2SwitchSystem) "Consola" else "Letra"))
         }
     }
 
