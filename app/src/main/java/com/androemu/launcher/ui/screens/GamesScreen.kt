@@ -202,13 +202,11 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
 
     val pickCover = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         val g = current ?: return@rememberLauncherForActivityResult
-        if (uri != null) scope.launch {
-            val target = File(app.scraper.mediaRoot(s), "${g.systemId}/box_front/custom_${File(g.path).nameWithoutExtension}.img")
-            runCatching {
-                target.parentFile?.mkdirs()
-                context.contentResolver.openInputStream(uri)!!.use { input -> target.outputStream().use { input.copyTo(it) } }
-                app.library.updateGame(g.id) { it.copy(media = it.media + (MediaType.BOX_FRONT to target.absolutePath)) }
-            }.onFailure { Toast.makeText(context, "No se pudo copiar la imagen: ${it.message}", Toast.LENGTH_LONG).show() }
+        if (uri != null) scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val r = runCatching { app.scraper.importMedia(g, MediaType.BOX_FRONT, uri, s) }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                Toast.makeText(context, r.fold({ "Carátula guardada como ${it.name}" }, { "No se pudo copiar la imagen: ${it.message}" }), Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -306,6 +304,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                     if (!inKid) {
                         add(MenuEntry("Editar metadatos", icon = Icons.Filled.Edit) { overlay = null; nav.navigate(Routes.edit(g.id)) })
                         add(MenuEntry("Elegir carátula desde archivo", icon = Icons.Filled.Image) { overlay = null; pickCover.launch("image/*") })
+                        add(MenuEntry("Elegir otros medios desde archivo", "Vídeo, captura, logo, fondo…", Icons.Filled.Image) { overlay = null; nav.navigate(Routes.edit(g.id)) })
                         add(MenuEntry("Scrapear este juego", icon = Icons.Filled.CloudDownload) {
                             overlay = null; app.scraper.start(listOf(g)); Toast.makeText(context, "Buscando datos de ${g.name}…", Toast.LENGTH_SHORT).show()
                         })

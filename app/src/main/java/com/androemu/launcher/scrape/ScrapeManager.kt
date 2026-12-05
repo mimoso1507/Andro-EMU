@@ -55,6 +55,32 @@ class ScrapeManager(
         if (settings.mediaDir.isNotBlank()) File(settings.mediaDir)
         else File(context.getExternalFilesDir(null) ?: context.filesDir, "media")
 
+    /**
+     * Copia un archivo elegido con el navegador (imagen o vídeo, cualquier formato) como medio del
+     * juego. Se guarda renombrado con el nombre del ROM: `<medios>/<sistema>/<tipo>/<rom>.<ext>`,
+     * se borran versiones anteriores de ese medio con otra extensión y el juego queda apuntando a él.
+     */
+    fun importMedia(game: Game, type: MediaType, uri: android.net.Uri, settings: AppSettings): File {
+        val cr = context.contentResolver
+        val mime = cr.getType(uri)
+        val display = cr.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+        val ext = (android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)
+            ?: display?.substringAfterLast('.', "")?.takeIf { it.isNotBlank() }
+            ?: if (type == MediaType.VIDEO) "mp4" else "png").lowercase().let { if (it == "jpeg") "jpg" else it }
+        val safeName = File(game.path).nameWithoutExtension.replace(Regex("[\\\\/:*?\"<>|]"), "_")
+        val dir = File(mediaRoot(settings), "${game.systemId}/${type.name.lowercase()}").apply { mkdirs() }
+        val target = File(dir, "$safeName.$ext")
+        val tmp = File(dir, ".$safeName.tmp")
+        cr.openInputStream(uri)!!.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+        dir.listFiles()?.filter { it.isFile && it.nameWithoutExtension == safeName && it.name != target.name }?.forEach { it.delete() }
+        if (target.exists()) target.delete()
+        if (!tmp.renameTo(target)) { tmp.copyTo(target, overwrite = true); tmp.delete() }
+        library.updateGame(game.id) { it.copy(media = it.media + (type to target.absolutePath)) }
+        return target
+    }
+
     fun cancel() {
         job?.cancel()
         _progress.update { it.copy(running = false, log = (it.log + "Cancelado por el usuario").takeLast(200)) }

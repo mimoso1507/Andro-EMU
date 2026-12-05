@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -147,6 +148,20 @@ fun GameEditScreen(nav: NavHostController, gameId: String) {
         return
     }
     fun upd(field: String, block: (Game) -> Game) = app.library.updateGame(g.id) { block(it).copy(lockedFields = it.lockedFields + field) }
+    // Elegir cualquier medio con el navegador de archivos: se copia y se renombra con el nombre del juego.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var pendingType by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<MediaType?>(null) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
+        val type = pendingType ?: return@rememberLauncherForActivityResult
+        pendingType = null
+        if (uri != null) scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val r = runCatching { app.scraper.importMedia(g, type, uri, app.settings.current) }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                android.widget.Toast.makeText(ctx, r.fold({ "${type.label} guardada como ${it.name}" }, { "No se pudo copiar: ${it.message}" }), android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
     val items = listOf(
         SettingItem.TextValue("Nombre", g.name) { v -> upd("name") { it.copy(name = v) } },
         SettingItem.TextValue("Descripción", g.description) { v -> upd("description") { it.copy(description = v) } },
@@ -161,8 +176,13 @@ fun GameEditScreen(nav: NavHostController, gameId: String) {
         SettingItem.Toggle("Favorito", g.favorite) { v -> app.library.updateGame(g.id) { it.copy(favorite = v) } },
         SettingItem.Toggle("Oculto", g.hidden) { v -> app.library.updateGame(g.id) { it.copy(hidden = v) } },
         SettingItem.Toggle("Apto para niños", g.kidGame) { v -> app.library.updateGame(g.id) { it.copy(kidGame = v) } },
-        SettingItem.Header("Medios"),
-        *MediaType.entries.mapNotNull { t -> g.media[t]?.let { SettingItem.Info(t.label, it.substringAfterLast('/')) } }.toTypedArray(),
+        SettingItem.Header("Medios (elige un archivo para cambiarlo)"),
+        *MediaType.entries.map { t ->
+            SettingItem.Action(t.label, g.media[t]?.substringAfterLast('/') ?: "Sin archivo · elegir…") {
+                pendingType = t
+                picker.launch(if (t == MediaType.VIDEO) "video/*" else "image/*")
+            }
+        }.toTypedArray(),
         SettingItem.Action("Borrar medios de este juego") { app.library.updateGame(g.id) { it.copy(media = emptyMap()) } },
         SettingItem.Action("Desbloquear campos editados", "${g.lockedFields.size} campos protegidos frente al scraper") {
             app.library.updateGame(g.id) { it.copy(lockedFields = emptySet()) }
