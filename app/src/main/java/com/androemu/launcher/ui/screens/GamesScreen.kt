@@ -219,8 +219,8 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
             InputAction.FAVORITE -> current?.let { app.library.toggleFavorite(it.id) }
             InputAction.SEARCH -> overlay = Overlay.Search
             InputAction.RANDOM -> if (games.isNotEmpty()) focus(games.indices.random())
-            InputAction.PAGE_DOWN -> focus(selected + s.fastScrollStep)
-            InputAction.PAGE_UP -> focus(selected - s.fastScrollStep)
+            InputAction.PAGE_DOWN -> focus(selected + if (s.fastScrollOneByOne) 1 else s.fastScrollStep)
+            InputAction.PAGE_UP -> focus(selected - if (s.fastScrollOneByOne) 1 else s.fastScrollStep)
             InputAction.LETTER_DOWN, InputAction.LETTER_UP -> if (s.l2r2SwitchSystem) {
                 // Cambia a la consola anterior/siguiente del carrusel, sin apilar pantallas:
                 // B sigue volviendo al carrusel de consolas.

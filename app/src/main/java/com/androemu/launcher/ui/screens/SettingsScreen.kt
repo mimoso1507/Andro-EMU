@@ -534,6 +534,8 @@ private fun controllerPage(c: PageCtx): List<SettingItem> = with(c) {
         SettingItem.Action("Emparejar mandos Bluetooth", "Buscar y conectar mandos sin salir de Andro-EMU", Icons.Filled.Bluetooth) { nav.navigate(Routes.BLUETOOTH) },
         SettingItem.Action("Reasignar botones", "Elige qué botón hace cada acción", Icons.Filled.Gamepad) { nav.navigate(Routes.CONTROLLER) },
         SettingItem.Toggle("Intercambiar A y B", s.swapAcceptBack, "Distribución estilo Nintendo (A a la derecha confirma)") { v -> set { it.copy(swapAcceptBack = v) } },
+        SettingItem.Toggle("L1/R1: recorrido rápido de uno en uno", s.fastScrollOneByOne, "Mantén L1/R1 para bajar o subir por la lista mucho más rápido que con las flechas. Apagado: salta de varios en varios.") { v -> set { it.copy(fastScrollOneByOne = v) } },
+        SettingItem.Slider("Velocidad del recorrido rápido", s.fastScrollIntervalMs.toFloat(), 15f, 120f, 5f, { "${(1000 / it).toInt()} juegos/s" }) { v -> set { it.copy(fastScrollIntervalMs = v.toInt()) } },
         SettingItem.Slider("Salto con L/R (juegos)", s.fastScrollStep.toFloat(), 5f, 50f, 5f) { v -> set { it.copy(fastScrollStep = v.toInt()) } },
         SettingItem.Toggle("L2/R2 cambian de consola", s.l2r2SwitchSystem, "En la lista de juegos pasa a la consola anterior/siguiente. Apagado: saltan a la letra anterior/siguiente.") { v -> set { it.copy(l2r2SwitchSystem = v) } },
         SettingItem.Action("Restablecer botones") { set { it.copy(keyMap = emptyMap(), swapAcceptBack = false) }; toast("Botones restablecidos") },
