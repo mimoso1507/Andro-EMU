@@ -1,0 +1,19 @@
+name: Mantener la clave de firma
+
+# GitHub borra una caché si nadie la usa en 7 días. Esto la consulta cada 3 días para que la
+# clave de firma de Andro-EMU no cambie aunque pasen semanas sin compilar (si cambiara, habría
+# que desinstalar la app una vez más).
+on:
+  schedule:
+    - cron: "17 14 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  tocar-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.androemu-firma
+          key: androemu-firma-v1
+          lookup-only: true

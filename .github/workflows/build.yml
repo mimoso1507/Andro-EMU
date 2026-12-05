@@ -23,14 +23,36 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Preparar la firma fija (si hay secretos)
+      # Firma fija sin tocar nada en GitHub: la primera compilación crea una clave y GitHub la
+      # guarda en su caché; las siguientes la reutilizan, así Android deja instalar encima.
+      # (mantener-firma.yml la consulta cada pocos días para que la caché no caduque.)
+      # Si algún día se agregan los secretos ANDROEMU_KEYSTORE_B64/PASSWORD, se usan esos.
+      - name: Recuperar la clave de firma guardada
+        uses: actions/cache@v4
+        with:
+          path: ~/.androemu-firma
+          key: androemu-firma-v1
+      - name: Preparar la firma fija
         env:
           KEY_B64: ${{ secrets.ANDROEMU_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.ANDROEMU_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KEY_B64" ]; then echo "$KEY_B64" | base64 -d > app/androemu.keystore; echo "Firma fija activada"; else echo "Sin secretos: se usa la clave debug"; fi
+          if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEY_B64" | base64 -d > app/androemu.keystore
+            echo "ANDROEMU_KEYSTORE_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+            echo "Firma fija: secretos del repositorio"
+          else
+            mkdir -p ~/.androemu-firma
+            if [ ! -f ~/.androemu-firma/androemu.keystore ]; then
+              keytool -genkeypair -keystore ~/.androemu-firma/androemu.keystore -storepass androemu -keypass androemu \
+                -alias androemu -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Andro-EMU"
+              echo "Clave nueva creada y guardada en la caché"
+            fi
+            cp ~/.androemu-firma/androemu.keystore app/androemu.keystore
+            echo "ANDROEMU_KEYSTORE_PASSWORD=androemu" >> "$GITHUB_ENV"
+            echo "Firma fija: clave guardada en la caché de GitHub"
+          fi
       - name: Compilar APK debug y release
-        env:
-          ANDROEMU_KEYSTORE_PASSWORD: ${{ secrets.ANDROEMU_KEYSTORE_PASSWORD }}
         run: ./gradlew --no-daemon assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:

@@ -467,6 +467,9 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                 ), onDismiss = { overlay = null })
                 is RomIdentifier.Result.NotFound -> OverlayMenu("No se pudo identificar", listOf(
                     MenuEntry("Aceptar") { overlay = null },
+                    MenuEntry("Abrir la carpeta de DATs", RomIdentifier.datDir(s).absolutePath, Icons.Filled.Folder) {
+                        com.androemu.launcher.ui.components.FolderOpener.open(context, RomIdentifier.datDir(s))
+                    },
                 ), onDismiss = { overlay = null }, subtitle = r.message)
                 is RomIdentifier.Result.Found -> OverlayMenu("¿Renombrar con el nombre oficial?", listOf(
                     MenuEntry("Ahora", g.fileName, enabled = false) {},
