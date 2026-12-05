@@ -72,7 +72,14 @@ class GameLauncher(private val context: Context) {
             }
         }
         val intent = buildIntent(emu, pkg, game, settings, cfgPath)
-        return start(intent, emu.name)
+        val err = start(intent, emu.name)
+        // Si Android rechaza el enlace de almacenamiento (el emulador no tiene permiso sobre ese
+        // documento), se reintenta con el enlace propio de Andro-EMU, que sí podemos compartir.
+        if (err != null && err.startsWith("Android bloqueó") && settings.romUriViaSaf) {
+            val retry = buildIntent(emu, pkg, game, settings.copy(romUriViaSaf = false), cfgPath)
+            if (start(retry, emu.name) == null) return null
+        }
+        return err
     }
 
     private fun start(intent: Intent, what: String): String? = try {
@@ -95,7 +102,7 @@ class GameLauncher(private val context: Context) {
         val vars = mapOf(
             "%ROM%" to file.absolutePath,
             "%ROMURI%" to (providerUri?.toString() ?: Uri.fromFile(file).toString()),
-            "%ROMSAF%" to ((if (settings.romUriViaProvider) null else safUriFor(file)) ?: providerUri?.toString() ?: safUri(file.absolutePath)),
+            "%ROMSAF%" to ((if (settings.romUriViaSaf) safUriFor(file) else null) ?: providerUri?.toString() ?: safUriFor(file) ?: safUri(file.absolutePath)),
             "%ROMFILE%" to Uri.fromFile(file).toString(),
             "%BASENAME%" to file.nameWithoutExtension,
             "%FILENAME%" to file.name,
@@ -120,7 +127,10 @@ class GameLauncher(private val context: Context) {
         spec.boolExtras.forEach { (k, v) -> intent.putExtra(k, v) }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (spec.clearTask) intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        if (spec.grantUri) {
+        // Solo se pueden ceder permisos sobre URIs propias (FileProvider). Ceder permisos sobre un
+        // documento de com.android.externalstorage.documents lanza SecurityException.
+        val dataIsForeign = intent.data?.let { it.scheme == "content" && it.authority != "${context.packageName}.files" } == true
+        if (spec.grantUri && !dataIsForeign) {
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             if (providerUri != null && !spec.chooser) {
                 runCatching { context.grantUriPermission(pkg, providerUri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }

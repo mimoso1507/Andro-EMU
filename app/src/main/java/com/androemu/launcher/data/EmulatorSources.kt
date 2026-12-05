@@ -21,6 +21,7 @@ object EmulatorSources {
         "dolphin" to EmulatorSource("org.dolphinemu.dolphinemu", "https://dolphin-emu.org/download/", "Para la X5 Pro usa la versión de desarrollo más reciente"),
         "dolphin_mmjr" to EmulatorSource(null, "https://dolphin-emu.org/download/", "Fork no oficial; mejor usa Dolphin oficial"),
         "azahar" to EmulatorSource(null, "https://azahar-emu.org/"),
+        "citra" to EmulatorSource(null, null, "Descontinuado; usa Azahar"),
         "citra_mmj" to EmulatorSource(null, null, "Abandonado; usa Azahar"),
         "eden" to EmulatorSource(null, "https://eden-emu.dev/"),
         "cemu" to EmulatorSource(null, "https://github.com/SSimco/Cemu/releases", "Port de Cemu para Android (experimental)"),

@@ -1,3 +1,6 @@
+import java.time.LocalDate
+import java.time.ZoneId
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -13,8 +16,13 @@ android {
         applicationId = "com.androemu.launcher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // En GitHub Actions cada compilación lleva su número (GITHUB_RUN_NUMBER) y la fecha,
+        // para que en Ajustes › Acerca de y en Android se vea qué APK está instalada.
+        val run = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+        val sha = System.getenv("GITHUB_SHA")?.take(7)
+        val fecha = LocalDate.now(ZoneId.of("America/Costa_Rica")).toString()
+        versionCode = run ?: 1
+        versionName = if (run != null) "0.2.$run ($fecha${sha?.let { " · $it" } ?: ""})" else "0.2.0-local"
     }
 
     buildTypes {
