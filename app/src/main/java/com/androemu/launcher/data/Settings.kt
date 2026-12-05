@@ -166,8 +166,11 @@ data class AppSettings(
     val useRetroArch: Boolean = true,
     /** Consolas que RetroArch puede emular (siempre detrás de los emuladores sueltos). */
     val retroarchSystems: Set<String> = setOf("nes", "snes"),
-    /** Pasar los juegos a los emuladores sueltos con el enlace de Andro-EMU en vez del documento SAF de Android. */
-    val romUriViaProvider: Boolean = false,
+    /**
+     * Pasar los juegos con el documento SAF de Android (com.android.externalstorage.documents) en vez
+     * del enlace de Andro-EMU. Apagado por defecto: en la X5 Pro los discos USB no se resuelven por SAF.
+     */
+    val romUriViaSaf: Boolean = false,
     val raBaseConfig: String = "/storage/emulated/0/Android/data/%RAPKG%/files/retroarch.cfg",
     val raGlobal: RaProfile = RaProfile(),
     val raSystems: Map<String, RaProfile> = emptyMap(),

@@ -371,9 +371,9 @@ private fun emulatorsPage(c: PageCtx): List<SettingItem> = with(c) {
             }
         }
         add(SettingItem.Toggle(
-            "Abrir juegos con el enlace de Andro-EMU", s.romUriViaProvider,
-            "Actívalo si un emulador dice que el archivo no existe (p. ej. Dolphin o DuckStation con discos USB/SATA). No hace falta dar acceso a la carpeta dentro del emulador.",
-        ) { v -> set { it.copy(romUriViaProvider = v) } })
+            "Usar el enlace de almacenamiento de Android (avanzado)", s.romUriViaSaf,
+            "Déjalo apagado. Por defecto Andro-EMU pasa los juegos con su propio enlace, que funciona con discos USB/SATA. Actívalo solo si un emulador no abre los juegos así.",
+        ) { v -> set { it.copy(romUriViaSaf = v) } })
         add(SettingItem.Header("RetroArch"))
         add(SettingItem.Choice("Paquete de RetroArch", s.retroarchPackage, BuiltInEmulators.retroarchPackages.map { it to it }) { v -> set { it.copy(retroarchPackage = v) } })
         add(SettingItem.Toggle("Confirmar antes de lanzar", s.confirmLaunch) { v -> set { it.copy(confirmLaunch = v) } })

@@ -75,8 +75,8 @@ class GameLauncher(private val context: Context) {
         val err = start(intent, emu.name)
         // Si Android rechaza el enlace de almacenamiento (el emulador no tiene permiso sobre ese
         // documento), se reintenta con el enlace propio de Andro-EMU, que sí podemos compartir.
-        if (err != null && err.startsWith("Android bloqueó") && !settings.romUriViaProvider) {
-            val retry = buildIntent(emu, pkg, game, settings.copy(romUriViaProvider = true), cfgPath)
+        if (err != null && err.startsWith("Android bloqueó") && settings.romUriViaSaf) {
+            val retry = buildIntent(emu, pkg, game, settings.copy(romUriViaSaf = false), cfgPath)
             if (start(retry, emu.name) == null) return null
         }
         return err
@@ -102,7 +102,7 @@ class GameLauncher(private val context: Context) {
         val vars = mapOf(
             "%ROM%" to file.absolutePath,
             "%ROMURI%" to (providerUri?.toString() ?: Uri.fromFile(file).toString()),
-            "%ROMSAF%" to ((if (settings.romUriViaProvider) null else safUriFor(file)) ?: providerUri?.toString() ?: safUri(file.absolutePath)),
+            "%ROMSAF%" to ((if (settings.romUriViaSaf) safUriFor(file) else null) ?: providerUri?.toString() ?: safUriFor(file) ?: safUri(file.absolutePath)),
             "%ROMFILE%" to Uri.fromFile(file).toString(),
             "%BASENAME%" to file.nameWithoutExtension,
             "%FILENAME%" to file.name,
