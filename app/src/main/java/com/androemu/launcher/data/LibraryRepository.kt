@@ -176,6 +176,45 @@ class LibraryRepository(
         _state.value.games.forEach { (sys, list) -> if (list.any { it.id in ids }) persist(sys, list) }
     }
 
+    /**
+     * Renombra el archivo de UN juego (identificado por su huella) y conserva todo lo suyo:
+     * favoritos, partidas jugadas, metadatos, colecciones y medios (que también se renombran
+     * si llevaban el nombre del ROM). Devuelve null si todo fue bien, o el error.
+     */
+    fun renameRomFile(id: String, target: File, officialName: String): String? {
+        val game = _state.value.findGame(id) ?: return "El juego ya no está en la biblioteca."
+        val src = File(game.path)
+        if (!src.isFile) return "No encuentro el archivo original."
+        if (target.exists()) return "Ya existe un archivo llamado ${target.name} en esa carpeta."
+        if (!src.renameTo(target)) return "Android no dejó renombrar el archivo (¿unidad de solo lectura o sin permiso de archivos?)."
+        val oldBase = src.nameWithoutExtension
+        val newBase = target.nameWithoutExtension
+        val newMedia = game.media.mapValues { (_, path) ->
+            val f = File(path)
+            if (f.isFile && f.nameWithoutExtension == oldBase) {
+                val nf = File(f.parentFile, "$newBase.${f.extension}")
+                if (!nf.exists() && f.renameTo(nf)) nf.absolutePath else path
+            } else path
+        }
+        val newId = target.absolutePath
+        val keepName = game.scraped || "name" in game.lockedFields
+        _state.update { st ->
+            st.copy(games = st.games.mapValues { (_, list) ->
+                list.map {
+                    if (it.id != id) it else it.copy(
+                        id = newId, path = newId, fileName = target.name, media = newMedia,
+                        name = if (keepName) it.name else RomScanner.cleanName(officialName),
+                    )
+                }.sortedBy { it.sortName }
+            })
+        }
+        persist(game.systemId, _state.value.games[game.systemId].orEmpty())
+        if (_state.value.collections.any { id in it.gameIds }) {
+            saveCollections(_state.value.collections.map { c -> c.copy(gameIds = c.gameIds.map { g -> if (g == id) newId else g }) })
+        }
+        return null
+    }
+
     fun markPlayed(id: String) = updateGame(id) { it.copy(playCount = it.playCount + 1, lastPlayed = System.currentTimeMillis()) }
 
     fun toggleFavorite(id: String) = updateGame(id) { it.copy(favorite = !it.favorite) }

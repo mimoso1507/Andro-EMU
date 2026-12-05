@@ -129,6 +129,10 @@ import com.androemu.launcher.ui.theme.LocalLook
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
+import com.androemu.launcher.ActivityEvents
+import com.androemu.launcher.scrape.RomIdentifier
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 
 private sealed interface Overlay {
     data object Options : Overlay
@@ -141,6 +145,8 @@ private sealed interface Overlay {
     data class Confirm(val game: Game) : Overlay
     data class Info(val game: Game) : Overlay
     data class Netplay(val game: Game) : Overlay
+    data class GameMenu(val game: Game) : Overlay
+    data class Identify(val game: Game) : Overlay
 }
 
 @Composable
@@ -210,6 +216,18 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
         }
     }
 
+    // Mantener Aceptar (A / X de PlayStation) sobre un juego abre su submenú individual.
+    val longAcceptOn = overlay == null && launching == null && games.isNotEmpty()
+    DisposableEffect(longAcceptOn) {
+        ActivityEvents.longAcceptEnabled = longAcceptOn
+        onDispose { ActivityEvents.longAcceptEnabled = false }
+    }
+    val currentNow by rememberUpdatedState(current)
+    LaunchedEffect(Unit) {
+        ActivityEvents.longAccept.collect { if (overlay == null) currentNow?.let { overlay = Overlay.GameMenu(it) } }
+    }
+    fun openGameMenu() { games.getOrNull(selected)?.let { overlay = Overlay.GameMenu(it) } }
+
     OnInputAction(enabled = overlay == null && launching == null) { a ->
         when (a) {
             InputAction.MENU -> nav.navigate(Routes.settings("root"))
@@ -265,11 +283,11 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                         if (filter.active) Text("Pulsa Atrás para quitar el filtro", color = p.textDim)
                     }
                 } else when (view) {
-                    GameViewStyle.DETAILED -> DetailedView(games, selected, focusers, listState, { selected = it }, ::requestLaunch) { overlay = Overlay.Options }
-                    GameViewStyle.COMPACT -> CompactView(games, focusers, listState, { selected = it }, ::requestLaunch) { overlay = Overlay.Options }
-                    GameViewStyle.GRID -> GridView(games, focusers, gridState, { selected = it }, ::requestLaunch) { overlay = Overlay.Options }
-                    GameViewStyle.BIG_COVER -> BigCoverView(games, selected, focusers, listState, { selected = it }, ::requestLaunch) { overlay = Overlay.Options }
-                    GameViewStyle.CAROUSEL_V -> VerticalCarouselView(games, selected, focusers, listState, { selected = it }, ::requestLaunch) { overlay = Overlay.Options }
+                    GameViewStyle.DETAILED -> DetailedView(games, selected, focusers, listState, { selected = it }, ::requestLaunch) { openGameMenu() }
+                    GameViewStyle.COMPACT -> CompactView(games, focusers, listState, { selected = it }, ::requestLaunch) { openGameMenu() }
+                    GameViewStyle.GRID -> GridView(games, focusers, gridState, { selected = it }, ::requestLaunch) { openGameMenu() }
+                    GameViewStyle.BIG_COVER -> BigCoverView(games, selected, focusers, listState, { selected = it }, ::requestLaunch) { openGameMenu() }
+                    GameViewStyle.CAROUSEL_V -> VerticalCarouselView(games, selected, focusers, listState, { selected = it }, ::requestLaunch) { openGameMenu() }
                 }
                 if (s.showScrollLetter && current != null && games.size > 30) {
                     Text(
@@ -279,7 +297,7 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
                     )
                 }
             }
-            HelpBar(listOf("A" to "Jugar", "B" to "Atrás", "Y" to "Favorito", "X" to "Buscar", "SELECT" to "Opciones", "L/R" to "Página", "L2/R2" to if (s.l2r2SwitchSystem) "Consola" else "Letra"))
+            HelpBar(listOf("A" to "Jugar", "Mantener A" to "Menú del juego", "B" to "Atrás", "Y" to "Favorito", "X" to "Buscar", "SELECT" to "Opciones", "L/R" to "Página", "L2/R2" to if (s.l2r2SwitchSystem) "Consola" else "Letra"))
         }
     }
 
@@ -404,6 +422,68 @@ fun GamesScreen(nav: NavHostController, systemId: String) {
             MenuEntry("Cancelar") { overlay = null },
         ), onDismiss = { overlay = null })
         is Overlay.Info -> InfoOverlay(o.game, system, onDismiss = { overlay = null })
+        is Overlay.GameMenu -> {
+            val g = o.game
+            val inKid = s.uiMode != UiMode.FULL
+            val entries = buildList {
+                add(MenuEntry("Jugar", icon = Icons.Filled.PlayArrow) { overlay = null; requestLaunch(g) })
+                if (!inKid) {
+                    add(MenuEntry("Scrapear este juego", "Busca carátula, vídeo y datos", Icons.Filled.CloudDownload) {
+                        overlay = null; app.scraper.start(listOf(g)); Toast.makeText(context, "Buscando datos de ${g.name}…", Toast.LENGTH_SHORT).show()
+                    })
+                    if (!g.isAndroidApp) add(MenuEntry("Identificar y renombrar", "Solo este juego, por su huella", Icons.Filled.Search) { overlay = Overlay.Identify(g) })
+                    add(MenuEntry("Elegir carátula desde archivo", icon = Icons.Filled.Image) { overlay = null; pickCover.launch("image/*") })
+                    add(MenuEntry("Elegir otros medios desde archivo", "Vídeo, captura, logo, fondo…", Icons.Filled.Image) { overlay = null; nav.navigate(Routes.edit(g.id)) })
+                    add(MenuEntry("Editar metadatos", icon = Icons.Filled.Edit) { overlay = null; nav.navigate(Routes.edit(g.id)) })
+                }
+                add(MenuEntry(if (g.favorite) "Quitar de favoritos" else "Añadir a favoritos", icon = if (g.favorite) Icons.Filled.StarBorder else Icons.Filled.Star) {
+                    app.library.toggleFavorite(g.id); overlay = null
+                })
+                add(MenuEntry("Información del juego", icon = Icons.Filled.Info) { overlay = Overlay.Info(g) })
+                add(MenuEntry("Más opciones…", icon = Icons.Filled.Tune) { overlay = Overlay.Options })
+            }
+            OverlayMenu(g.name, entries, onDismiss = { overlay = null }, subtitle = g.fileName)
+        }
+        is Overlay.Identify -> {
+            val g = o.game
+            var status by remember(o) { mutableStateOf("Preparando…") }
+            var result by remember(o) { mutableStateOf<RomIdentifier.Result?>(null) }
+            var renaming by remember(o) { mutableStateOf(false) }
+            LaunchedEffect(o) {
+                result = withContext(Dispatchers.IO) {
+                    runCatching { RomIdentifier.identify(g, lib.system(g.systemId), s) { msg -> status = msg } }
+                        .getOrElse { e -> if (e is kotlinx.coroutines.CancellationException) throw e else RomIdentifier.Result.NotFound("Error al leer el archivo: ${e.message}") }
+                }
+            }
+            when (val r = result) {
+                null -> OverlayMenu("Identificando…", listOf(
+                    MenuEntry(status, enabled = false) {},
+                    MenuEntry("Cancelar") { overlay = null },
+                ), onDismiss = { overlay = null }, subtitle = g.fileName)
+                is RomIdentifier.Result.AlreadyOk -> OverlayMenu("El nombre ya es el oficial", listOf(
+                    MenuEntry("Nombre", g.fileName, enabled = false) {},
+                    MenuEntry("Encontrado en", r.match.source, enabled = false) {},
+                    MenuEntry("Aceptar") { overlay = null },
+                ), onDismiss = { overlay = null })
+                is RomIdentifier.Result.NotFound -> OverlayMenu("No se pudo identificar", listOf(
+                    MenuEntry("Aceptar") { overlay = null },
+                ), onDismiss = { overlay = null }, subtitle = r.message)
+                is RomIdentifier.Result.Found -> OverlayMenu("¿Renombrar con el nombre oficial?", listOf(
+                    MenuEntry("Ahora", g.fileName, enabled = false) {},
+                    MenuEntry("Nuevo", r.newFile.name, enabled = false) {},
+                    MenuEntry("Encontrado en", r.match.source, enabled = false) {},
+                    MenuEntry(if (renaming) "Renombrando…" else "Renombrar ahora", icon = Icons.Filled.Edit, enabled = !renaming) {
+                        renaming = true
+                        scope.launch {
+                            val err = withContext(Dispatchers.IO) { app.library.renameRomFile(g.id, r.newFile, r.match.officialName) }
+                            overlay = null
+                            Toast.makeText(context, err ?: "Renombrado: ${r.newFile.name}", Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    MenuEntry("Cancelar") { overlay = null },
+                ), onDismiss = { overlay = null }, subtitle = "Se conservan favoritos, partidas, colecciones y medios.")
+            }
+        }
         is Overlay.Netplay -> {
             val ips = remember { NetplayHost.localIps() }
             val system = lib.system(o.game.systemId) ?: system
