@@ -1,3 +1,6 @@
+import java.time.LocalDate
+import java.time.ZoneId
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -17,7 +20,7 @@ android {
         // para que en Ajustes › Acerca de y en Android se vea qué APK está instalada.
         val run = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
         val sha = System.getenv("GITHUB_SHA")?.take(7)
-        val fecha = java.time.LocalDate.now(java.time.ZoneId.of("America/Costa_Rica")).toString()
+        val fecha = LocalDate.now(ZoneId.of("America/Costa_Rica")).toString()
         versionCode = run ?: 1
         versionName = if (run != null) "0.2.$run ($fecha${sha?.let { " · $it" } ?: ""})" else "0.2.0-local"
     }
