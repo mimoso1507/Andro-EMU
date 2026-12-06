@@ -56,6 +56,7 @@ object Routes {
     fun scraper(systemId: String) = "scraper?system=${Uri.encode(systemId)}"
     const val CONTROLLER = "controller"
     const val BLUETOOTH = "bluetooth"
+    const val MANUAL = "manual"
     fun edit(gameId: String) = "edit/${Uri.encode(gameId)}"
 }
 
@@ -151,6 +152,7 @@ private fun AppNavHost(nav: NavHostController) {
         composable(Routes.CONTROLLER) { ControllerScreen(nav) }
         composable("remapWizard/{player}") { e -> RemapWizardScreen(nav, e.arguments?.getString("player")?.toIntOrNull() ?: 1) }
         composable(Routes.BLUETOOTH) { BluetoothScreen(nav) }
+        composable(Routes.MANUAL) { com.androemu.launcher.ui.screens.ManualScreen(nav) }
         composable("edit/{id}") { e -> GameEditScreen(nav, Uri.decode(e.arguments?.getString("id") ?: "")) }
     }
 }

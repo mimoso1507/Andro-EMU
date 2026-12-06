@@ -8,6 +8,16 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+// El manual (tools/andro-emu-manual.html) va dentro de la APK como assets/manual.html,
+// así se abre sin internet desde Ajustes › Acerca de.
+val manualAssets = layout.buildDirectory.dir("generated/manual-assets")
+val copyManual by tasks.registering(Copy::class) {
+    from(rootProject.file("tools/andro-emu-manual.html"))
+    into(manualAssets)
+    rename { "manual.html" }
+}
+tasks.named("preBuild") { dependsOn(copyManual) }
+
 android {
     namespace = "com.androemu.launcher"
     compileSdk = 35
@@ -59,6 +69,7 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    sourceSets["main"].assets.srcDir(manualAssets.get().asFile)
     buildFeatures {
         compose = true
     }
