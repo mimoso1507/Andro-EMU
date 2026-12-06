@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de Andro-EMU</title>
+<style>
+:root{--bg:#0e1020;--panel:#171a30;--panel2:#1f2342;--line:#2c315a;--text:#eceefe;--dim:#a3a8cf;--acc:#7c5cff;--acc2:#2fd1c5;--warn:#ffb347;--ok:#3ddc84;--bad:#ff6b6b;--code:#0a0c18}
+:root[data-theme="light"]{--bg:#f6f4ee;--panel:#ffffff;--panel2:#efeaf9;--line:#d9d3ea;--text:#1b1d2e;--dim:#5a5f7a;--acc:#5a3ff0;--acc2:#0f9c92;--warn:#b86b00;--ok:#1d8a4c;--bad:#c62f2f;--code:#f1eef8}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f6f4ee;--panel:#ffffff;--panel2:#efeaf9;--line:#d9d3ea;--text:#1b1d2e;--dim:#5a5f7a;--acc:#5a3ff0;--acc2:#0f9c92;--warn:#b86b00;--ok:#1d8a4c;--bad:#c62f2f;--code:#f1eef8}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc2)}
+.wrap{display:grid;grid-template-columns:300px 1fr;max-width:1300px;margin:0 auto}
+nav.side{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 16px;border-right:1px solid var(--line);background:var(--panel)}
+nav.side h2{font-size:15px;margin:0 0 10px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+nav.side ol{margin:0;padding-left:20px;font-size:14px}
+nav.side li{margin:3px 0}
+nav.side a{color:var(--text);text-decoration:none}
+nav.side a:hover{color:var(--acc2)}
+main{padding:24px 40px 80px;min-width:0}
+header.hero{padding:28px;border-radius:18px;background:linear-gradient(135deg,var(--acc),#2a1a7a 60%,#0e1020);color:#fff;margin-bottom:28px}
+header.hero h1{margin:0 0 6px;font-size:34px}
+header.hero p{margin:4px 0;opacity:.9}
+h2.sec{margin-top:56px;padding-top:12px;border-top:2px solid var(--line);font-size:26px}
+h2.sec .n{color:var(--acc);margin-right:8px}
+h3{margin-top:28px;font-size:19px}
+.top{float:right;font-size:13px;font-weight:normal}
+.note,.tip,.warn{border-radius:12px;padding:12px 16px;margin:14px 0;border-left:5px solid}
+.note{background:var(--panel2);border-color:var(--acc)}
+.tip{background:color-mix(in srgb,var(--ok) 12%,var(--panel));border-color:var(--ok)}
+.warn{background:color-mix(in srgb,var(--warn) 14%,var(--panel));border-color:var(--warn)}
+code,kbd{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+code{background:var(--code);padding:1px 6px;border-radius:5px;border:1px solid var(--line);word-break:break-all}
+kbd{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border-radius:6px;border:1px solid var(--line);border-bottom-width:3px;background:var(--panel2)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto;font-size:14px;line-height:1.45}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+.path{font-weight:600;color:var(--acc2)}
+.toc-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:18px 0}
+.toc-main a{display:block;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.toc-main a b{color:var(--acc)}
+.toc-main a span{display:block;font-size:13px;color:var(--dim)}
+/* ---------- pantallas de ejemplo ---------- */
+figure.shot{margin:18px 0}
+figure.shot figcaption{font-size:13px;color:var(--dim);margin-top:6px}
+.tv{position:relative;aspect-ratio:16/9;max-width:760px;border-radius:14px;overflow:hidden;border:6px solid #05060c;box-shadow:0 8px 30px #0008;background:linear-gradient(160deg,#141633,#0b0c1d);color:#eef;font-size:clamp(9px,1.6vw,14px);font-family:system-ui,sans-serif}
+.tv .bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:2.2% 3%;font-size:.95em;opacity:.9}
+.tv .help{position:absolute;left:0;right:0;bottom:0;display:flex;gap:2.2%;flex-wrap:wrap;padding:1.6% 3%;background:#0009;font-size:.8em}
+.tv .help b{display:inline-block;background:#fff2;border-radius:4px;padding:0 4px;margin-right:3px}
+.car{position:absolute;top:22%;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:3%}
+.car .it{width:15%;aspect-ratio:1;border-radius:14%;background:#fff1;display:flex;align-items:center;justify-content:center;font-weight:700;opacity:.55}
+.car .it.on{width:24%;opacity:1;outline:3px solid #fff;box-shadow:0 0 0 6px #7c5cff88}
+.tv .title{position:absolute;top:66%;left:0;right:0;text-align:center;font-size:1.6em;font-weight:800}
+.tv .sub{position:absolute;top:76%;left:0;right:0;text-align:center;opacity:.75}
+.gl{position:absolute;top:12%;left:3%;width:46%;bottom:12%;display:flex;flex-direction:column;gap:1.4%}
+.gl div{padding:1.1% 2.5%;border-radius:6px;background:#ffffff0d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl div.on{background:#7c5cff;font-weight:700}
+.det{position:absolute;top:12%;right:3%;width:46%;bottom:12%}
+.det .cover{width:42%;aspect-ratio:3/4;border-radius:8px;background:linear-gradient(135deg,#d6403a,#6e5bd8);display:flex;align-items:flex-end;padding:3%;font-weight:800}
+.det .info{position:absolute;left:47%;top:0;right:0;font-size:.9em;line-height:1.5}
+.det .desc{position:absolute;left:0;right:0;bottom:0;font-size:.82em;opacity:.8}
+.ov{position:absolute;inset:0;background:#000a;display:flex;align-items:center;justify-content:center}
+.menu{width:52%;background:#1a1c33;border-radius:12px;border:1px solid #fff2;padding:2.5%}
+.menu h4{margin:0 0 1%;font-size:1.15em}
+.menu .s{opacity:.65;font-size:.82em;margin-bottom:2%}
+.menu div.e{display:flex;justify-content:space-between;padding:1.2% 2.5%;border-radius:6px}
+.menu div.e.on{background:#7c5cff}
+.menu div.e i{font-style:normal;opacity:.75}
+.set{position:absolute;top:12%;left:6%;right:6%;bottom:12%;display:flex;flex-direction:column;gap:1.2%}
+.set .h{opacity:.6;font-size:.8em;text-transform:uppercase;letter-spacing:.08em;margin-top:1%}
+.set .r{display:flex;justify-content:space-between;padding:1.1% 2.2%;border-radius:6px;background:#ffffff0b}
+.set .r.on{background:#7c5cff}
+.set .r i{font-style:normal;opacity:.8}
+.grid{position:absolute;top:13%;left:4%;right:4%;bottom:13%;display:grid;grid-template-columns:repeat(6,1fr);gap:2%}
+.grid div{border-radius:6px;background:linear-gradient(135deg,#334,#556)}
+.grid div.on{outline:3px solid #fff;transform:scale(1.06)}
+.pad{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}nav.side{display:none}main{padding:16px}header.hero{padding:20px}header.hero h1{font-size:26px}}
+.themebtn{position:fixed;right:14px;bottom:14px;z-index:5;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
+@media print{.themebtn{display:none}}
+@media print{nav.side{display:none}.wrap{display:block}main{padding:0}h2.sec{break-before:page}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="side" id="indice-lateral">
+<h2>Índice</h2>
+<p style="margin:0 0 8px;font-size:14px"><a href="#inicio">⌂ Inicio e índice principal</a></p>
+<ol>
+<li><a href="#que-es">Qué es Andro-EMU</a></li>
+<li><a href="#instalar">Instalar y actualizar</a></li>
+<li><a href="#primeros-pasos">Primeros pasos</a></li>
+<li><a href="#carpetas">Carpetas de ROMs y discos externos</a></li>
+<li><a href="#botones">Botones y cómo moverse</a></li>
+<li><a href="#sistemas">Pantalla de sistemas</a></li>
+<li><a href="#juegos">Lista de juegos</a></li>
+<li><a href="#menu-juego">Menú del juego (mantener A)</a></li>
+<li><a href="#opciones">Menú Opciones (SELECT)</a></li>
+<li><a href="#colecciones">Favoritos y colecciones</a></li>
+<li><a href="#scraper">Scraper (carátulas y datos)</a></li>
+<li><a href="#medios">Medios propios (imágenes y vídeos)</a></li>
+<li><a href="#renombrar">Identificar y renombrar juegos</a></li>
+<li><a href="#emuladores">Emuladores</a></li>
+<li><a href="#instalar-emus">Instalar emuladores</a></li>
+<li><a href="#por-consola">Ajustes por consola y RetroArch</a></li>
+<li><a href="#mandos">Mandos y Bluetooth</a></li>
+<li><a href="#hotkeys">Teclas rápidas (hotkeys)</a></li>
+<li><a href="#netplay">Netplay (jugar en red)</a></li>
+<li><a href="#bios">Comprobar BIOS</a></li>
+<li><a href="#temas">Temas y aspecto</a></li>
+<li><a href="#interfaz">Interfaz</a></li>
+<li><a href="#biblioteca">Biblioteca y carpetas (ajustes)</a></li>
+<li><a href="#apps">Apps y juegos Android</a></li>
+<li><a href="#otros-ajustes">Sonido, salvapantallas, control parental…</a></li>
+<li><a href="#mapa-ajustes">Mapa completo de Ajustes</a></li>
+<li><a href="#lista-sistemas">Sistemas y emuladores reconocidos</a></li>
+<li><a href="#x5pro">Consejos para la X5 Pro</a></li>
+<li><a href="#faq">Preguntas frecuentes</a></li>
+<li><a href="#errores">Mensajes de error y soluciones</a></li>
+<li><a href="#glosario">Glosario</a></li>
+</ol>
+</nav>
+<main>
+<section id="inicio">
+<header class="hero">
+<h1>Manual de Andro-EMU</h1>
+<p>Todo lo que hace la app, cada ajuste explicado, y preguntas frecuentes.</p>
+<p style="font-size:14px">Escrito para la versión 0.2.95 o posterior (diciembre de 2026) y para la caja X5 Pro con Android 12. Las pantallas de este manual son <b>dibujos de ejemplo</b> hechos a partir de la app: los colores y textos pueden variar según tu tema.</p>
+</header>
+
+<h2 style="margin-top:0">Índice principal</h2>
+<div class="toc-main">
+<a href="#que-es"><b>1.</b> Qué es Andro-EMU<span>Qué hace y qué no hace</span></a>
+<a href="#instalar"><b>2.</b> Instalar y actualizar<span>APK, firma fija, ver la versión</span></a>
+<a href="#primeros-pasos"><b>3.</b> Primeros pasos<span>De cero a jugar en 10 minutos</span></a>
+<a href="#carpetas"><b>4.</b> Carpetas y discos externos<span>Dónde van los ROMs y cómo se llaman las carpetas</span></a>
+<a href="#botones"><b>5.</b> Botones<span>A, B, X, Y, L1/R1, L2/R2, mantener A</span></a>
+<a href="#sistemas"><b>6.</b> Pantalla de sistemas<span>Carruseles, sistemas visibles</span></a>
+<a href="#juegos"><b>7.</b> Lista de juegos<span>Vistas, buscar, ordenar, filtrar</span></a>
+<a href="#menu-juego"><b>8.</b> Menú del juego<span>Scrapear, renombrar, medios, editar</span></a>
+<a href="#opciones"><b>9.</b> Menú Opciones<span>Todo lo del botón SELECT</span></a>
+<a href="#colecciones"><b>10.</b> Favoritos y colecciones<span>Automáticas y propias</span></a>
+<a href="#scraper"><b>11.</b> Scraper<span>ScreenScraper, SteamGridDB, IGDB, TheGamesDB</span></a>
+<a href="#medios"><b>12.</b> Medios propios<span>Pegar carpetas de imágenes y vídeos</span></a>
+<a href="#renombrar"><b>13.</b> Identificar y renombrar<span>Nombres oficiales con los DAT</span></a>
+<a href="#emuladores"><b>14.</b> Emuladores<span>Cuál abre cada consola</span></a>
+<a href="#instalar-emus"><b>15.</b> Instalar emuladores<span>Enlaces oficiales y ajustes automáticos</span></a>
+<a href="#por-consola"><b>16.</b> Ajustes por consola<span>Mando, pantalla, resolución, RetroArch</span></a>
+<a href="#mandos"><b>17.</b> Mandos<span>Bluetooth, jugadores, remapeo, asistente</span></a>
+<a href="#hotkeys"><b>18.</b> Hotkeys<span>Salir, guardar, cargar…</span></a>
+<a href="#netplay"><b>19.</b> Netplay<span>BOX anfitrión, laptops y celular</span></a>
+<a href="#bios"><b>20.</b> BIOS<span>Qué falta y si es la correcta</span></a>
+<a href="#temas"><b>21.</b> Temas<span>Instalar, editar, crear los tuyos</span></a>
+<a href="#interfaz"><b>22.</b> Interfaz<span>Animaciones, reloj, ordenación</span></a>
+<a href="#biblioteca"><b>23.</b> Biblioteca<span>Escaneo y mantenimiento</span></a>
+<a href="#apps"><b>24.</b> Apps Android<span>Juegos de Android como sistema</span></a>
+<a href="#otros-ajustes"><b>25.</b> Otros ajustes<span>Sonido, salvapantallas, PIN, copias</span></a>
+<a href="#mapa-ajustes"><b>26.</b> Mapa de Ajustes<span>Dónde está cada opción</span></a>
+<a href="#lista-sistemas"><b>27.</b> Sistemas reconocidos<span>Carpetas, extensiones, emuladores</span></a>
+<a href="#x5pro"><b>28.</b> Consejos X5 Pro<span>Rendimiento y ajustes recomendados</span></a>
+<a href="#faq"><b>29.</b> Preguntas frecuentes<span>Las dudas de siempre</span></a>
+<a href="#errores"><b>30.</b> Errores y soluciones<span>Qué significa cada mensaje</span></a>
+<a href="#glosario"><b>31.</b> Glosario<span>ROM, DAT, hash, SAF, core…</span></a>
+</div>
+</section>
+
+<!-- ===================================================== 1 -->
+<section id="que-es">
+<h2 class="sec"><span class="n">1.</span>Qué es Andro-EMU <a class="top" href="#inicio">↑ índice</a></h2>
+<p>Andro-EMU es un <b>frontend</b>: una pantalla de inicio para la tele que muestra todas tus consolas y juegos con carátulas, vídeos y descripciones, y que abre cada juego en el emulador correcto con un solo botón. Funciona con mando, sin tocar la pantalla, y está pensado para la caja <b>X5 Pro</b> (RK3588S, Android 12), aunque sirve en cualquier Android 8 o superior, incluido el celular.</p>
+<h3>Lo que hace</h3>
+<ul>
+<li>Encuentra solo tus juegos en la memoria interna, en tarjetas SD, pendrives y discos USB o SATA.</li>
+<li>Los ordena por consola en un carrusel, con vista de lista, cuadrícula o carrusel de carátulas.</li>
+<li>Abre cada juego en el emulador independiente de esa consola (DuckStation, NetherSX2, Dolphin, PPSSPP, Eden, Azahar, aPS3e, Cemu, Winlator…). RetroArch solo se usa para NES y SNES, y solo si tú lo dejas.</li>
+<li>Descarga carátulas, vídeos, logos y descripciones (scraper), o usa las imágenes y vídeos que tú ya tengas.</li>
+<li>Identifica un juego por su huella y le pone el nombre oficial.</li>
+<li>Favoritos, colecciones, búsqueda, filtros, temas, control parental, salvapantallas, Netplay y comprobación de BIOS.</li>
+</ul>
+<h3>Lo que no hace (a propósito)</h3>
+<ul>
+<li><b>No trae ni descarga ROMs.</b> Usa copias de tus propios juegos.</li>
+<li><b>No trae ni descarga BIOS.</b> Solo comprueba que las que tú copiaste sean correctas.</li>
+<li><b>No trae emuladores dentro.</b> Te da el enlace oficial (Google Play o la web del autor) y tú confirmas la instalación.</li>
+<li>No cambia ajustes dentro de otros emuladores (Android no lo permite), salvo PPSSPP. Para Dolphin hay un archivo para importar en un paso.</li>
+</ul>
+</section>
+
+<!-- ===================================================== 2 -->
+<section id="instalar">
+<h2 class="sec"><span class="n">2.</span>Instalar y actualizar <a class="top" href="#inicio">↑ índice</a></h2>
+<h3>Dónde se descarga</h3>
+<table>
+<tr><th>Qué</th><th>Enlace</th></tr>
+<tr><td>La app (APK, recomendada)</td><td><a href="https://github.com/mimoso1507/Andro-EMU/releases/download/apk-main/Andro-EMU-release.apk">Andro-EMU-release.apk</a></td></tr>
+<tr><td>Todo junto (APK, configuraciones, guías, este manual)</td><td><a href="https://github.com/mimoso1507/Andro-EMU/releases/download/apk-main/Andro-EMU-todo.zip">Andro-EMU-todo.zip</a></td></tr>
+<tr><td>Página con todos los archivos</td><td><a href="https://github.com/mimoso1507/Andro-EMU/releases/tag/apk-main">Releases › apk-main</a></td></tr>
+</table>
+<p>Hay dos APK: <b>release</b> (la normal, más ligera) y <b>debug</b> (solo para buscar fallos). Instala siempre la release.</p>
+<h3>Instalar por primera vez</h3>
+<ol>
+<li>Descarga <code>Andro-EMU-release.apk</code> con el navegador de la caja (o pásala por USB).</li>
+<li>Ábrela. Android pedirá permiso para "instalar apps desconocidas" desde ese navegador o gestor de archivos: actívalo y vuelve atrás.</li>
+<li>Abre Andro-EMU. La primera vez pide <b>acceso a todos los archivos</b>: concédelo, porque sin él no puede leer los juegos del disco.</li>
+<li>Opcional: <span class="path">Ajustes › Sistema Android › Usar Andro-EMU como pantalla de inicio</span> para que la caja arranque directamente en Andro-EMU.</li>
+</ol>
+<h3>Actualizar sin desinstalar</h3>
+<p>Desde la versión <b>0.2.95</b> todas las APK salen firmadas con la misma clave. Para actualizar, solo descarga la nueva e instálala encima: se conservan juegos, favoritos, ajustes y medios.</p>
+<div class="warn"><b>Una sola vez:</b> si vienes de una versión anterior a la 0.2.95, Android dirá "La app no se instaló" o "conflicto con un paquete existente". Desinstala Andro-EMU una última vez e instala la nueva. Antes, si quieres, haz <span class="path">Ajustes › Copia de seguridad › Exportar ajustes</span> y luego importa.</div>
+<h3>Saber qué versión tienes</h3>
+<p><span class="path">Ajustes › Acerca de › Versión</span> muestra algo como <code>0.2.95 (2026-12-05 · 087ef6f)</code>: número de compilación, fecha y código del cambio. Si dice <code>0.1.0</code>, tienes una APK muy vieja.</p>
+<div class="tip">El navegador de la caja a veces abre una descarga vieja llamada <code>Andro-EMU-release (1).apk</code>. Borra las APK antiguas de la carpeta <b>Descargas</b> antes de bajar la nueva.</div>
+</section>
+
+<!-- ===================================================== 3 -->
+<section id="primeros-pasos">
+<h2 class="sec"><span class="n">3.</span>Primeros pasos <a class="top" href="#inicio">↑ índice</a></h2>
+<ol>
+<li><b>Pon los juegos en carpetas por consola</b>, por ejemplo <code>ROMS/psx</code>, <code>ROMS/ps2</code>, <code>ROMS/snes</code> (ver <a href="#carpetas">capítulo 4</a>). Con un disco externo no hay que configurar nada: se detecta solo.</li>
+<li><b>Abre Andro-EMU</b>. Escanea al iniciar y muestra las consolas que tienen juegos.</li>
+<li><b>Instala los emuladores que faltan</b>: <span class="path">Ajustes › Instalar emuladores</span>. Cada consola dice si ya tiene emulador (✓) o qué falta.</li>
+<li><b>Copia tus BIOS</b> (PS1, PS2…) y compruébalas en <span class="path">Ajustes › Comprobar BIOS</span>.</li>
+<li><b>Abre cada emulador una vez</b> y deja que termine su configuración inicial (algunos piden la carpeta de juegos o la BIOS).</li>
+<li><b>Descarga carátulas</b>: <span class="path">Ajustes › Scraper</span> (ver <a href="#scraper">capítulo 11</a>), o pega tus propias carpetas de imágenes y vídeos (ver <a href="#medios">capítulo 12</a>).</li>
+<li><b>Juega</b>: elige consola con <kbd>A</kbd>, elige juego con <kbd>A</kbd>.</li>
+</ol>
+</section>
+
+<!-- ===================================================== 4 -->
+<section id="carpetas">
+<h2 class="sec"><span class="n">4.</span>Carpetas de ROMs y discos externos <a class="top" href="#inicio">↑ índice</a></h2>
+<h3>Estructura</h3>
+<pre>Disco USB (o memoria interna)
+└── ROMS/                 ← también vale ROMs, roms, Juegos, Games
+    ├── nes/
+    ├── snes/
+    ├── psx/              ← PS1 (también ps1 o playstation)
+    ├── ps2/
+    ├── ps3/              ← ISO o carpeta del juego
+    ├── psp/
+    ├── gc/               ← GameCube (también gamecube)
+    ├── wii/
+    ├── switch/
+    ├── n3ds/             ← o 3ds
+    ├── bios/             ← aquí puedes poner las BIOS
+    └── …</pre>
+<p>La lista completa de nombres de carpeta y extensiones está en <a href="#lista-sistemas">Sistemas reconocidos</a>.</p>
+<h3>Dónde busca juegos Andro-EMU</h3>
+<ul>
+<li><b>Carpetas de ROMs</b> que tú añadas (de serie: <code>/storage/emulated/0/ROMs</code>).</li>
+<li><b>Cualquier unidad conectada</b> (SD, pendrive, disco USB o SATA): busca en su raíz una carpeta llamada <code>ROMs</code>, <code>roms</code>, <code>Roms</code>, <code>Juegos</code> o <code>Games</code>, y también carpetas de sistema sueltas en la raíz (<code>&lt;disco&gt;/psx</code>).</li>
+</ul>
+<p>En la X5 Pro el disco aparece como <code>/storage/XXXX-XXXX/</code> o con un número largo. No hace falta saberlo: se detecta solo.</p>
+<h3>Al conectar o quitar el disco</h3>
+<ul>
+<li>Con <b>Reescanear al conectar o quitar</b> encendido, la lista se actualiza sola.</li>
+<li>Con <b>Recordar juegos de unidades quitadas</b>, los favoritos, datos y partidas de ese disco se guardan hasta que lo vuelvas a conectar.</li>
+</ul>
+<h3>Añadir una carpeta sin escribir rutas</h3>
+<p><span class="path">Ajustes › Biblioteca y carpetas › Añadir carpeta de ROMs…</span> abre el navegador de carpetas de Android. Entra en el disco, elige la carpeta <b>que contiene</b> las carpetas de consolas (por ejemplo <code>ROMS</code>) y pulsa "Usar esta carpeta". Luego <b>Reescanear ahora</b>.</p>
+<h3>Juegos de varios discos</h3>
+<p>Para juegos de PS1 o Saturn con varios CD, crea un archivo <code>.m3u</code> con los nombres de cada disco (uno por línea). Con <b>Ocultar discos de juegos multidisco</b> encendido, solo verás una entrada por juego.</p>
+<pre>Final Fantasy VII (USA).m3u
+  Final Fantasy VII (USA) (Disc 1).chd
+  Final Fantasy VII (USA) (Disc 2).chd
+  Final Fantasy VII (USA) (Disc 3).chd</pre>
+</section>
+
+<!-- ===================================================== 5 -->
+<section id="botones">
+<h2 class="sec"><span class="n">5.</span>Botones y cómo moverse <a class="top" href="#inicio">↑ índice</a></h2>
+<p>Los nombres siguen el mando de Android: <kbd>A</kbd> es el botón de abajo (✕ en PlayStation), <kbd>B</kbd> el de la derecha (○), <kbd>X</kbd> el de la izquierda (□) e <kbd>Y</kbd> el de arriba (△). Con <b>Intercambiar A y B</b> se usa la distribución de Nintendo.</p>
+<h3>En la pantalla de sistemas</h3>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td><kbd>A</kbd></td><td>Abrir la consola</td></tr>
+<tr><td>Cruceta / stick</td><td>Moverse por el carrusel</td></tr>
+<tr><td><kbd>L1</kbd> / <kbd>R1</kbd></td><td>Consola anterior / siguiente</td></tr>
+<tr><td><kbd>START</kbd></td><td>Ajustes</td></tr>
+<tr><td><kbd>SELECT</kbd></td><td>Opciones: sistemas visibles, vista, ajustes de la consola, reescanear</td></tr>
+<tr><td><kbd>L3</kbd></td><td>Juego aleatorio</td></tr>
+</table>
+<h3>En la lista de juegos</h3>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td><kbd>A</kbd> (pulsar)</td><td>Jugar</td></tr>
+<tr><td><kbd>A</kbd> (mantener ~0,6 s)</td><td><a href="#menu-juego">Menú del juego</a>: scrapear, identificar y renombrar, medios, editar</td></tr>
+<tr><td><kbd>B</kbd></td><td>Atrás (si hay un filtro puesto, primero lo quita)</td></tr>
+<tr><td><kbd>Y</kbd></td><td>Marcar o quitar favorito</td></tr>
+<tr><td><kbd>X</kbd></td><td>Buscar por nombre</td></tr>
+<tr><td><kbd>SELECT</kbd></td><td><a href="#opciones">Menú Opciones</a></td></tr>
+<tr><td><kbd>START</kbd></td><td>Ajustes</td></tr>
+<tr><td><kbd>L1</kbd> / <kbd>R1</kbd> (mantener)</td><td>Recorrido rápido de uno en uno, con sonido. Si lo apagas, salta de 10 en 10 (configurable).</td></tr>
+<tr><td><kbd>L2</kbd> / <kbd>R2</kbd></td><td>Letra anterior / siguiente. Con <b>L2/R2 cambian de consola</b> encendido, pasa a la consola anterior / siguiente.</td></tr>
+<tr><td><kbd>L3</kbd></td><td>Juego aleatorio</td></tr>
+</table>
+<h3>En menús y ajustes</h3>
+<p><kbd>A</kbd> elige, <kbd>B</kbd> vuelve. Al volver de un submenú, la lista se queda en la opción donde estabas.</p>
+<p>Todo esto se cambia en <span class="path">Ajustes › Botones de Andro-EMU</span> (ver <a href="#mandos">Mandos</a>).</p>
+</section>
+
+<!-- ===================================================== 6 -->
+<section id="sistemas">
+<h2 class="sec"><span class="n">6.</span>Pantalla de sistemas <a class="top" href="#inicio">↑ índice</a></h2>
+<figure class="shot">
+<div class="tv">
+<div class="bar"><span>Andro-EMU</span><span>🕙 22:40</span></div>
+<div class="car"><div class="it">SNES</div><div class="it">PS1</div><div class="it on">PS2</div><div class="it">GC</div><div class="it">Wii</div></div>
+<div class="title">PlayStation 2</div>
+<div class="sub">Sony · 2000 · 412 juegos</div>
+<div class="help"><span><b>A</b>Abrir</span><span><b>START</b>Menú</span><span><b>SELECT</b>Opciones</span><span><b>L/R</b>Sistema</span><span><b>L3</b>Aleatorio</span></div>
+</div>
+<figcaption>Pantalla de ejemplo: carrusel de sistemas.</figcaption>
+</figure>
+<h3>Vistas de sistemas</h3>
+<p><span class="path">Ajustes › Interfaz › Vista de sistemas</span> o <kbd>SELECT</kbd> › Vista de sistemas:</p>
+<ul>
+<li><b>Carrusel de mandos</b> (de serie): el mando de cada consola, con su melodía.</li>
+<li><b>Carrusel de consolas</b>: la consola en sí.</li>
+<li><b>Carrusel horizontal</b> y <b>Carrusel vertical</b>: logos grandes.</li>
+<li><b>Cuadrícula</b> y <b>Lista</b>: para ver muchas consolas a la vez.</li>
+</ul>
+<h3>Sistemas visibles</h3>
+<p><kbd>SELECT</kbd> › <b>Sistemas visibles</b>: marca o desmarca cada consola. "Mostrar todos" las vuelve a poner todas. Con <b>Ocultar sistemas sin juegos</b> (de serie), las consolas vacías no salen.</p>
+<h3>Orden</h3>
+<p><span class="path">Ajustes › Sistemas visibles › Ordenar sistemas por</span>: por nombre, fabricante, año, o <b>Orden personalizado…</b>, donde pulsas una consola para subirla un puesto.</p>
+<h3>Colecciones en el carrusel</h3>
+<p>Favoritos, Recientes, Todos los juegos, Más jugados y Sin jugar pueden aparecer como "consolas" al principio, al final, u ocultas (<span class="path">Ajustes › Colecciones › Posición en el carrusel</span>).</p>
+</section>
+
+<!-- ===================================================== 7 -->
+<section id="juegos">
+<h2 class="sec"><span class="n">7.</span>Lista de juegos <a class="top" href="#inicio">↑ índice</a></h2>
+<figure class="shot">
+<div class="tv">
+<div class="bar"><span>PlayStation · 412 juegos</span><span>Nombre A→Z</span></div>
+<div class="gl"><div>Ape Escape (USA)</div><div>Castlevania: Symphony of the Night</div><div class="on">Crash Team Racing (USA)</div><div>Final Fantasy VII (USA)</div><div>Gran Turismo 2</div><div>Metal Gear Solid (USA)</div><div>Resident Evil 2</div><div>Spyro the Dragon</div></div>
+<div class="det"><div class="cover">CTR</div><div class="info"><b>Crash Team Racing</b><br>1999 · Naughty Dog<br>Carreras · 1-4 jugadores<br>★★★★☆</div><div class="desc">Crash y sus amigos compiten en karts por circuitos llenos de armas y atajos…</div></div>
+<div class="help"><span><b>A</b>Jugar</span><span><b>Mantener A</b>Menú del juego</span><span><b>B</b>Atrás</span><span><b>Y</b>Favorito</span><span><b>X</b>Buscar</span><span><b>SELECT</b>Opciones</span><span><b>L/R</b>Página</span><span><b>L2/R2</b>Letra</span></div>
+</div>
+<figcaption>Pantalla de ejemplo: lista con detalles.</figcaption>
+</figure>
+<h3>Vistas</h3>
+<table>
+<tr><th>Vista</th><th>Para qué</th></tr>
+<tr><td>Lista con detalles</td><td>Lista a la izquierda, carátula, datos, descripción y vídeo a la derecha (de serie)</td></tr>
+<tr><td>Lista compacta</td><td>Muchos juegos en pantalla, con miniatura</td></tr>
+<tr><td>Cuadrícula de carátulas</td><td>Solo carátulas, como una estantería</td></tr>
+<tr><td>Carrusel horizontal</td><td>Carátulas grandes de lado a lado</td></tr>
+<tr><td>Carrusel vertical</td><td>Carátulas grandes de arriba abajo</td></tr>
+</table>
+<p>Cada consola puede tener su propia vista: <kbd>SELECT</kbd> › <b>Vista de la lista</b>. "Por defecto" usa la de <span class="path">Ajustes › Interfaz</span>, y "Usar esta vista en todos los sistemas" la aplica a todas.</p>
+<figure class="shot">
+<div class="tv">
+<div class="bar"><span>Super Nintendo</span><span>Cuadrícula</span></div>
+<div class="grid"><div></div><div></div><div></div><div class="on"></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+<div class="help"><span><b>A</b>Jugar</span><span><b>Y</b>Favorito</span><span><b>SELECT</b>Opciones</span></div>
+</div>
+<figcaption>Pantalla de ejemplo: cuadrícula de carátulas.</figcaption>
+</figure>
+<h3>Buscar</h3>
+<p><kbd>X</kbd> abre el buscador: escribe parte del nombre. <kbd>B</kbd> quita la búsqueda.</p>
+<h3>Ordenar</h3>
+<p><kbd>SELECT</kbd> › <b>Ordenar por</b>: Nombre A→Z o Z→A, Valoración, Más recientes, Más antiguos, Más jugados, Jugados recientemente, Desarrollador, Género, Jugadores, Tamaño de archivo o Sistema. Se guarda por consola. "Usar este orden en todos los sistemas" lo copia a todas.</p>
+<h3>Filtrar</h3>
+<p><kbd>SELECT</kbd> › <b>Filtrar</b>: Solo favoritos, Solo sin jugar, Valoración mínima, Jugadores y Género. Mientras haya filtro, <kbd>B</kbd> lo quita.</p>
+<h3>Juegos sin conexión</h3>
+<p>Los juegos de un disco quitado aparecen atenuados si <b>Mostrar juegos de unidades quitadas</b> está encendido. No se pueden abrir hasta reconectar el disco.</p>
+</section>
+
+<!-- ===================================================== 8 -->
+<section id="menu-juego">
+<h2 class="sec"><span class="n">8.</span>Menú del juego (mantener A) <a class="top" href="#inicio">↑ índice</a></h2>
+<p>Deja presionado <kbd>A</kbd> (✕ en PlayStation) unos 0,6 segundos sobre un juego. Suena un "clic" y se abre su menú. En pantalla táctil: mantener el dedo sobre el juego.</p>
+<figure class="shot">
+<div class="tv">
+<div class="gl"><div>Ape Escape (USA)</div><div class="on">Crash Team Racing (USA)</div><div>Final Fantasy VII (USA)</div></div>
+<div class="ov"><div class="menu"><h4>Crash Team Racing</h4><div class="s">ctr.chd</div>
+<div class="e">▶ Jugar</div><div class="e on">☁ Scrapear este juego <i>Busca carátula, vídeo y datos</i></div><div class="e">🔍 Identificar y renombrar <i>Solo este juego</i></div><div class="e">🖼 Elegir carátula desde archivo</div><div class="e">🖼 Elegir otros medios desde archivo</div><div class="e">✎ Editar metadatos</div><div class="e">★ Añadir a favoritos</div><div class="e">ℹ Información del juego</div><div class="e">⚙ Más opciones…</div></div></div>
+</div>
+<figcaption>Pantalla de ejemplo: menú del juego.</figcaption>
+</figure>
+<table>
+<tr><th>Opción</th><th>Qué hace</th></tr>
+<tr><td>Jugar</td><td>Lo mismo que pulsar <kbd>A</kbd>.</td></tr>
+<tr><td>Scrapear este juego</td><td>Descarga carátula, vídeo, logo y datos solo para este juego, con la fuente elegida en el <a href="#scraper">scraper</a>.</td></tr>
+<tr><td>Identificar y renombrar</td><td>Calcula la huella del archivo, busca el nombre oficial y te pregunta antes de renombrar. Ver <a href="#renombrar">capítulo 13</a>.</td></tr>
+<tr><td>Elegir carátula desde archivo</td><td>Abre el navegador de archivos. La imagen elegida se copia y se renombra con el nombre del juego.</td></tr>
+<tr><td>Elegir otros medios desde archivo</td><td>Abre la edición del juego, donde puedes elegir vídeo, captura, logo, fondo, marquesina, contraportada o pantalla de título.</td></tr>
+<tr><td>Editar metadatos</td><td>Nombre, descripción, año, desarrollador, género, jugadores, valoración… Lo que edites a mano queda protegido y el scraper no lo cambia.</td></tr>
+<tr><td>Añadir / quitar de favoritos</td><td>Igual que <kbd>Y</kbd>.</td></tr>
+<tr><td>Información del juego</td><td>Ficha completa: archivo, tamaño, veces jugado, última vez.</td></tr>
+<tr><td>Más opciones…</td><td>Abre el <a href="#opciones">menú Opciones</a> completo.</td></tr>
+</table>
+<p>En modo Kiosco o Infantil el menú solo muestra Jugar, Favorito, Información y Más opciones (sin nada para editar).</p>
+</section>
+
+<!-- ===================================================== 9 -->
+<section id="opciones">
+<h2 class="sec"><span class="n">9.</span>Menú Opciones (SELECT) <a class="top" href="#inicio">↑ índice</a></h2>
+<p>Desde la lista de juegos, <kbd>SELECT</kbd> abre este menú. La primera parte es del juego seleccionado y la segunda de la lista.</p>
+<h3>Del juego</h3>
+<ul>
+<li><b>Jugar</b>, <b>Añadir/Quitar de favoritos</b>, <b>Información del juego</b>.</li>
+<li><b>Jugar en red (anfitrión)</b>: solo en consolas con RetroArch. Ver <a href="#netplay">Netplay</a>.</li>
+<li><b>Emulador para este juego</b>: usa otro emulador solo con este juego (por ejemplo, un juego de PS2 que va mejor en otro). "Usar el del sistema" lo deshace.</li>
+<li><b>Añadir a colección…</b></li>
+<li><b>Editar metadatos</b>, <b>Elegir carátula desde archivo</b>, <b>Elegir otros medios desde archivo</b>, <b>Scrapear este juego</b>.</li>
+<li><b>Ocultar juego</b> / Mostrar juego: lo quita de la lista sin borrar el archivo. Se ven de nuevo con <span class="path">Ajustes › Interfaz › Mostrar juegos ocultos</span>.</li>
+<li><b>Marcar apto para niños</b>: para el modo Infantil.</li>
+</ul>
+<h3>De la lista</h3>
+<ul>
+<li><b>Buscar</b>, <b>Ordenar por</b>, <b>Filtrar</b>, <b>Juego aleatorio</b>, <b>Vista de la lista</b>.</li>
+<li><b>Emulador del sistema</b>: el emulador de toda la consola. "Automático" usa el primero instalado de la lista de prioridad.</li>
+<li><b>Ajustes de &lt;consola&gt;</b>: mando, pantalla y resolución (ver <a href="#por-consola">capítulo 16</a>).</li>
+<li><b>Scrapear este sistema</b>: todos los juegos de esa consola.</li>
+<li><b>Ajustes</b>.</li>
+</ul>
+</section>
+
+<!-- ===================================================== 10 -->
+<section id="colecciones">
+<h2 class="sec"><span class="n">10.</span>Favoritos y colecciones <a class="top" href="#inicio">↑ índice</a></h2>
+<h3>Automáticas</h3>
+<table>
+<tr><th>Colección</th><th>Qué contiene</th></tr>
+<tr><td>Favoritos</td><td>Los juegos marcados con <kbd>Y</kbd></td></tr>
+<tr><td>Jugados recientemente</td><td>Los últimos que abriste (máximo configurable)</td></tr>
+<tr><td>Todos los juegos</td><td>Todas las consolas juntas</td></tr>
+<tr><td>Más jugados</td><td>Ordenados por veces jugado</td></tr>
+<tr><td>Sin jugar</td><td>Los que nunca abriste</td></tr>
+</table>
+<p>Se activan una por una en <span class="path">Ajustes › Colecciones</span>. Para que "Recientes" y "Más jugados" funcionen, deja encendido <span class="path">Ajustes › Emuladores › Contar partidas y última vez jugado</span>.</p>
+<h3>Propias</h3>
+<ul>
+<li>Crear: <span class="path">Ajustes › Colecciones › Crear colección</span>, o desde un juego: <kbd>SELECT</kbd> › Añadir a colección… › Nueva colección.</li>
+<li>Añadir o quitar juegos: <kbd>SELECT</kbd> › Añadir a colección… (✓ = ya está).</li>
+<li>Renombrar o borrar: <span class="path">Ajustes › Colecciones</span>. Borrar una colección no borra los juegos.</li>
+</ul>
+</section>
+
+<!-- ===================================================== 11 -->
+<section id="scraper">
+<h2 class="sec"><span class="n">11.</span>Scraper (carátulas, vídeos y datos) <a class="top" href="#inicio">↑ índice</a></h2>
+<p>El scraper busca en internet la carátula, capturas, logo, vídeo, descripción, año, género y jugadores de cada juego.</p>
+<h3>Scrapear muchos juegos</h3>
+<ol>
+<li><span class="path">Ajustes › Scraper</span>.</li>
+<li><b>Qué scrapear</b>: Todos los sistemas, Solo favoritos, o una consola.</li>
+<li><b>Solo juegos sin datos</b>: encendido, se salta los que ya tienen datos (mucho más rápido la segunda vez).</li>
+<li><b>Empezar</b>. Verás el progreso (hechos / total · ✓ encontrados · ✗ fallidos) y un registro. <b>Cancelar</b> lo detiene.</li>
+</ol>
+<p>Un solo juego: mantén <kbd>A</kbd> › <b>Scrapear este juego</b>. Una consola: <kbd>SELECT</kbd> › <b>Scrapear este sistema</b>.</p>
+<h3>Fuentes</h3>
+<table>
+<tr><th>Fuente</th><th>Qué da</th><th>Qué necesita</th></tr>
+<tr><td><b>ScreenScraper</b></td><td>La más completa: carátulas, vídeos, logos, marquesinas, descripciones en español, identifica por huella</td><td>Cuenta de usuario <b>y</b> credenciales de desarrollador (Dev ID y Dev password)</td></tr>
+<tr><td><b>SteamGridDB</b></td><td>Carátulas, logos y fondos de muy buena calidad; sin descripciones</td><td>API key gratuita, al instante</td></tr>
+<tr><td><b>IGDB</b></td><td>Descripciones, año, desarrollador, género, carátulas</td><td>Client ID y Client Secret de una app en dev.twitch.tv (gratis)</td></tr>
+<tr><td><b>IGDB + SteamGridDB</b></td><td>Datos de IGDB y arte de SteamGridDB</td><td>Las dos claves</td></tr>
+<tr><td><b>TheGamesDB</b></td><td>Datos y carátulas básicas</td><td>API key (se pide en su foro)</td></tr>
+</table>
+<p>Las apps Android usan su propia fuente (SteamGridDB o IGDB): <b>Fuente para apps Android</b>.</p>
+<h3>Conseguir las claves</h3>
+<p>En <span class="path">Ajustes › Scraper › Opciones y credenciales del scraper</span> cada clave tiene un enlace que abre la página para pedirla:</p>
+<ul>
+<li><b>ScreenScraper</b>: "Crear cuenta de usuario" y "Pedir Dev ID (foro, sección desarrolladores)". El Dev ID lo da el equipo de ScreenScraper a mano y puede tardar días. Sin él, ScreenScraper responde "credenciales rechazadas" aunque tu usuario y contraseña sean correctos.</li>
+<li><b>SteamGridDB</b>: inicia sesión, ve a Preferencias › API y genera la clave. Es inmediata. Es la forma más rápida de tener carátulas.</li>
+<li><b>IGDB</b>: entra en dev.twitch.tv › Your Console › Applications › Register, elige "Confidential", y copia Client ID y Client Secret.</li>
+<li><b>TheGamesDB</b>: se pide en su foro.</li>
+</ul>
+<div class="tip">Si no quieres esperar el Dev ID de ScreenScraper: pon <b>IGDB + SteamGridDB</b>. Tendrás datos y carátulas el mismo día.</div>
+<h3>Qué descargar</h3>
+<p><b>Medios a descargar</b>: carátula frontal, trasera, captura, pantalla de título, logo (wheel), fanart, marquesina y vídeo. <b>Metadatos</b>: nombre, descripción, valoración, fecha, desarrollador, editor, género y jugadores. Desmarca lo que no quieras para ir más rápido.</p>
+<h3>Comportamiento</h3>
+<table>
+<tr><th>Ajuste</th><th>Qué hace</th></tr>
+<tr><td>Solo juegos sin datos</td><td>Se salta los juegos ya scrapeados</td></tr>
+<tr><td>Sobrescribir medios existentes</td><td>Reemplaza las imágenes y vídeos que ya tengas</td></tr>
+<tr><td>Sobrescribir metadatos</td><td>Reemplaza descripciones y datos. Lo que editaste a mano nunca se toca.</td></tr>
+<tr><td>Prioridad de regiones</td><td>Qué carátula preferir: <code>us,wor,eu,jp…</code></td></tr>
+<tr><td>Idioma</td><td>Idioma de las descripciones (Español, Inglés, Francés, Alemán, Italiano, Portugués, Japonés)</td></tr>
+<tr><td>Identificar por hash (CRC/MD5)</td><td>Más preciso (encuentra el juego aunque el archivo tenga otro nombre), más lento con archivos grandes</td></tr>
+<tr><td>Tamaño máximo para hash</td><td>Archivos más grandes se buscan solo por nombre (de serie 64 MB)</td></tr>
+<tr><td>Hilos simultáneos</td><td>Juegos a la vez (1–4). Más hilos = más rápido, pero ScreenScraper limita según tu cuenta</td></tr>
+<tr><td>Pausa entre peticiones</td><td>Súbela si ves errores de cuota</td></tr>
+<tr><td>Reintentos</td><td>Veces que reintenta si falla la red</td></tr>
+<tr><td>Solo con Wi-Fi</td><td>No scrapea con datos móviles (útil en el celular)</td></tr>
+</table>
+<h3>Dónde se guardan las imágenes</h3>
+<p>En la <b>carpeta de medios</b> (<span class="path">Ajustes › Biblioteca y carpetas › Elegir carpeta de medios…</span>). Si está vacía, se usa la carpeta privada de la app. Te conviene elegir una carpeta en el disco externo si scrapeas miles de juegos con vídeo.</p>
+<p>Para borrar todo lo descargado: <span class="path">Ajustes › Biblioteca y carpetas › Borrar datos scrapeados</span> (no toca los ROMs).</p>
+</section>
+
+<!-- ===================================================== 12 -->
+<section id="medios">
+<h2 class="sec"><span class="n">12.</span>Medios propios (imágenes y vídeos) <a class="top" href="#inicio">↑ índice</a></h2>
+<p>Si ya tienes carátulas y vídeos (por ejemplo de un pack ya scrapeado de Batocera, ES-DE o RetroBat), Andro-EMU los reconoce <b>por el nombre del archivo</b>: deben llamarse igual que el ROM, con cualquier extensión.</p>
+<pre>ROMS/psx/Crash Team Racing (USA).chd
+ROMS/psx/Crash Team Racing (USA).png          ← junto al ROM: carátula
+ROMS/psx/covers/Crash Team Racing (USA).jpg
+ROMS/psx/videos/Crash Team Racing (USA).mp4
+ROMS/psx/media/wheel/Crash Team Racing (USA).png
+ROMS/psx/images/Crash Team Racing (USA)-image.png   ← formato de EmulationStation
+&lt;carpeta de medios&gt;/psx/covers/Crash Team Racing (USA).webp
+Andro-EMU/media/psx/videos/Crash Team Racing (USA).mkv</pre>
+<p>Activa <span class="path">Ajustes › Biblioteca y carpetas › Imágenes y vídeos locales por nombre</span> y pulsa <b>Reescanear ahora</b>.</p>
+<h3>Nombres de carpeta que reconoce</h3>
+<table>
+<tr><th>Tipo</th><th>Carpetas</th></tr>
+<tr><td>Carátula</td><td>covers, cover, boxart, box2dfront, box_front, boxfront, boxes, 3dboxes, box3d, miximages, mixrbv2, thumbnails</td></tr>
+<tr><td>Contraportada</td><td>backcovers, box2dback, box_back, boxback</td></tr>
+<tr><td>Captura</td><td>screenshots, screenshot, snaps, snap, snapshots, ss</td></tr>
+<tr><td>Pantalla de título</td><td>titlescreens, titles, title_screen, titlescreen</td></tr>
+<tr><td>Logo</td><td>wheel, wheels, logos, logo</td></tr>
+<tr><td>Marquesina</td><td>marquees, marquee</td></tr>
+<tr><td>Fanart / fondo</td><td>fanart, fanarts, backgrounds, background</td></tr>
+<tr><td>Vídeo</td><td>videos, video, snap, snaps</td></tr>
+</table>
+<p>Estas carpetas pueden estar dentro de la carpeta de la consola, dentro de <code>media/</code>, en <code>&lt;carpeta de medios&gt;/&lt;consola&gt;/&lt;tipo&gt;/</code> o en <code>Andro-EMU/media/&lt;consola&gt;/&lt;tipo&gt;/</code>.</p>
+<p><b>Formatos de imagen</b>: png, jpg, jpeg, jfif, webp, gif, bmp, heic, heif, avif. <b>Vídeo</b>: mp4, m4v, mkv, webm, avi, mov, 3gp, ts.</p>
+<h3>Elegir un medio a mano</h3>
+<p>Mantén <kbd>A</kbd> sobre el juego › <b>Elegir carátula desde archivo</b> o <b>Elegir otros medios desde archivo</b>. Se abre el navegador de archivos; eliges la imagen o vídeo y Andro-EMU lo <b>copia y le pone el nombre del juego</b>, así sigue funcionando aunque borres el original. Si había otro del mismo tipo, se reemplaza.</p>
+<h3>Vídeo en la ficha</h3>
+<p>En la vista "Lista con detalles", el vídeo empieza a los pocos segundos de quedarte sobre un juego. Se configura en <span class="path">Ajustes › Tema y aspecto › Editor de tema › Imagen y vídeo del detalle</span>: reproducir vídeo, espera antes del vídeo, vídeo sin sonido y tamaño.</p>
+</section>
+
+<!-- ===================================================== 13 -->
+<section id="renombrar">
+<h2 class="sec"><span class="n">13.</span>Identificar y renombrar juegos <a class="top" href="#inicio">↑ índice</a></h2>
+<p>Si un ROM se llama raro (<code>ctr.bin</code>, <code>juego final.iso</code>), el scraper puede no encontrarlo. Esta función calcula la <b>huella</b> del archivo (CRC32, MD5 y SHA1) y la compara con las listas oficiales para ponerle el nombre exacto, por ejemplo <code>Crash Team Racing (USA).bin</code>.</p>
+<div class="note">Funciona <b>de un juego en un juego</b>, nunca en masa, y siempre te pregunta antes de renombrar.</div>
+<h3>Preparar las listas (DAT), una sola vez</h3>
+<ol>
+<li>Descarga los DAT:
+<ul>
+<li>Cartuchos (NES, SNES, GB, GBA, N64, Mega Drive…): <a href="https://datomatic.no-intro.org/index.php?page=download&amp;s=64">No-Intro, paquete diario</a> (elige "P/C XML").</li>
+<li>Discos (PS1, PS2, PSP, GameCube, Wii, Saturn…): <a href="http://redump.org/downloads/">Redump</a> (columna "Datfile" de cada consola).</li>
+</ul></li>
+<li>Descomprime el zip: quedan archivos <code>.dat</code>.</li>
+<li>En Andro-EMU: <span class="path">Ajustes › Biblioteca y carpetas › Abrir la carpeta de DATs</span>. Se abre el navegador de archivos justo en <code>Andro-EMU/dats</code> (de serie <code>/storage/emulated/0/Andro-EMU/dats</code>).</li>
+<li>Pega ahí los <code>.dat</code>. Pueden ir en subcarpetas. Basta con los de las consolas que uses.</li>
+</ol>
+<h3>Usarlo</h3>
+<ol>
+<li>En la lista de juegos, mantén <kbd>A</kbd> sobre el juego.</li>
+<li><b>Identificar y renombrar</b>. Verás "Calculando la huella… 45 %" (un ISO de PS2 puede tardar un minuto desde el disco USB). <kbd>B</kbd> cancela.</li>
+<li>Si lo encuentra, muestra el nombre actual, el nuevo y dónde lo encontró. Pulsa <b>Renombrar ahora</b> o Cancelar.</li>
+</ol>
+<figure class="shot">
+<div class="tv">
+<div class="ov"><div class="menu"><h4>¿Renombrar con el nombre oficial?</h4><div class="s">Se conservan favoritos, partidas, colecciones y medios.</div>
+<div class="e">Ahora <i>ctr.bin</i></div><div class="e">Nuevo <i>Crash Team Racing (USA).bin</i></div><div class="e">Encontrado en <i>DAT Sony - PlayStation</i></div><div class="e on">✎ Renombrar ahora</div><div class="e">Cancelar</div></div></div>
+</div>
+<figcaption>Pantalla de ejemplo: confirmación del renombrado.</figcaption>
+</figure>
+<h3>Qué se conserva</h3>
+<p>Favorito, veces jugado, colecciones, datos scrapeados y los medios (también se renombran si llevaban el nombre del ROM). Si el juego no estaba scrapeado, también se actualiza su nombre en la lista.</p>
+<h3>Qué no puede renombrar</h3>
+<ul>
+<li><b>.cue, .gdi, .m3u, .ccd, .mds, .toc</b>: apuntan a otros archivos (.bin, pistas). Si se renombraran, el juego dejaría de abrir. Para estos usa Igir en la PC (hay una guía aparte).</li>
+<li><b>.chd, .cso, .zso, .rvz, .wia, .gcz, .pbp, .nsp, .xci, .wua, .wux, .rpx</b>: están comprimidos o convertidos, y su huella no coincide con las listas oficiales.</li>
+<li>Hacks, traducciones y volcados modificados: no están en las listas; es normal que diga "No encontré esta huella".</li>
+</ul>
+<h3>En .zip</h3>
+<p>Usa el ROM de dentro del zip para la huella, y el zip conserva su extensión: <code>mario.zip</code> → <code>Super Mario World (USA).zip</code>.</p>
+<h3>Sin DAT</h3>
+<p>Si tienes credenciales de desarrollador de ScreenScraper, también pregunta allí, y solo acepta el resultado si la huella coincide exactamente.</p>
+</section>
+
+<!-- ===================================================== 14 -->
+<section id="emuladores">
+<h2 class="sec"><span class="n">14.</span>Emuladores <a class="top" href="#inicio">↑ índice</a></h2>
+<h3>Cómo elige el emulador</h3>
+<ol>
+<li>Si el juego tiene <b>Emulador para este juego</b>, usa ese.</li>
+<li>Si la consola tiene <b>Emulador del sistema</b> elegido, usa ese.</li>
+<li>Si no, <b>Automático</b>: el primer emulador independiente instalado de la lista de esa consola.</li>
+<li>RetroArch solo entra como respaldo, y solo en las consolas marcadas en <span class="path">Ajustes › Emuladores › Consolas que puede emular RetroArch</span> (de serie: NES y SNES).</li>
+</ol>
+<h3>Ajustes › Emuladores</h3>
+<table>
+<tr><th>Ajuste</th><th>Qué hace</th></tr>
+<tr><td>Consolas que puede emular RetroArch</td><td>Marca las consolas donde RetroArch puede usarse como respaldo</td></tr>
+<tr><td>Paquete de RetroArch</td><td>Qué RetroArch abrir (de serie la versión de 64 bits de retroarch.com)</td></tr>
+<tr><td>Confirmar antes de lanzar</td><td>Pregunta "¿Jugar a…?" antes de abrir</td></tr>
+<tr><td>Contar partidas y última vez jugado</td><td>Necesario para Recientes y Más jugados</td></tr>
+<tr><td>Vibrar al lanzar</td><td>Solo en el celular</td></tr>
+<tr><td>Emuladores propios</td><td>Cuántos hay en <code>custom_emulators.json</code></td></tr>
+<tr><td>Emulador por sistema</td><td>Elige el emulador de cada consola (✓ = instalado)</td></tr>
+<tr><td>Usar el enlace de almacenamiento de Android (avanzado)</td><td>Apagado (recomendado): los juegos se abren con el enlace propio de Andro-EMU, que funciona con discos USB. Enciéndelo solo si un emulador concreto lo pide.</td></tr>
+</table>
+<h3>Antes de jugar con un emulador por primera vez</h3>
+<ul>
+<li>Ábrelo una vez desde Android y termina su asistente (idioma, BIOS, firmware).</li>
+<li>Algunos piden que añadas la carpeta de juegos dentro de él (por ejemplo DuckStation: Ajustes › Lista de juegos › Añadir directorio). Hazlo con la carpeta de esa consola en el disco.</li>
+<li>PS2 (NetherSX2) y PS1 (DuckStation) necesitan BIOS. aPS3e necesita el firmware oficial <code>PS3UPDAT.PUP</code>. Eden necesita las claves y el firmware de tu Switch.</li>
+</ul>
+<h3>Salir del juego</h3>
+<p>Cada emulador tiene su forma: en general el botón <b>Atrás</b> o <b>Home</b> abre su menú, y ahí está "Salir". En RetroArch: <kbd>Home</kbd> + <kbd>START</kbd> (ver <a href="#hotkeys">hotkeys</a>). En Eden, pulsa Atrás para abrir el menú lateral y elige "Salir". Al salir vuelves a Andro-EMU.</p>
+<h3>Emuladores propios (avanzado)</h3>
+<p>En <code>Andro-EMU/custom_emulators.json</code> puedes añadir un emulador que no esté en la lista, con su paquete, actividad, acción y datos. Las variables <code>%ROM%</code> (ruta completa), <code>%ROMDIR%</code> (carpeta), <code>%FILENAME%</code> / <code>%ROMFILE%</code> (nombre del archivo), <code>%BASENAME%</code> (sin extensión), <code>%ROMURI%</code> (enlace de Andro-EMU), <code>%ROMSAF%</code> (enlace de almacenamiento), <code>%CORE%</code> y <code>%RAPKG%</code> (RetroArch) se sustituyen al lanzar. También puedes añadir consolas en <code>custom_systems.json</code>.</p>
+</section>
+
+<!-- ===================================================== 15 -->
+<section id="instalar-emus">
+<h2 class="sec"><span class="n">15.</span>Instalar emuladores <a class="top" href="#inicio">↑ índice</a></h2>
+<p><span class="path">Ajustes › Instalar emuladores</span> muestra cada consola con juegos, cuántos tiene, y si ya hay emulador (✓) o falta. Al elegir un emulador se abre Google Play o la web oficial: <b>nada se instala solo</b>, tú confirmas. Android pide permiso para instalar APK la primera vez.</p>
+<table>
+<tr><th>Consola</th><th>Emulador recomendado</th><th>Dónde</th></tr>
+<tr><td>PS1</td><td>DuckStation</td><td>Google Play / duckstation.org</td></tr>
+<tr><td>PS2</td><td>NetherSX2</td><td>GitHub (Trixarian)</td></tr>
+<tr><td>PS3</td><td>aPS3e</td><td>GitHub (aenu1)</td></tr>
+<tr><td>PSP</td><td>PPSSPP (o Gold)</td><td>Google Play / ppsspp.org</td></tr>
+<tr><td>GameCube y Wii</td><td>Dolphin (versión de desarrollo)</td><td>dolphin-emu.org</td></tr>
+<tr><td>Wii U</td><td>Cemu (Android, experimental)</td><td>GitHub (SSimco)</td></tr>
+<tr><td>Switch</td><td>Eden</td><td>eden-emu.dev</td></tr>
+<tr><td>3DS</td><td>Azahar</td><td>azahar-emu.org</td></tr>
+<tr><td>DS</td><td>DraStic (pago) o melonDS</td><td>Google Play / GitHub</td></tr>
+<tr><td>N64</td><td>M64Plus FZ</td><td>Google Play</td></tr>
+<tr><td>Dreamcast</td><td>Redream o Flycast</td><td>Google Play / GitHub</td></tr>
+<tr><td>Saturn</td><td>Yaba Sanshiro 2 o Saturn.emu</td><td>Google Play</td></tr>
+<tr><td>NES</td><td>NES.emu, iNES (o RetroArch)</td><td>Google Play</td></tr>
+<tr><td>SNES</td><td>Snes9x EX+ (o RetroArch)</td><td>Google Play</td></tr>
+<tr><td>GB / GBC / GBA</td><td>Pizza Boy, GBC.emu, GBA.emu</td><td>Google Play</td></tr>
+<tr><td>Mega Drive, Master System, Game Gear, Sega CD</td><td>MD.emu o Pizza Boy SC</td><td>Google Play</td></tr>
+<tr><td>Arcade / Neo Geo</td><td>MAME4droid 2024, NEO.emu</td><td>GitHub / Google Play</td></tr>
+<tr><td>Windows</td><td>Winlator Cmod</td><td>GitHub (coffincolors)</td></tr>
+<tr><td>RetroArch</td><td>Versión 64 bits (aarch64)</td><td>retroarch.com (no la de Play Store)</td></tr>
+</table>
+<h3>Ajustes automáticos</h3>
+<ul>
+<li><b>PPSSPP: aplicar ajustes X5 Pro</b>: Vulkan, resolución 3x y sin controles táctiles. Se escriben solos en <code>PSP/SYSTEM/ppsspp.ini</code> (se guarda copia <code>.bak</code>). Cierra PPSSPP antes.</li>
+<li><b>Dolphin</b>: un paso: Dolphin › Configuración › Datos de usuario › Importar › <code>dolphin-x5pro.zip</code> (está en el zip de Releases).</li>
+<li><b>Los demás</b> (Azahar, Eden, DuckStation, NetherSX2, aPS3e, Cemu, Winlator…) se ajustan desde su propio menú. Android no deja a otra app escribir en sus carpetas. El paquete de configuraciones trae guías con los valores para la X5 Pro.</li>
+</ul>
+</section>
+
+<!-- ===================================================== 16 -->
+<section id="por-consola">
+<h2 class="sec"><span class="n">16.</span>Ajustes por consola y RetroArch <a class="top" href="#inicio">↑ índice</a></h2>
+<p><span class="path">Ajustes › Ajustes por consola</span> (o <kbd>SELECT</kbd> › Ajustes de &lt;consola&gt;). Lo que no cambies en una consola usa "Por defecto".</p>
+<div class="warn">Estos ajustes (mando, proporción, resolución, multijugador) solo se aplican cuando la consola se abre con <b>RetroArch</b>. Los emuladores independientes se configuran dentro de cada uno.</div>
+<h3>Por consola</h3>
+<ul>
+<li><b>Emulador</b> de la consola (✓ = instalado).</li>
+<li><b>Tipo de mando</b> por jugador: RetroPad, mando analógico; en Wii (núcleo Dolphin de RetroArch): Wiimote vertical u horizontal, con Nunchuk, Classic Controller, MotionPlus, Wiimote real (DolphinBar), mando de GameCube.</li>
+<li><b>Multijugador</b>: cuántos jugadores lee RetroArch y el <b>multitap</b> (PS1: puerto 1 o 2 hasta 5 jugadores, ambos hasta 8, solo en juegos que lo admiten como CTR o Crash Bash; SNES: Super Multitap hasta 5). El multitap de PS2 se activa dentro de NetherSX2: Ajustes › Controladores › Multitap.</li>
+<li><b>Pantalla</b>: proporción y <b>resolución interna</b> (nativa, 2x, 3x, 4x) en los núcleos que la admiten; <b>Vídeo</b>: filtros, shaders, sincronía.</li>
+<li><b>Avanzado</b>: cualquier otra clave de <code>retroarch.cfg</code> y las opciones del núcleo.</li>
+<li><b>Volver todo a "Por defecto"</b>.</li>
+</ul>
+<h3>RetroArch: Por defecto</h3>
+<p><span class="path">Ajustes › RetroArch: Por defecto</span> reúne lo que usan todas las consolas sin ajuste propio.</p>
+<ul>
+<li><b>Aplicar ajustes de Andro-EMU</b>: si lo apagas, RetroArch abre con su propia configuración, sin nada de Andro-EMU (útil para descartar problemas).</li>
+<li><b>Ajustes recomendados X5 Pro</b>: Vulkan, combos de menú y salida, y resolución por consola para el RK3588S.</li>
+<li>Pantalla, Vídeo y <b>Avanzado</b> (todas las opciones de RetroArch).</li>
+<li>Enlaces a Ajustes por consola, Jugadores y mandos y Teclas rápidas.</li>
+<li><b>Restablecer todo a lo de RetroArch</b>.</li>
+</ul>
+<p>Andro-EMU genera un archivo de configuración y se lo pasa a RetroArch al abrir el juego. Si un juego de RetroArch se ve en negro o no carga, prueba primero con RetroArch de retroarch.com y con el permiso de "todos los archivos" concedido a RetroArch.</p>
+</section>
+
+<!-- ===================================================== 17 -->
+<section id="mandos">
+<h2 class="sec"><span class="n">17.</span>Mandos y Bluetooth <a class="top" href="#inicio">↑ índice</a></h2>
+<h3>Emparejar mandos (Ajustes › Mandos Bluetooth)</h3>
+<ol>
+<li><b>Dar permiso de Bluetooth</b> si lo pide, y <b>Activar Bluetooth</b>.</li>
+<li>Pon el mando en modo emparejamiento (DS4: Share + PS hasta que parpadee; Joy-Con: botón pequeño del riel; mandos genéricos: según su manual).</li>
+<li><b>Buscar mandos</b> y elige el tuyo en "Encontrados". Luego sale en "Emparejados".</li>
+<li><b>Mostrar todos los dispositivos</b> si tu mando no aparece (de serie solo se ven los que parecen mandos).</li>
+<li>Si algo falla, "Ajustes de Bluetooth de Android".</li>
+</ol>
+<p>"Mandos conectados" muestra el orden: el primero es Jugador 1.</p>
+<h3>Botones de Andro-EMU (Ajustes › Botones de Andro-EMU)</h3>
+<p>Para moverse por Andro-EMU (no por los juegos):</p>
+<ul>
+<li><b>Reasignar botones</b>: elige una acción (Aceptar, Atrás, Menú, Opciones, Favorito, Aleatorio, Buscar, Página, Letra) y pulsa el botón que quieras.</li>
+<li><b>Intercambiar A y B</b>: estilo Nintendo.</li>
+<li><b>L1/R1: recorrido rápido de uno en uno</b> y <b>Velocidad del recorrido rápido</b> (juegos por segundo).</li>
+<li><b>Salto con L/R</b>: cuántos juegos salta si el recorrido rápido está apagado.</li>
+<li><b>L2/R2 cambian de consola</b>.</li>
+<li><b>Restablecer botones</b>.</li>
+</ul>
+<h3>Jugadores y mandos (RetroArch)</h3>
+<ul>
+<li><b>Automático</b>: el primer mando conectado es J1, el segundo J2…</li>
+<li><b>Manual</b>: eliges qué mando es cada jugador (J1–J8). Requiere RetroArch 1.17 o posterior.</li>
+</ul>
+<h3>Remapear botones del mando (RetroArch)</h3>
+<p><span class="path">Ajustes › Remapear botones del mando</span>: para cada botón del juego eliges qué botón de tu mando lo hace, por jugador. "Por defecto" = lo que RetroArch detecta solo. ⚠ avisa de botones repetidos.</p>
+<p><b>Mapear pulsando botones</b> (asistente): mantén un botón del mando 4 segundos para elegirlo, luego pulsa cada botón que se pida (mantén 2 s para saltar uno). Al final revisas y pulsas Aceptar.</p>
+<p>Los emuladores independientes (Dolphin, NetherSX2, PPSSPP…) se remapean en su propio menú de Controles.</p>
+<h3>Tus mandos</h3>
+<table>
+<tr><th>Mando</th><th>Consejo</th></tr>
+<tr><td>DS4 (PS4)</td><td>Bluetooth directo; funciona en todos los emuladores.</td></tr>
+<tr><td>Joy-Con</td><td>Emparéjalos por separado; Eden los combina como par.</td></tr>
+<tr><td>Mandos PS3 genéricos</td><td>Mejor por cable USB. Si no responden en un emulador, remapea con el asistente.</td></tr>
+<tr><td>DolphinBar (Mayflash)</td><td>Modo 4 para Wiimotes reales en Dolphin.</td></tr>
+<tr><td>BlueRetro</td><td>Se ve como mando USB; asigna botones en cada emulador.</td></tr>
+</table>
+</section>
+
+<!-- ===================================================== 18 -->
+<section id="hotkeys">
+<h2 class="sec"><span class="n">18.</span>Teclas rápidas (hotkeys) <a class="top" href="#inicio">↑ índice</a></h2>
+<p>Funcionan dentro de los juegos de <b>RetroArch</b>: se mantiene el <b>botón base</b> (de serie <kbd>Home</kbd>/PS) y se pulsa otro.</p>
+<table>
+<tr><th>Combinación</th><th>Acción</th></tr>
+<tr><td><kbd>Home</kbd> + <kbd>START</kbd></td><td>Salir del juego</td></tr>
+<tr><td><kbd>Home</kbd> + <kbd>Y</kbd> (△)</td><td>Menú de RetroArch</td></tr>
+<tr><td><kbd>Home</kbd> + <kbd>R1</kbd></td><td>Guardar partida (estado)</td></tr>
+<tr><td><kbd>Home</kbd> + <kbd>L1</kbd></td><td>Cargar partida (estado)</td></tr>
+<tr><td><kbd>Home</kbd> + cruceta → / ←</td><td>Ranura siguiente / anterior</td></tr>
+<tr><td><kbd>Home</kbd> + <kbd>R2</kbd></td><td>Avance rápido (on/off)</td></tr>
+<tr><td><kbd>Home</kbd> + <kbd>L2</kbd></td><td>Rebobinar (mantener)</td></tr>
+<tr><td><kbd>Home</kbd> + <kbd>A</kbd> (✕)</td><td>Pausa</td></tr>
+<tr><td><kbd>Home</kbd> + <kbd>B</kbd> (○)</td><td>Reiniciar juego</td></tr>
+<tr><td><kbd>Home</kbd> + <kbd>X</kbd> (□)</td><td>Captura de pantalla</td></tr>
+<tr><td><kbd>Home</kbd> + cruceta ↓</td><td>Cambiar disco</td></tr>
+<tr><td><kbd>Home</kbd> + cruceta ↑</td><td>Netplay: hospedar / parar</td></tr>
+</table>
+<p>Sin combinación de serie (puedes asignarlas): Mostrar FPS, Shaders on/off, Silenciar, Cámara lenta, Run-ahead.</p>
+<p><span class="path">Ajustes › Teclas rápidas</span>: activar o desactivar, cambiar el botón base (Home, Select, L3, R3…), cambiar cada combinación y <b>Restablecer combinaciones</b>. Si tu mando no tiene Home, Andro-EMU lo avisa y ofrece usar Select.</p>
+<p>Dolphin, NetherSX2, aPS3e y PPSSPP tienen sus propias teclas rápidas: ver <code>mandos/hotkeys.md</code> en el paquete de configuraciones.</p>
+</section>
+
+<!-- ===================================================== 19 -->
+<section id="netplay">
+<h2 class="sec"><span class="n">19.</span>Netplay (jugar en red) <a class="top" href="#inicio">↑ índice</a></h2>
+<p>La BOX hace de anfitrión con RetroArch y las laptops (RetroArch para Windows) y el celular (RetroArch Android) se conectan por la red de la casa. Solo para consolas con núcleo de RetroArch (por ejemplo PS1 con SwanStation o PCSX ReARMed, SNES, NES).</p>
+<h3>Ajustes › Netplay</h3>
+<table>
+<tr><th>Ajuste</th><th>Qué es</th></tr>
+<tr><td>IP de esta BOX</td><td>La dirección que deben escribir los demás</td></tr>
+<tr><td>Tu nombre en la partida</td><td>Apodo</td></tr>
+<tr><td>Puerto</td><td>De serie 55435</td></tr>
+<tr><td>Contraseña (opcional)</td><td>Vacía = sin contraseña</td></tr>
+<tr><td>Jugadores</td><td>PS1: con 3–5 se activa el multitap en el puerto 1 y con 6–8 en ambos. SNES: con 3–5, Super Multitap</td></tr>
+<tr><td>Activar anfitrión automáticamente</td><td>Intenta hospedar solo al abrir el juego</td></tr>
+<tr><td>Esperar antes de activar (s)</td><td>Súbelo si el juego tarda en cargar</td></tr>
+<tr><td>Core fijo para Netplay</td><td>Todos deben usar el mismo núcleo y versión</td></tr>
+<tr><td>Crear kit general</td><td>Guía + enlaces oficiales en <code>netplay-kit.zip</code></td></tr>
+</table>
+<h3>Jugar</h3>
+<ol>
+<li>En la lista de juegos: <kbd>SELECT</kbd> › <b>Jugar en red (anfitrión)</b> › <b>Empezar como anfitrión</b>.</li>
+<li>Si no se activa solo: menú de RetroArch › Netplay › Hospedar (o <kbd>Home</kbd> + ↑).</li>
+<li>En cada laptop: RetroArch › Netplay › Conectar a anfitrión, con la IP de la BOX. O desde el kit: <code>retroarch.exe -L &lt;core&gt; &lt;juego&gt; --connect &lt;IP&gt;</code>.</li>
+</ol>
+<p><b>Crear kit para laptops y celular</b> (en <kbd>SELECT</kbd> › Jugar en red) guarda un zip con la guía, el core y el comando para ese juego.</p>
+<div class="note">Todos deben tener <b>el mismo juego (mismo archivo)</b>, el mismo núcleo y la misma versión de RetroArch. Mario Kart Wii y PS2 no tienen Netplay en Android; juégalos en local con varios mandos en la BOX.</div>
+</section>
+
+<!-- ===================================================== 20 -->
+<section id="bios">
+<h2 class="sec"><span class="n">20.</span>Comprobar BIOS <a class="top" href="#inicio">↑ índice</a></h2>
+<p><span class="path">Ajustes › Comprobar BIOS</span> revisa, para cada consola con juegos, qué BIOS necesita, si está y si su MD5 es el correcto.</p>
+<ul>
+<li>✓ correcta · ⚠ el archivo existe pero el MD5 no coincide (otra versión o dañada) · ✗ falta.</li>
+<li>"obligatoria" u "opcional", con una nota y el MD5 esperado.</li>
+<li><b>Carpetas donde buscar</b>: separadas por <code>;</code>. También mira <code>Andro-EMU/bios</code> y <code>&lt;ROMs&gt;/bios</code>.</li>
+</ul>
+<div class="warn">Andro-EMU no descarga BIOS. Cópialas de tu propia consola. Además, cada emulador independiente suele pedir la BIOS en su propio menú la primera vez: elige ahí el mismo archivo.</div>
+</section>
+
+<!-- ===================================================== 21 -->
+<section id="temas">
+<h2 class="sec"><span class="n">21.</span>Temas y aspecto <a class="top" href="#inicio">↑ índice</a></h2>
+<h3>Elegir un tema</h3>
+<p><span class="path">Ajustes › Tema y aspecto › Tema</span>. Un tema cambia colores, vista de juegos, tamaños y letra. Vienen 12 de serie: Neón nocturno, Medianoche, Arcade de barrio, Bosque, Sakura, Océano, Monocromo, Alto contraste, Papel, Caramelo, Mandos clásicos y Consolas clásicas. Los temas que importes aparecen en la misma lista.</p>
+<h3>Instalar un tema (.zip)</h3>
+<ol>
+<li>Copia el <code>.zip</code> del tema a la caja (Descargas, pendrive…). No hace falta descomprimirlo.</li>
+<li><span class="path">Ajustes › Tema y aspecto › Importar tema</span> y elige el zip.</li>
+<li>Se instala en <code>Andro-EMU/themes/</code> y se aplica al momento. Para cambiar de tema, elígelo en <b>Tema</b>.</li>
+</ol>
+<p>Los temas Retro Atardecer, Cosmos y Cristal que te preparé traen un fondo distinto para cada consola.</p>
+<h3>Colores y fondo</h3>
+<table>
+<tr><th>Ajuste</th><th>Qué hace</th></tr>
+<tr><td>Paleta</td><td>Los colores base (las 10 de arriba)</td></tr>
+<tr><td>Color de acento propio</td><td><code>#RRGGBB</code>; vacío = el de la paleta</td></tr>
+<tr><td>Tamaño de letra</td><td>Escala de todo el texto</td></tr>
+<tr><td>Redondeo de esquinas</td><td>De cuadrado a muy redondo</td></tr>
+<tr><td>Estilo de fondo</td><td>Degradado, Color sólido, Color del sistema, Fanart del juego, Imagen propia</td></tr>
+<tr><td>Elegir imagen de fondo</td><td>Una imagen tuya para todo</td></tr>
+<tr><td>Oscurecer fondo</td><td>Para que el texto se lea mejor</td></tr>
+<tr><td>Restablecer aspecto</td><td>Vuelve a la paleta y fondo originales</td></tr>
+</table>
+<h3>Editor de tema</h3>
+<p><span class="path">Ajustes › Tema y aspecto › Editor de tema</span> cambia todo y lo guarda:</p>
+<ul>
+<li><b>Colores</b>: paleta base y cada color en <code>#RRGGBB</code>.</li>
+<li><b>Letra</b>: tipo (Del sistema, Sans, Con serifa, Monoespaciada retro, Manuscrita) y tamaño.</li>
+<li><b>Lista de juegos</b>: vista de juegos y de sistemas, ancho de la lista, tamaño de carátulas en carrusel, columnas, forma de carátulas (Caja 3:4, Cuadrada, Panorámica 16:9, CD), alto de filas.</li>
+<li><b>Imagen y vídeo del detalle</b>: tamaño, reproducir vídeo, espera antes del vídeo, vídeo sin sonido.</li>
+<li><b>Formas y movimiento</b>: esquinas, zoom al enfocar. <b>Fondo</b> y <b>Transición</b> (Deslizar, Fundido, Zoom, Sin animación).</li>
+<li><b>Guardar como…</b> (en <code>Andro-EMU/themes</code>), <b>Exportar tema actual (.zip)</b> (a Descargas, para pasarlo a otro aparato), <b>Importar tema</b>, <b>Deshacer cambios</b>.</li>
+</ul>
+<h3>Crear tu propio tema con fondos por consola</h3>
+<pre>MiTema.zip
+├── theme.json
+├── fondo.jpg
+└── sistemas/
+    ├── psx.jpg        ← fondo de PS1
+    ├── psx-logo.png
+    ├── ps2.jpg
+    └── snes.ogg       ← sonido al elegir SNES</pre>
+<pre>{
+  "name": "Mi tema",
+  "base": "midnight",
+  "backgroundImage": "fondo.jpg",
+  "systems": {
+    "psx":  { "color": "#9E9E9E", "background": "sistemas/psx.jpg", "logo": "sistemas/psx-logo.png" },
+    "ps2":  { "background": "sistemas/ps2.jpg" },
+    "snes": { "sound": "sistemas/snes.ogg" }
+  }
+}</pre>
+<p>Por cada consola (con su id de la <a href="#lista-sistemas">lista de sistemas</a>) puedes poner <code>color</code>, <code>background</code>, <code>logo</code>, <code>controller</code> (imagen del mando para el carrusel de mandos), <code>console</code> (imagen de la consola) y <code>sound</code>. <code>base</code> es la paleta: neon, midnight, arcade, forest, sakura, ocean, mono, contrast, paper o candy.</p>
+<h3>Sonidos e imágenes sueltas</h3>
+<p>Sin hacer un tema: pon <code>&lt;id&gt;.ogg</code>/<code>.mp3</code>/<code>.wav</code> (sonido), <code>&lt;id&gt;.png</code> (mando) o <code>&lt;id&gt;-consola.png</code> (consola) en <code>Andro-EMU/media/systems/</code>. Ejemplo: <code>psx.png</code>, <code>snes.ogg</code>.</p>
+<div class="note">Usa imágenes tuyas o libres. Andro-EMU no incluye logos ni diseños de otras marcas o frontends.</div>
+</section>
+
+<!-- ===================================================== 22 -->
+<section id="interfaz">
+<h2 class="sec"><span class="n">22.</span>Interfaz <a class="top" href="#inicio">↑ índice</a></h2>
+<p><span class="path">Ajustes › Interfaz</span></p>
+<h3>Vistas</h3>
+<table>
+<tr><th>Ajuste</th><th>Opciones</th></tr>
+<tr><td>Vista de sistemas</td><td>Carrusel de mandos, de consolas, horizontal, vertical, Cuadrícula, Lista</td></tr>
+<tr><td>Vista de juegos (por defecto)</td><td>Lista con detalles, compacta, Cuadrícula, Carrusel horizontal o vertical. Cada consola puede tener la suya.</td></tr>
+<tr><td>Columnas de la cuadrícula</td><td>Cuántas carátulas por fila</td></tr>
+<tr><td>Forma de las carátulas</td><td>Caja (3:4), Cuadrada, Panorámica (16:9), CD</td></tr>
+<tr><td>Tamaño de las filas</td><td>Compacta, Normal, Grande</td></tr>
+<tr><td>Pantalla al arrancar</td><td>Lista de sistemas, Último sistema usado, Favoritos, Todos los juegos, Apps Android</td></tr>
+</table>
+<h3>Animaciones</h3>
+<p>Animaciones (on/off), Transición entre pantallas, Velocidad de animación, Zoom al enfocar, Desplazar títulos largos, Animación al lanzar juego. Si la caja va lenta, apaga las animaciones.</p>
+<h3>Información en pantalla</h3>
+<p>Mostrar reloj, Reloj de 24 horas, Mostrar batería (celular), Número de juegos, Información del sistema, Descripciones de juegos, Estrella de favorito, Valoración con estrellas, Barra de ayuda de botones, Letra gigante al desplazarse (la inicial del juego en grande cuando recorres listas largas), Botones táctiles.</p>
+<h3>Ordenación y filtros</h3>
+<table>
+<tr><th>Ajuste</th><th>Qué hace</th></tr>
+<tr><td>Orden por defecto</td><td>Para consolas sin orden propio</td></tr>
+<tr><td>Favoritos primero</td><td>Los favoritos arriba de todo</td></tr>
+<tr><td>Ignorar artículos al ordenar</td><td>"The Legend of Zelda" se ordena en la L</td></tr>
+<tr><td>Artículos a ignorar</td><td>Lista separada por comas (the, el, la…)</td></tr>
+<tr><td>Mostrar juegos ocultos</td><td>Muestra los que ocultaste</td></tr>
+<tr><td>Mostrar solo favoritos</td><td>En todas las consolas. Si una consola dice "Hay N juegos, pero están ocultos", es esto: pulsa "Mostrar todo".</td></tr>
+<tr><td>Mostrar solo juegos scrapeados</td><td>Oculta los que no tienen datos</td></tr>
+<tr><td>Borrar orden y vista por sistema</td><td>Todas las consolas vuelven a "Por defecto"</td></tr>
+</table>
+<h3>Pantalla</h3>
+<p>Pantalla completa (oculta las barras de Android) y Mantener pantalla encendida.</p>
+</section>
+
+<!-- ===================================================== 23 -->
+<section id="biblioteca">
+<h2 class="sec"><span class="n">23.</span>Biblioteca y carpetas (ajustes) <a class="top" href="#inicio">↑ índice</a></h2>
+<p><span class="path">Ajustes › Biblioteca y carpetas</span></p>
+<figure class="shot">
+<div class="tv">
+<div class="bar"><span>Biblioteca y carpetas</span><span></span></div>
+<div class="set"><div class="h">Carpetas</div>
+<div class="r">Añadir carpeta de ROMs… <i>Elegir con el navegador de carpetas</i></div>
+<div class="r">Elegir carpeta de medios… <i>Carpeta privada de la app</i></div>
+<div class="r">Elegir carpeta de configuración… <i>/storage/emulated/0/Andro-EMU</i></div>
+<div class="r">📁 Abrir la carpeta de Andro-EMU</div>
+<div class="r on">📁 Abrir la carpeta de DATs <i>Aquí se pegan los .dat</i></div>
+<div class="h">Pendrive, SD y discos externos</div>
+<div class="r">Detectar unidades automáticamente <i>Sí</i></div></div>
+</div>
+<figcaption>Pantalla de ejemplo: Biblioteca y carpetas.</figcaption>
+</figure>
+<h3>Carpetas</h3>
+<table>
+<tr><th>Ajuste</th><th>Qué hace</th></tr>
+<tr><td>Añadir carpeta de ROMs…</td><td>Navegador de carpetas: elige la carpeta que contiene las carpetas de consolas</td></tr>
+<tr><td>Elegir carpeta de medios…</td><td>Dónde se guardan carátulas y vídeos descargados</td></tr>
+<tr><td>Elegir carpeta de configuración…</td><td>Temas, DATs, BIOS, custom_systems.json, custom_emulators.json, copia de seguridad (de serie <code>/storage/emulated/0/Andro-EMU</code>)</td></tr>
+<tr><td>Abrir la carpeta de Andro-EMU</td><td>Abre el navegador de archivos ahí, para ver dónde está y pegar cosas</td></tr>
+<tr><td>Abrir la carpeta de DATs</td><td>Lo mismo en <code>Andro-EMU/dats</code> (la crea si no existe)</td></tr>
+<tr><td>Carpetas de ROMs / configuración / medios</td><td>Las mismas rutas, para escribirlas a mano (varias carpetas de ROMs separadas con <code>;</code>)</td></tr>
+<tr><td>Crear carpetas de sistemas</td><td>Crea una subcarpeta por consola en la primera carpeta de ROMs</td></tr>
+</table>
+<h3>Pendrive, SD y discos externos</h3>
+<table>
+<tr><th>Ajuste</th><th>Qué hace</th></tr>
+<tr><td>Detectar unidades automáticamente</td><td>Busca juegos en cualquier unidad conectada</td></tr>
+<tr><td>Carpetas de juegos en la unidad</td><td>Qué carpetas buscar en la raíz: ROMs, roms, Roms, Juegos, Games</td></tr>
+<tr><td>Carpetas de sistema en la raíz</td><td>Acepta <code>&lt;unidad&gt;/psx</code> sin carpeta ROMs</td></tr>
+<tr><td>Reescanear al conectar o quitar</td><td>Actualiza la lista sola</td></tr>
+<tr><td>Recordar juegos de unidades quitadas</td><td>Conserva favoritos y datos del disco quitado</td></tr>
+<tr><td>Mostrar juegos de unidades quitadas</td><td>Los muestra atenuados</td></tr>
+</table>
+<h3>Escaneo</h3>
+<table>
+<tr><th>Ajuste</th><th>Qué hace</th></tr>
+<tr><td>Escanear al iniciar</td><td>Busca juegos nuevos cada vez que abres la app</td></tr>
+<tr><td>Buscar en subcarpetas / Profundidad máxima</td><td>Encuentra juegos dentro de subcarpetas (por ejemplo <code>ps3/Juego/PS3_GAME</code>)</td></tr>
+<tr><td>Incluir archivos ocultos</td><td>Los que empiezan por punto</td></tr>
+<tr><td>Ocultar discos de juegos multidisco</td><td>Oculta lo que ya incluye un .m3u o .cue</td></tr>
+<tr><td>Imágenes y vídeos locales por nombre</td><td>Ver <a href="#medios">Medios propios</a></td></tr>
+<tr><td>Carpetas ignoradas</td><td>No se buscan juegos dentro (media, images, videos, bios, covers…)</td></tr>
+<tr><td>Reescanear ahora</td><td>Escaneo manual</td></tr>
+<tr><td>Borrar datos scrapeados</td><td>Quita descripciones y medios de todos los juegos (no toca ROMs)</td></tr>
+</table>
+</section>
+
+<!-- ===================================================== 24 -->
+<section id="apps">
+<h2 class="sec"><span class="n">24.</span>Apps y juegos Android <a class="top" href="#inicio">↑ índice</a></h2>
+<p>Los juegos de Android instalados pueden salir como una consola más ("Android").</p>
+<ul>
+<li><b>Mostrar sistema Android</b>.</li>
+<li><b>Qué apps mostrar</b>: Solo juegos, Todas las apps, o Solo las que yo elija (marca cada una en la lista de abajo).</li>
+<li><b>Usar icono si no hay carátula</b>.</li>
+<li><b>Scrapear carátulas de apps</b> con SteamGridDB o IGDB.</li>
+</ul>
+</section>
+
+<!-- ===================================================== 25 -->
+<section id="otros-ajustes">
+<h2 class="sec"><span class="n">25.</span>Sonido, salvapantallas, control parental y más <a class="top" href="#inicio">↑ índice</a></h2>
+<h3 id="sonido">Sonido</h3>
+<p>Sonidos de navegación y su volumen (clic al moverse, sonido al saltar con L1/R1 y al abrir el menú del juego). Sonido de cada consola (melodía propia en el carrusel de mandos) y su volumen. Sonidos e imágenes propias: ver <a href="#temas">Temas</a>.</p>
+<h3 id="salvapantallas">Salvapantallas</h3>
+<table>
+<tr><th>Ajuste</th><th>Opciones</th></tr>
+<tr><td>Activar salvapantallas</td><td>Sí (de serie)</td></tr>
+<tr><td>Esperar</td><td>Minutos sin tocar nada (de serie 5)</td></tr>
+<tr><td>Tipo</td><td>Atenuar, Negro, Pase de carátulas, Juego aleatorio con info</td></tr>
+<tr><td>Cambiar imagen cada</td><td>Segundos</td></tr>
+<tr><td>Solo favoritos</td><td>Muestra solo tus favoritos</td></tr>
+<tr><td>Mostrar nombre y sistema</td><td>Texto sobre la imagen</td></tr>
+<tr><td>Probar ahora</td><td>Lo enciende al momento</td></tr>
+</table>
+<p>Cualquier botón lo cierra (ese botón no hace nada más).</p>
+<h3 id="parental">Modo de interfaz y control parental</h3>
+<ul>
+<li><b>Completo</b>: todo.</li>
+<li><b>Kiosco</b>: se juega, pero no se ven los ajustes ni la edición.</li>
+<li><b>Infantil</b>: solo los juegos marcados como aptos para niños (<kbd>SELECT</kbd> › Marcar apto para niños).</li>
+<li><b>PIN para desbloquear</b>: para volver a Completo hay que escribirlo (<span class="path">Ajustes › Desbloquear ajustes</span>). Vacío = sin PIN.</li>
+</ul>
+<h3 id="android">Sistema Android</h3>
+<p>Usar Andro-EMU como pantalla de inicio, estado del permiso de acceso a archivos, accesos a los ajustes de Android, Wi-Fi y Bluetooth, e información de la app.</p>
+<h3 id="copia">Copia de seguridad</h3>
+<ul>
+<li><b>Exportar ajustes</b>: guarda todo en <code>Andro-EMU/settings-backup.json</code>.</li>
+<li><b>Importar ajustes</b>: los recupera desde ese archivo.</li>
+<li><b>Restablecer todos los ajustes</b>: vuelve a los de fábrica. No borra juegos ni medios.</li>
+</ul>
+<h3 id="acerca">Acerca de</h3>
+<p>Versión instalada, sistemas definidos, juegos en la biblioteca, juegos scrapeados, carpeta de configuración y de medios.</p>
+</section>
+
+<!-- ===================================================== 26 -->
+<section id="mapa-ajustes">
+<h2 class="sec"><span class="n">26.</span>Mapa completo de Ajustes <a class="top" href="#inicio">↑ índice</a></h2>
+<p>Pulsa <kbd>START</kbd> para abrir Ajustes. Este es el orden del menú principal y dónde se explica cada parte.</p>
+<figure class="shot">
+<div class="tv">
+<div class="bar"><span>Menú principal</span><span>Modo: Completo</span></div>
+<div class="set">
+<div class="r on">☁ Scraper <i>Carátulas, capturas y descripciones</i></div>
+<div class="r">▦ Interfaz <i>Vistas, animaciones, reloj…</i></div>
+<div class="r">🎨 Tema y aspecto <i>Paletas, temas, fondo, letra</i></div>
+<div class="r">🕹 Sistemas visibles</div>
+<div class="r">★ Colecciones</div>
+<div class="r">🎮 Emuladores</div>
+<div class="r">⚙ Ajustes por consola</div>
+<div class="r">… </div></div>
+</div>
+<figcaption>Pantalla de ejemplo: menú principal de Ajustes.</figcaption>
+</figure>
+<table>
+<tr><th>Menú</th><th>Contiene</th><th>Capítulo</th></tr>
+<tr><td>Modo actual / Desbloquear ajustes</td><td>Modo Completo, Kiosco o Infantil; PIN</td><td><a href="#parental">25</a></td></tr>
+<tr><td>Scraper</td><td>Scrapear muchos juegos; Opciones y credenciales</td><td><a href="#scraper">11</a></td></tr>
+<tr><td>Interfaz</td><td>Vistas, animaciones, información, ordenación</td><td><a href="#interfaz">22</a></td></tr>
+<tr><td>Tema y aspecto</td><td>Temas, editor, importar, colores, fondo</td><td><a href="#temas">21</a></td></tr>
+<tr><td>Sistemas visibles</td><td>Qué consolas salen y en qué orden</td><td><a href="#sistemas">6</a></td></tr>
+<tr><td>Colecciones</td><td>Automáticas y propias</td><td><a href="#colecciones">10</a></td></tr>
+<tr><td>Emuladores</td><td>Prioridad, RetroArch, emulador por sistema</td><td><a href="#emuladores">14</a></td></tr>
+<tr><td>Ajustes por consola</td><td>Mando, multijugador, pantalla (RetroArch)</td><td><a href="#por-consola">16</a></td></tr>
+<tr><td>RetroArch: Por defecto</td><td>Ajustes X5 Pro y opciones generales</td><td><a href="#por-consola">16</a></td></tr>
+<tr><td>Jugadores y mandos</td><td>J1–J8</td><td><a href="#mandos">17</a></td></tr>
+<tr><td>Remapear botones del mando</td><td>Por jugador, con asistente</td><td><a href="#mandos">17</a></td></tr>
+<tr><td>Teclas rápidas (hotkeys)</td><td>Botón base y combinaciones</td><td><a href="#hotkeys">18</a></td></tr>
+<tr><td>Netplay</td><td>BOX anfitrión</td><td><a href="#netplay">19</a></td></tr>
+<tr><td>Instalar emuladores</td><td>Qué falta y enlaces; PPSSPP y Dolphin automáticos</td><td><a href="#instalar-emus">15</a></td></tr>
+<tr><td>Comprobar BIOS</td><td>Falta / correcta (MD5)</td><td><a href="#bios">20</a></td></tr>
+<tr><td>Biblioteca y carpetas</td><td>Carpetas, discos, escaneo, DATs</td><td><a href="#biblioteca">23</a></td></tr>
+<tr><td>Apps y juegos Android</td><td>Juegos de Android como consola</td><td><a href="#apps">24</a></td></tr>
+<tr><td>Botones de Andro-EMU</td><td>Botones de los menús, L1/R1, L2/R2</td><td><a href="#mandos">17</a></td></tr>
+<tr><td>Mandos Bluetooth</td><td>Buscar y emparejar</td><td><a href="#mandos">17</a></td></tr>
+<tr><td>Sonido</td><td>Clics y melodías</td><td><a href="#sonido">25</a></td></tr>
+<tr><td>Salvapantallas</td><td>Tipo y tiempo</td><td><a href="#salvapantallas">25</a></td></tr>
+<tr><td>Modo de interfaz y control parental</td><td>Kiosco, Infantil, PIN</td><td><a href="#parental">25</a></td></tr>
+<tr><td>Sistema Android</td><td>Pantalla de inicio, permisos</td><td><a href="#android">25</a></td></tr>
+<tr><td>Copia de seguridad</td><td>Exportar, importar, restablecer</td><td><a href="#copia">25</a></td></tr>
+<tr><td>Reescanear biblioteca</td><td>Buscar juegos ahora</td><td><a href="#biblioteca">23</a></td></tr>
+<tr><td>Acerca de</td><td>Versión y estadísticas</td><td><a href="#acerca">25</a></td></tr>
+</table>
+</section>
+
+<!-- ===================================================== 27 -->
+<section id="lista-sistemas">
+<h2 class="sec"><span class="n">27.</span>Sistemas y emuladores reconocidos <a class="top" href="#inicio">↑ índice</a></h2>
+<p>La carpeta de cada consola puede llamarse con cualquiera de los nombres de la tercera columna (mayúsculas o minúsculas). Donde dice zip, 7z, el juego puede estar comprimido. <i>RetroArch</i> significa que hay núcleo de RetroArch, pero de serie solo se usa en NES y SNES.</p>
+<table>
+<tr><th>Consola</th><th>id</th><th>Nombres de carpeta</th><th>Extensiones</th><th>Emuladores que reconoce</th></tr>
+<tr><td>Nintendo Entertainment System</td><td><code>nes</code></td><td>nes, famicom, fds</td><td>nes, fds, unf, unif, zip, 7z</td><td>NES.emu, iNES, Nesoid, <i>RetroArch</i></td></tr>
+<tr><td>Super Nintendo</td><td><code>snes</code></td><td>snes, sfc, superfamicom</td><td>sfc, smc, fig, swc, bs, zip, 7z</td><td>Snes9x EX+, <i>RetroArch</i></td></tr>
+<tr><td>Nintendo 64</td><td><code>n64</code></td><td>n64</td><td>n64, z64, v64, zip, 7z</td><td>M64Plus FZ, <i>RetroArch</i></td></tr>
+<tr><td>Game Boy</td><td><code>gb</code></td><td>gb</td><td>gb, zip, 7z</td><td>GBC.emu, Pizza Boy GBC, <i>RetroArch</i></td></tr>
+<tr><td>Game Boy Color</td><td><code>gbc</code></td><td>gbc</td><td>gbc, zip, 7z</td><td>GBC.emu, Pizza Boy GBC, <i>RetroArch</i></td></tr>
+<tr><td>Game Boy Advance</td><td><code>gba</code></td><td>gba</td><td>gba, zip, 7z</td><td>GBA.emu, Pizza Boy GBA, <i>RetroArch</i></td></tr>
+<tr><td>Nintendo DS</td><td><code>nds</code></td><td>nds</td><td>nds, dsi, zip, 7z</td><td>DraStic, melonDS, <i>RetroArch</i></td></tr>
+<tr><td>Nintendo 3DS</td><td><code>n3ds</code></td><td>n3ds, 3ds</td><td>3ds, cci, cxi, app, 3dsx</td><td>Azahar, Citra, Citra MMJ, <i>RetroArch</i></td></tr>
+<tr><td>GameCube</td><td><code>gc</code></td><td>gc, gamecube, ngc</td><td>iso, gcm, gcz, rvz, ciso, wbfs, dol, elf</td><td>Dolphin, Dolphin MMJR2, <i>RetroArch</i></td></tr>
+<tr><td>Wii</td><td><code>wii</code></td><td>wii</td><td>iso, wbfs, rvz, gcz, ciso, wad, wia</td><td>Dolphin, Dolphin MMJR2, <i>RetroArch</i></td></tr>
+<tr><td>Nintendo Switch</td><td><code>switch</code></td><td>switch</td><td>nsp, xci, nca, nro</td><td>Eden, Emulador de Switch (Abrir con…)</td></tr>
+<tr><td>Wii U</td><td><code>wiiu</code></td><td>wiiu</td><td>wua, wud, wux, rpx</td><td>Cemu</td></tr>
+<tr><td>Virtual Boy</td><td><code>virtualboy</code></td><td>virtualboy</td><td>vb, zip, 7z</td><td><i>RetroArch</i></td></tr>
+<tr><td>Pokémon mini</td><td><code>pokemini</code></td><td>pokemini</td><td>min, zip, 7z</td><td><i>RetroArch</i></td></tr>
+<tr><td>Master System</td><td><code>mastersystem</code></td><td>mastersystem</td><td>sms, zip, 7z</td><td>MD.emu, Pizza Boy SC, <i>RetroArch</i></td></tr>
+<tr><td>Mega Drive / Genesis</td><td><code>megadrive</code></td><td>megadrive, genesis, md</td><td>md, gen, smd, bin, zip, 7z</td><td>MD.emu, Pizza Boy SC, <i>RetroArch</i></td></tr>
+<tr><td>Game Gear</td><td><code>gamegear</code></td><td>gamegear</td><td>gg, zip, 7z</td><td>Pizza Boy SC, <i>RetroArch</i></td></tr>
+<tr><td>Mega-CD / Sega CD</td><td><code>segacd</code></td><td>segacd, megacd</td><td>cue, chd, iso, m3u</td><td>MD.emu (CD), Pizza Boy SC, <i>RetroArch</i></td></tr>
+<tr><td>32X</td><td><code>sega32x</code></td><td>sega32x, 32x</td><td>32x, zip, 7z</td><td><i>RetroArch</i></td></tr>
+<tr><td>Saturn</td><td><code>saturn</code></td><td>saturn</td><td>cue, chd, iso, ccd, m3u, mds</td><td>Yaba Sanshiro 2, Saturn.emu, <i>RetroArch</i></td></tr>
+<tr><td>Dreamcast</td><td><code>dreamcast</code></td><td>dreamcast, dc</td><td>gdi, cdi, chd, cue, m3u</td><td>Redream, Flycast, <i>RetroArch</i></td></tr>
+<tr><td>PlayStation</td><td><code>psx</code></td><td>psx, ps1, playstation</td><td>cue, chd, pbp, m3u, iso, img, ecm, mds, ccd</td><td>DuckStation, <i>RetroArch</i></td></tr>
+<tr><td>PlayStation 2</td><td><code>ps2</code></td><td>ps2</td><td>iso, chd, cso, bin, gz</td><td>NetherSX2 / AetherSX2</td></tr>
+<tr><td>PlayStation 3</td><td><code>ps3</code></td><td>ps3</td><td>iso, ps3</td><td>aPS3e (juego en carpeta), aPS3e (ISO)</td></tr>
+<tr><td>PlayStation Portable</td><td><code>psp</code></td><td>psp</td><td>iso, cso, pbp, chd</td><td>PPSSPP, PPSSPP Gold, <i>RetroArch</i></td></tr>
+<tr><td>PC Engine / TurboGrafx-16</td><td><code>pcengine</code></td><td>pcengine, tg16, turbografx16, pcenginecd</td><td>pce, sgx, cue, chd, ccd, zip, 7z</td><td>PCE.emu, PCE.emu (CD), <i>RetroArch</i></td></tr>
+<tr><td>Neo Geo</td><td><code>neogeo</code></td><td>neogeo</td><td>zip, 7z</td><td>MAME4droid 2024, NEO.emu, <i>RetroArch</i></td></tr>
+<tr><td>Neo Geo Pocket</td><td><code>ngp</code></td><td>ngp, ngpc</td><td>ngp, ngc, zip, 7z</td><td>NGP.emu, <i>RetroArch</i></td></tr>
+<tr><td>Arcade</td><td><code>arcade</code></td><td>arcade, mame, fbneo, cps1, cps2, cps3</td><td>zip, 7z</td><td>Flycast, MAME4droid 2024, NEO.emu, <i>RetroArch</i></td></tr>
+<tr><td>Atari 2600</td><td><code>atari2600</code></td><td>atari2600</td><td>a26, bin, zip, 7z</td><td><i>RetroArch</i></td></tr>
+<tr><td>Atari 7800</td><td><code>atari7800</code></td><td>atari7800</td><td>a78, bin, zip, 7z</td><td><i>RetroArch</i></td></tr>
+<tr><td>Atari Lynx</td><td><code>lynx</code></td><td>lynx</td><td>lnx, o, zip, 7z</td><td>Lynx.emu, <i>RetroArch</i></td></tr>
+<tr><td>WonderSwan</td><td><code>wonderswan</code></td><td>wonderswan, wonderswancolor, wsc</td><td>ws, wsc, zip, 7z</td><td>Swan.emu, <i>RetroArch</i></td></tr>
+<tr><td>MSX</td><td><code>msx</code></td><td>msx, msx1, msx2</td><td>rom, mx1, mx2, dsk, cas, zip, 7z</td><td>MSX.emu, <i>RetroArch</i></td></tr>
+<tr><td>Commodore 64</td><td><code>c64</code></td><td>c64</td><td>d64, t64, prg, crt, tap, m3u, zip, 7z</td><td>C64.emu, <i>RetroArch</i></td></tr>
+<tr><td>MS-DOS</td><td><code>dos</code></td><td>dos, pc, msdos</td><td>dosz, exe, com, bat, conf, zip, 7z</td><td><i>RetroArch</i></td></tr>
+<tr><td>Windows (PC)</td><td><code>windows</code></td><td>windows, pc-windows, winlator</td><td>desktop, lnk</td><td>Winlator Cmod</td></tr>
+<tr><td>ScummVM</td><td><code>scummvm</code></td><td>scummvm</td><td>scummvm, svm, zip, 7z</td><td><i>RetroArch</i></td></tr>
+<tr><td>Ports</td><td><code>ports</code></td><td>ports</td><td>sh, zip, pk3, wad</td><td><i>RetroArch</i></td></tr>
+<tr><td>Android</td><td><code>android</code></td><td>—</td><td>apps instaladas</td><td>—</td></tr>
+</table>
+
+<p>Más consolas o nombres de carpeta: <code>Andro-EMU/custom_systems.json</code>. Más emuladores: <code>Andro-EMU/custom_emulators.json</code>.</p>
+</section>
+
+<!-- ===================================================== 28 -->
+<section id="x5pro">
+<h2 class="sec"><span class="n">28.</span>Consejos para la X5 Pro <a class="top" href="#inicio">↑ índice</a></h2>
+<p>La X5 Pro tiene un RK3588S (4 núcleos A76 + 4 A55), GPU <b>Mali-G610</b>, 8 GB de RAM y Android 12.</p>
+<table>
+<tr><th>Consola</th><th>Qué esperar y qué ajustar</th></tr>
+<tr><td>Hasta PS1, N64, DS, Dreamcast, PSP</td><td>A velocidad completa, con resolución 2x–3x.</td></tr>
+<tr><td>PS2 (NetherSX2)</td><td>La mayoría van bien con Vulkan y 2x. Los más pesados, a 1x.</td></tr>
+<tr><td>GameCube / Wii (Dolphin)</td><td>Bien a 1x–2x con Vulkan. Importa <code>dolphin-x5pro.zip</code>.</td></tr>
+<tr><td>3DS (Azahar)</td><td>Bien a 1x–2x.</td></tr>
+<tr><td>Switch (Eden)</td><td>Juegos ligeros bien. Los pesados (Super Mario Odyssey) no llegan a 30 FPS: es el límite del Mali-G610. Modo dock apagado, sin antialiasing, resolución 0.75x, y deja que se compilen los shaders la primera vez.</td></tr>
+<tr><td>PS3 (aPS3e) y Wii U (Cemu)</td><td>Experimentales: pocos juegos jugables.</td></tr>
+</table>
+<div class="warn"><b>No uses drivers Turnip ni Freedreno</b> en la X5 Pro: son para GPU Adreno (Qualcomm) y no funcionan con Mali. Sirven en un celular con Adreno, no en la caja.</div>
+<ul>
+<li>Usa el disco por USB 3 (puerto azul) para que carguen más rápido los ISO grandes.</li>
+<li>Si la caja se calienta, el rendimiento baja: dale ventilación.</li>
+<li>La caché de shaders de cada emulador hace que el primer minuto de un juego vaya a tirones; después mejora.</li>
+</ul>
+</section>
+
+<!-- ===================================================== 29 -->
+<section id="faq">
+<h2 class="sec"><span class="n">29.</span>Preguntas frecuentes <a class="top" href="#inicio">↑ índice</a></h2>
+
+<h3>Instalación y actualizaciones</h3>
+<details open><summary><b>¿Tengo que desinstalar para actualizar?</b></summary><p>No, desde la versión 0.2.95. Solo una vez si vienes de una anterior. Ver <a href="#instalar">capítulo 2</a>.</p></details>
+<details><summary><b>¿Cómo sé si tengo la última versión?</b></summary><p><span class="path">Ajustes › Acerca de › Versión</span> y compáralo con el número de la página de Releases. Si dice 0.1.0, es muy vieja.</p></details>
+<details><summary><b>¿Release o debug?</b></summary><p>Release. La debug es igual pero más pesada y solo sirve para buscar fallos.</p></details>
+<details><summary><b>¿Qué trae el zip "todo"?</b></summary><p>Las dos APK, el paquete de configuraciones para la X5 Pro, la guía HTML, las guías PDF, la página de descargas de emuladores y este manual. Sin ROMs ni BIOS.</p></details>
+<details><summary><b>¿Pierdo mis favoritos si actualizo?</b></summary><p>No, si instalas encima. Si tienes que desinstalar, Android borra los datos privados de la app: favoritos, colecciones, veces jugado y lo scrapeado en la carpeta privada. Antes de desinstalar haz <span class="path">Copia de seguridad › Exportar ajustes</span> (guarda los ajustes) y elige una <b>carpeta de medios</b> propia para que las carátulas y vídeos no se borren.</p></details>
+
+<h3>Juegos y carpetas</h3>
+<details><summary><b>No aparece ningún juego</b></summary><p>1) Comprueba el permiso de archivos (<span class="path">Ajustes › Sistema Android</span>). 2) Que las carpetas se llamen como en la <a href="#lista-sistemas">tabla</a>. 3) <b>Reescanear ahora</b>. 4) Si dice "Hay N juegos, pero están ocultos", tienes "Mostrar solo favoritos" encendido: pulsa "Mostrar todo".</p></details>
+<details><summary><b>Falta una consola en el carrusel</b></summary><p>Puede estar oculta (<kbd>SELECT</kbd> › Sistemas visibles) o no tener juegos (Ocultar sistemas sin juegos).</p></details>
+<details><summary><b>Mi carpeta se llama distinto (por ejemplo "playstation2")</b></summary><p>Renómbrala a uno de los nombres de la tabla, o añade el nombre en <code>custom_systems.json</code>.</p></details>
+<details><summary><b>¿Puedo tener juegos en el disco y en la memoria interna?</b></summary><p>Sí. Se suman todas las carpetas y unidades.</p></details>
+<details><summary><b>Desconecté el disco y los juegos siguen saliendo</b></summary><p>Es "Recordar juegos de unidades quitadas": salen atenuados y no se abren hasta reconectarlo. Apaga "Mostrar juegos de unidades quitadas" si no quieres verlos.</p></details>
+<details><summary><b>Salen los discos 1, 2 y 3 de un juego por separado</b></summary><p>Crea un <code>.m3u</code> y enciende "Ocultar discos de juegos multidisco".</p></details>
+<details><summary><b>¿Dónde está la carpeta de Andro-EMU?</b></summary><p><span class="path">Ajustes › Biblioteca y carpetas › Abrir la carpeta de Andro-EMU</span>. De serie es <code>/storage/emulated/0/Andro-EMU</code> (la memoria interna, carpeta Andro-EMU).</p></details>
+
+<h3>Abrir juegos</h3>
+<details><summary><b>El juego no abre o el emulador dice que no encuentra el archivo</b></summary><p>1) Que tengas la última versión. 2) <span class="path">Ajustes › Emuladores › Usar el enlace de almacenamiento de Android</span> debe estar <b>apagado</b>. 3) Abre el emulador una vez solo y añade la carpeta del disco dentro de él. 4) Si sigue, prueba otro emulador para esa consola.</p></details>
+<details><summary><b>Dice "falta emulador"</b></summary><p>Instálalo desde <span class="path">Ajustes › Instalar emuladores</span>. Si ya lo tienes, puede ser otra versión (otro nombre de paquete): elígelo en <kbd>SELECT</kbd> › Emulador del sistema.</p></details>
+<details><summary><b>Mi Citra no sale como opción</b></summary><p>Andro-EMU reconoce Citra oficial, Canary, Nightly y varios forks. Si el tuyo es otro, dime su nombre de paquete. Azahar es el sucesor recomendado.</p></details>
+<details><summary><b>¿Cómo salgo de un juego?</b></summary><p>Depende del emulador (ver <a href="#emuladores">capítulo 14</a>). En RetroArch: <kbd>Home</kbd> + <kbd>START</kbd>. En Eden: Atrás › Salir. Si nada responde, el botón Home del control remoto de la caja siempre vuelve a la pantalla de inicio.</p></details>
+<details><summary><b>¿Por qué no se usa RetroArch para todo?</b></summary><p>Porque los emuladores independientes van mejor en cada consola. RetroArch está limitado de serie a NES y SNES; cámbialo en <span class="path">Ajustes › Emuladores › Consolas que puede emular RetroArch</span>.</p></details>
+<details><summary><b>RetroArch abre en negro</b></summary><p>Usa el RetroArch de 64 bits de retroarch.com (no el de Play Store), dale permiso de todos los archivos y descarga el core desde su Actualizador en línea. Para descartar, apaga "Aplicar ajustes de Andro-EMU".</p></details>
+<details><summary><b>¿Un juego con otro emulador distinto al de su consola?</b></summary><p><kbd>SELECT</kbd> › Emulador para este juego.</p></details>
+
+<h3>Carátulas, vídeos y nombres</h3>
+<details><summary><b>ScreenScraper dice "credenciales rechazadas"</b></summary><p>Además de tu usuario hacen falta credenciales de <b>desarrollador</b> (Dev ID). Pídelas en su foro (enlace en las opciones del scraper) o usa IGDB + SteamGridDB mientras.</p></details>
+<details><summary><b>Ya tengo carátulas y vídeos de otro frontend</b></summary><p>Cópialos con sus carpetas (covers, videos, wheel…) y enciende "Imágenes y vídeos locales por nombre". Ver <a href="#medios">capítulo 12</a>.</p></details>
+<details><summary><b>Un juego tiene la carátula equivocada</b></summary><p>Mantén <kbd>A</kbd> › Elegir carátula desde archivo, o Scrapear este juego. Si el nombre del archivo es raro, primero Identificar y renombrar.</p></details>
+<details><summary><b>¿Qué formatos de imagen acepta?</b></summary><p>png, jpg, jpeg, jfif, webp, gif, bmp, heic, heif y avif.</p></details>
+<details><summary><b>El vídeo no suena</b></summary><p>Editor de tema › Vídeo sin sonido (apágalo).</p></details>
+<details><summary><b>Identificar dice "No encontré esta huella"</b></summary><p>Faltan los DAT de esa consola en <code>Andro-EMU/dats</code>, el archivo es un hack o traducción, o está convertido (CHD, RVZ…). Ver <a href="#renombrar">capítulo 13</a>.</p></details>
+<details><summary><b>¿Puedo renombrar todos los juegos de golpe?</b></summary><p>No dentro de Andro-EMU (para evitar errores masivos). Para eso está Igir en la PC, con su guía aparte.</p></details>
+<details><summary><b>Edité el nombre de un juego y el scraper lo cambió</b></summary><p>No debería: los campos editados a mano quedan protegidos. "Desbloquear campos editados" (en Editar metadatos) quita esa protección.</p></details>
+
+<h3>Mandos</h3>
+<details><summary><b>El mando no se mueve por Andro-EMU</b></summary><p>Revisa en <span class="path">Mandos Bluetooth</span> que esté conectado. Si los botones están cambiados, <span class="path">Botones de Andro-EMU › Reasignar botones</span>.</p></details>
+<details><summary><b>A y B están al revés</b></summary><p><span class="path">Botones de Andro-EMU › Intercambiar A y B</span>.</p></details>
+<details><summary><b>L1/R1 se mueve demasiado rápido o lento</b></summary><p><span class="path">Botones de Andro-EMU › Velocidad del recorrido rápido</span>. Si prefieres saltos de 10 en 10, apaga "recorrido rápido de uno en uno".</p></details>
+<details><summary><b>Quiero que L2/R2 cambien de consola</b></summary><p>Enciende "L2/R2 cambian de consola". Apagado (de serie) saltan de letra.</p></details>
+<details><summary><b>El jugador 2 controla al jugador 1</b></summary><p>En RetroArch: <span class="path">Jugadores y mandos › Manual</span>. En los demás emuladores, en su menú de controles.</p></details>
+<details><summary><b>¿Wiimotes reales?</b></summary><p>Con la DolphinBar en modo 4, en Dolphin: Controles › Wii › "Wiimote real".</p></details>
+
+<h3>Aspecto</h3>
+<details><summary><b>¿Cómo instalo un tema?</b></summary><p><span class="path">Tema y aspecto › Importar tema</span> y elige el .zip. Ver <a href="#temas">capítulo 21</a>.</p></details>
+<details><summary><b>¿Una vista distinta para cada consola?</b></summary><p><kbd>SELECT</kbd> › Vista de la lista en esa consola.</p></details>
+<details><summary><b>Al volver de un submenú pierdo el sitio</b></summary><p>Ya no: Ajustes vuelve a la opción donde estabas.</p></details>
+<details><summary><b>La interfaz va lenta</b></summary><p>Apaga Animaciones y "Reproducir vídeo del juego", o usa la Lista compacta.</p></details>
+
+<h3>Otros</h3>
+<details><summary><b>¿Andro-EMU puede descargar juegos o BIOS?</b></summary><p>No. Solo usa los tuyos.</p></details>
+<details><summary><b>¿Puedo usarlo en el celular?</b></summary><p>Sí. En el celular tiene botones táctiles, vibración y "Solo con Wi-Fi" para el scraper.</p></details>
+<details><summary><b>¿Que los niños no toquen los ajustes?</b></summary><p>Modo Kiosco o Infantil con PIN.</p></details>
+<details><summary><b>¿Puedo jugar en red con la familia?</b></summary><p>Sí, en consolas con RetroArch (ver <a href="#netplay">Netplay</a>). PS2 y Mario Kart Wii no tienen red en Android: juega en local con varios mandos.</p></details>
+<details><summary><b>¿Se puede usar memoria RAM virtual o swap?</b></summary><p>No sin root, y no se recomienda.</p></details>
+</section>
+
+<!-- ===================================================== 30 -->
+<section id="errores">
+<h2 class="sec"><span class="n">30.</span>Mensajes de error y soluciones <a class="top" href="#inicio">↑ índice</a></h2>
+<table>
+<tr><th>Mensaje</th><th>Qué significa</th><th>Qué hacer</th></tr>
+<tr><td>Todavía no hay juegos / No hay juegos aquí</td><td>No encontró juegos</td><td>Permiso de archivos, nombres de carpeta, Reescanear</td></tr>
+<tr><td>Hay N juegos, pero están ocultos</td><td>Filtro "solo favoritos" o "solo scrapeados"</td><td>Pulsa "Mostrar todo"</td></tr>
+<tr><td>Android bloqueó…</td><td>El emulador no aceptó el enlace de almacenamiento</td><td>Andro-EMU reintenta solo con su enlace propio. Deja apagado "Usar el enlace de almacenamiento de Android"</td></tr>
+<tr><td>Failed to open CD image… / file does not exist / No such file</td><td>El emulador no pudo leer el archivo</td><td>Última versión de Andro-EMU; añade la carpeta en el emulador; prueba con el juego abierto desde el propio emulador</td></tr>
+<tr><td>UID … does not have permission to content://…</td><td>Permiso de enlace (versiones viejas)</td><td>Actualiza Andro-EMU</td></tr>
+<tr><td>ScreenScraper rechazó las credenciales (HTTP 401/403)</td><td>Falta o es incorrecto el Dev ID</td><td>Ver <a href="#scraper">Scraper</a></td></tr>
+<tr><td>ScreenScraper: cuota o servidor no disponible</td><td>Demasiadas peticiones o el servidor está caído</td><td>Menos hilos, más pausa, o espera</td></tr>
+<tr><td>Faltan las credenciales de desarrollador</td><td>Elegiste ScreenScraper sin Dev ID</td><td>Ponlas, o cambia de fuente</td></tr>
+<tr><td>No encontré esta huella</td><td>No está en los DAT</td><td>Añade el DAT de esa consola; hacks y conversiones no salen</td></tr>
+<tr><td>Ya existe un archivo llamado…</td><td>Ya hay un juego con el nombre oficial en esa carpeta</td><td>Probablemente es un duplicado: borra uno</td></tr>
+<tr><td>Android no dejó renombrar el archivo</td><td>Unidad de solo lectura o sin permiso</td><td>Revisa el permiso de archivos; el disco no debe estar protegido</td></tr>
+<tr><td>Los .cue / .chd… no se pueden renombrar aquí</td><td>Formato que depende de otros archivos o convertido</td><td>Usa Igir en la PC</td></tr>
+<tr><td>No hay navegador de archivos que abra carpetas</td><td>La caja no tiene "Archivos" compatible</td><td>La ruta queda copiada: ábrela con tu gestor de archivos</td></tr>
+<tr><td>La app no se instaló / conflicto con paquete</td><td>Firma distinta (versión anterior a 0.2.95)</td><td>Desinstala una vez</td></tr>
+<tr><td>Este sistema no tiene core de RetroArch</td><td>Netplay en una consola sin RetroArch</td><td>Netplay solo funciona con RetroArch</td></tr>
+</table>
+</section>
+
+<!-- ===================================================== 31 -->
+<section id="glosario">
+<h2 class="sec"><span class="n">31.</span>Glosario <a class="top" href="#inicio">↑ índice</a></h2>
+<table>
+<tr><th>Palabra</th><th>Significado</th></tr>
+<tr><td>Frontend</td><td>Programa que muestra los juegos y abre los emuladores (Andro-EMU)</td></tr>
+<tr><td>ROM / ISO</td><td>La copia del juego en un archivo</td></tr>
+<tr><td>BIOS / firmware</td><td>Programa interno de la consola que algunos emuladores necesitan</td></tr>
+<tr><td>Emulador independiente</td><td>Una app para una consola (DuckStation, Dolphin…)</td></tr>
+<tr><td>RetroArch / core</td><td>Una app que emula muchas consolas con "núcleos" (cores)</td></tr>
+<tr><td>Scraper / scrapear</td><td>Descargar carátulas y datos de internet</td></tr>
+<tr><td>Medios</td><td>Carátulas, capturas, logos, fanart, marquesinas y vídeos</td></tr>
+<tr><td>Wheel</td><td>Logo del juego con fondo transparente</td></tr>
+<tr><td>Marquesina</td><td>Banner horizontal del juego, como el de una máquina arcade</td></tr>
+<tr><td>Huella / hash (CRC32, MD5, SHA1)</td><td>Código que identifica un archivo por su contenido, no por su nombre</td></tr>
+<tr><td>DAT</td><td>Lista oficial de juegos con sus huellas (No-Intro, Redump)</td></tr>
+<tr><td>CHD, RVZ, CSO</td><td>Formatos comprimidos de disco</td></tr>
+<tr><td>.m3u</td><td>Lista de discos de un mismo juego</td></tr>
+<tr><td>Multitap</td><td>Adaptador para más de dos mandos</td></tr>
+<tr><td>Netplay</td><td>Jugar en red con otros aparatos</td></tr>
+<tr><td>Hotkey</td><td>Combinación de botones para acciones rápidas</td></tr>
+<tr><td>SAF</td><td>Sistema de Android para dar acceso a carpetas (enlaces <code>content://</code>)</td></tr>
+<tr><td>Launcher / pantalla de inicio</td><td>La app que sale al encender o pulsar Home</td></tr>
+</table>
+</section>
+
+<footer style="margin-top:60px;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:14px">
+<p>Manual de Andro-EMU · Diciembre de 2026 · Las pantallas son dibujos de ejemplo. Andro-EMU no incluye ROMs, BIOS ni emuladores.</p>
+<p><a href="#inicio">↑ Volver al índice principal</a></p>
+</footer>
+</main>
+</div>
+<button class="themebtn" onclick="toggleTheme()">◐ Claro / oscuro</button>
+<script>
+function toggleTheme(){var r=document.documentElement;var cur=r.getAttribute('data-theme');var dark=cur?cur==='dark':!matchMedia('(prefers-color-scheme: light)').matches;r.setAttribute('data-theme',dark?'light':'dark');try{localStorage.setItem('manual-theme',r.getAttribute('data-theme'))}catch(e){}}
+try{var t=localStorage.getItem('manual-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
+</script>
+</body>
+</html>
