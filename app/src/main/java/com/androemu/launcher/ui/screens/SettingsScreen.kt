@@ -418,6 +418,12 @@ private fun libraryPage(c: PageCtx): List<SettingItem> = with(c) {
         SettingItem.Action("Elegir carpeta de configuración…", s.configDir) {
             pickFolder { p -> set { it.copy(configDir = p) }; toast("Configuración en: $p") }
         },
+        SettingItem.Action("Abrir la carpeta de Andro-EMU", "Ver dónde está: ${s.configDir}", Icons.Filled.Folder) {
+            com.androemu.launcher.ui.components.FolderOpener.open(context, java.io.File(s.configDir))
+        },
+        SettingItem.Action("Abrir la carpeta de DATs", "Aquí se pegan los .dat: ${com.androemu.launcher.scrape.RomIdentifier.datDir(s).absolutePath}", Icons.Filled.Folder) {
+            com.androemu.launcher.ui.components.FolderOpener.open(context, com.androemu.launcher.scrape.RomIdentifier.datDir(s))
+        },
         SettingItem.TextValue("Carpetas de ROMs", s.romRoots.joinToString(";"), "Separa varias con ;  Cada una contiene subcarpetas por sistema (snes, psx…)") { v ->
             set { it.copy(romRoots = v.split(';').map { r -> r.trim().trimEnd('/') }.filter { r -> r.isNotEmpty() }) }
         },
@@ -508,6 +514,15 @@ private fun scraperPage(c: PageCtx): List<SettingItem> = with(c) {
         add(SettingItem.TextValue("Contraseña", s.ssPassword, password = true) { v -> set { it.copy(ssPassword = v) } })
         add(SettingItem.TextValue("Dev ID", s.ssDevId, "Credenciales de desarrollador (se piden en el foro de ScreenScraper)") { v -> set { it.copy(ssDevId = v) } })
         add(SettingItem.TextValue("Dev password", s.ssDevPassword, password = true) { v -> set { it.copy(ssDevPassword = v) } })
+        add(SettingItem.Header("Identificar y renombrar juegos (DAT)"))
+        add(SettingItem.Action("Abrir la carpeta de DATs", com.androemu.launcher.scrape.RomIdentifier.datDir(s).absolutePath, Icons.Filled.Folder) {
+            com.androemu.launcher.ui.components.FolderOpener.open(context, com.androemu.launcher.scrape.RomIdentifier.datDir(s))
+        })
+        add(SettingItem.Action("Abrir la carpeta de Andro-EMU", s.configDir, Icons.Filled.Folder) {
+            com.androemu.launcher.ui.components.FolderOpener.open(context, java.io.File(s.configDir))
+        })
+        add(link("DATs de cartuchos (No-Intro, paquete diario)", "https://datomatic.no-intro.org/index.php?page=download&s=64"))
+        add(link("DATs de discos (Redump)", "http://redump.org/downloads/"))
         add(SettingItem.Header("Otras claves"))
         add(link("SteamGridDB: obtener API key (al instante)", "https://www.steamgriddb.com/profile/preferences/api"))
         add(link("IGDB: crear app en Twitch (Client ID y Secret)", "https://dev.twitch.tv/console/apps"))

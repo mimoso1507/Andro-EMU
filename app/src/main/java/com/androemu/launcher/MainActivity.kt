@@ -39,15 +39,24 @@ object ActivityEvents {
     val homePressed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     /** Pantalla de salvapantallas visible: la próxima tecla solo la cierra. */
     @Volatile var screensaverActive = false
+    /** La pantalla visible quiere distinguir "mantener Aceptar" (submenú del juego) de una pulsación corta. */
+    @Volatile var longAcceptEnabled = false
+    val longAccept = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 }
 
 class MainActivity : ComponentActivity() {
     private var fastScrollJob: Job? = null
+    private var acceptJob: Job? = null
+    private var acceptDown: KeyEvent? = null
+    private var acceptLongFired = false
 
     // Si se pierde el foco (se abre un emulador, un diálogo…) sin soltar L1/R1, se detiene el recorrido.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) { fastScrollJob?.cancel(); fastScrollJob = null }
+        if (!hasFocus) {
+            fastScrollJob?.cancel(); fastScrollJob = null
+            acceptJob?.cancel(); acceptJob = null; acceptDown = null; acceptLongFired = false
+        }
     }
 
     private val app get() = application as AndroEmuApp
@@ -189,6 +198,35 @@ class MainActivity : ComponentActivity() {
         return when (action) {
             null -> super.dispatchKeyEvent(event)
             InputAction.ACCEPT -> {
+                if (ActivityEvents.longAcceptEnabled || acceptDown != null) {
+                    // Pulsación corta = jugar (se entrega al soltar); mantener ~0,6 s = submenú del juego.
+                    when (event.action) {
+                        KeyEvent.ACTION_DOWN -> if (event.repeatCount == 0) {
+                            acceptDown = event; acceptLongFired = false
+                            acceptJob?.cancel()
+                            acceptJob = lifecycleScope.launch {
+                                delay(600)
+                                acceptLongFired = true
+                                UiSounds.jump(navVolume)
+                                ActivityEvents.longAccept.tryEmit(Unit)
+                            }
+                        }
+                        KeyEvent.ACTION_UP -> {
+                            acceptJob?.cancel(); acceptJob = null
+                            val down = acceptDown
+                            acceptDown = null
+                            if (!acceptLongFired && down != null && !event.isCanceled) {
+                                UiSounds.accept(navVolume)
+                                fun center(src: KeyEvent, act: Int) = KeyEvent(src.downTime, src.eventTime, act, KeyEvent.KEYCODE_DPAD_CENTER, 0,
+                                    src.metaState, src.deviceId, src.scanCode, src.flags, src.source)
+                                super.dispatchKeyEvent(center(down, KeyEvent.ACTION_DOWN))
+                                super.dispatchKeyEvent(center(event, KeyEvent.ACTION_UP))
+                            }
+                            acceptLongFired = false
+                        }
+                    }
+                    return true
+                }
                 if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) UiSounds.accept(navVolume)
                 if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
                     super.dispatchKeyEvent(event)
