@@ -188,7 +188,7 @@ private fun rootPage(c: PageCtx): List<SettingItem> {
     if (c.s.uiMode != UiMode.FULL) return listOf(
         SettingItem.Info("Modo actual", c.s.uiMode.label),
         SettingItem.Action("Desbloquear ajustes", if (c.s.uiPin.isNotBlank()) "Pide el PIN" else null, Icons.Filled.LockOpen) { c.askPin() },
-        SettingItem.Action("Acerca de", icon = Icons.Filled.Info) { c.go("about") },
+        SettingItem.Action("Acerca de", "Manual de Andro-EMU y versión", Icons.Filled.Info) { c.go("about") },
     )
     return listOf(
         SettingItem.Action("Scraper", "Descargar carátulas, capturas y descripciones", Icons.Filled.CloudDownload) { c.nav.navigate(Routes.SCRAPER) },
@@ -215,7 +215,7 @@ private fun rootPage(c: PageCtx): List<SettingItem> {
         SettingItem.Action("Sistema Android", "Launcher por defecto, permisos", Icons.Filled.Home) { c.go("android") },
         SettingItem.Action("Copia de seguridad", "Exportar e importar ajustes", Icons.Filled.Backup) { c.go("backup") },
         SettingItem.Action("Reescanear biblioteca", c.lib.lastScanMessage, Icons.Filled.Refresh) { c.scope.launch { c.app.library.rescan() } },
-        SettingItem.Action("Acerca de", icon = Icons.Filled.Info) { c.go("about") },
+        SettingItem.Action("Acerca de", "Manual de Andro-EMU y versión", Icons.Filled.Info) { c.go("about") },
     )
 }
 
@@ -637,6 +637,7 @@ private fun backupPage(c: PageCtx): List<SettingItem> = with(c) {
 
 private fun aboutPage(c: PageCtx): List<SettingItem> = with(c) {
     listOf(
+        SettingItem.Action("Manual de Andro-EMU", "Todas las opciones, paso a paso y preguntas frecuentes (sin internet)", Icons.Filled.Info) { nav.navigate(Routes.MANUAL) },
         SettingItem.Info("Versión", BuildConfigInfo.versionName(context)),
         SettingItem.Info("Sistemas definidos", "${lib.systems.size}"),
         SettingItem.Info("Juegos en la biblioteca", "${lib.allGames().size}"),
