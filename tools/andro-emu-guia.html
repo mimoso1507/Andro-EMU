@@ -451,7 +451,7 @@ Andro-EMU/media/systems/            (imágenes y sonidos propios del carrusel)</
           <li><b>NetherSX2</b> (PS2): BIOS de tu PS2 y ajustes en sus menús.</li>
           <li><b>Azahar</b> (3DS), con archivo listo.</li>
           <li><b>Eden</b> (Switch): claves de tu Switch y archivo listo.</li>
-          <li><b>aPS3e</b> (PS3), <b>Cemu</b> (Wii U) y <b>Winlator</b> (Windows): en sus menús.</li>
+          <li><b>aPS3e</b> (PS3), <b>Fractal</b> (Wii U) y <b>Winlator</b> (Windows): en sus menús.</li>
         </ol>
         <p>Los pasos exactos de cada uno están en <a href="#consolas">Configuración por consola</a>.</p>
       </section>
@@ -630,7 +630,7 @@ Andro-EMU/media/systems/            (imágenes y sonidos propios del carrusel)</
           <tr><td>DuckStation</td><td>Ajustes › Controles › Teclas rápidas</td><td>Los mismos; Atrás abre el menú</td></tr>
           <tr><td>PPSSPP</td><td>Ajustes › Controles › Asignación</td><td>Pausa = Select+Start, guardar/cargar estado, avance rápido</td></tr>
           <tr><td>aPS3e</td><td>Controles</td><td>Atrás abre el menú; Salir = Select+Start si tu versión lo permite</td></tr>
-          <tr><td>Azahar / Eden / Cemu</td><td>Ajustes › Controles › Hotkeys</td><td>Select+Start salir, Select+R1/L1 estados donde exista</td></tr>
+          <tr><td>Azahar / Eden / Fractal</td><td>Ajustes › Controles › Hotkeys</td><td>Select+Start salir, Select+R1/L1 estados donde exista</td></tr>
           <tr><td>Winlator</td><td>—</td><td>Atrás abre el menú lateral</td></tr>
           <tr><td>Redream / Flycast / DraStic / melonDS</td><td>—</td><td>Atrás o Home abre su menú</td></tr>
         </table></div>
@@ -716,7 +716,7 @@ Andro-EMU/media/systems/            (imágenes y sonidos propios del carrusel)</
           <div><b>aPS3e</b>aenu, basado en RPCS3.</div>
           <div><b>Azahar</b>Equipo de Azahar (sucesor de Citra).</div>
           <div><b>Eden</b>Equipo de Eden.</div>
-          <div><b>Cemu para Android</b>SSimco y el equipo de Cemu.</div>
+          <div><b>Fractal</b>dfdx047, sobre Cemu para Android (SSimco y el equipo de Cemu).</div>
           <div><b>Winlator Cmod</b>coffincolors, basado en Winlator de brunodev85.</div>
           <div><b>Otros</b>Redream, Flycast (flyinghead), MAME4droid (seleuco), melonDS Android (rafaelvcaetano), DraStic, Yaba Sanshiro (devmiyax), Mupen64Plus FZ.</div>
           <div><b>Datos</b>Valores MD5 de BIOS: documentación pública de libretro. Fuentes: Chakra Petch e IBM Plex (Google Fonts).</div>
@@ -854,7 +854,8 @@ const EMUS = [
   { sys: "GameCube y Wii", folder: "ROMs/gc · ROMs/wii", items: [
     { name: "Dolphin", note: "Usa la versión de desarrollo más reciente. Importa dolphin-x5pro.zip del paquete.", links: [["Web oficial", "https://dolphin-emu.org/download/"], ["Google Play", "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu"]] } ] },
   { sys: "Wii U", folder: "ROMs/wiiu", items: [
-    { name: "Cemu (Android)", tag: "community", note: "Experimental en Mali.", links: [["GitHub", "https://github.com/SSimco/Cemu/releases"]] } ] },
+    { name: "Fractal", tag: "community", note: "Recomendado: fork de Cemu, el más fluido en la X5 Pro.", links: [["GitHub", "https://github.com/dfdx047/Fractal/releases"]] },
+    { name: "Cemu (Android)", tag: "community", note: "Experimental en Mali. Mejor Fractal.", links: [["GitHub", "https://github.com/SSimco/Cemu/releases"]] } ] },
   { sys: "Nintendo 3DS", folder: "ROMs/n3ds", items: [
     { name: "Azahar", links: [["Web oficial", "https://azahar-emu.org/"]] } ] },
   { sys: "Nintendo Switch", folder: "ROMs/switch", items: [
@@ -902,7 +903,7 @@ const FIRM = [
   { name: "Firmware de PS3 (PS3UPDAT.PUP)", note: "Oficial y gratuito. Se instala dentro de aPS3e.", links: [["PlayStation (oficial)", "https://www.playstation.com/support/hardware/ps3/system-software/"]] },
   { name: "BIOS de PS2", note: "Sácala de tu PS2. NetherSX2 la pide al primer arranque.", links: [] },
   { name: "prod.keys y firmware de Switch", note: "Solo de tu propia consola. Se instalan dentro de Eden.", links: [] },
-  { name: "keys.txt de Wii U", note: "Solo para juegos cifrados (.wud/.wux) en Cemu.", links: [] },
+  { name: "keys.txt de Wii U", note: "Solo para juegos cifrados (.wud/.wux) en Fractal o Cemu.", links: [] },
   { name: "neogeo.zip, naomi.zip, awbios.zip", note: "Van con los ROMs de arcade; la versión debe coincidir con tu romset.", links: [] },
 ];
 let done = store.get("androemu-installed") || {};
@@ -1082,7 +1083,7 @@ const CONSOLES = [
   { n: "PlayStation", f: "psx", ill: "dual", t: "man", emu: "DuckStation", bios: "Sí: scph5501.bin u otra de tu consola (te pide la carpeta)", steps: ["Ajustes › Gráficos: Renderizador Vulkan, escala 4x, PGXP activado + corrección de texturas, entrelazado adaptativo.", "Ajustes › Controles: DualShock analógico. 3–4 jugadores: Multitap puerto 1.", "Netplay se hace con RetroArch (PCSX-ReARMed), no con DuckStation."] },
   { n: "PlayStation 2", f: "ps2", ill: "dual", t: "man", emu: "NetherSX2", bios: "Sí: la BIOS de tu PS2 (se elige al primer arranque)", steps: ["Gráficos: Vulkan, resolución 2x (720p); juegos ligeros 3x.", "Filtrado bilineal suave, precisión de mezcla básica.", "Emulación: EE Cycle Rate 0 (si va lento, -1), EE Cycle Skip 0, hilo MTVU activado, Fast CDVD desactivado.", "Audio: latencia 60–80 ms.", "Por juego (mantener pulsado › Propiedades): baja a 1x los muy exigentes.", "Más de 2 jugadores: Ajustes › Controladores › Multitap (puerto 1, 2 o ambos)."] },
   { n: "PlayStation 3", f: "ps3", ill: "disc", t: "man", emu: "aPS3e", bios: "PS3UPDAT.PUP oficial y gratuito (aPS3e › Instalar firmware)", steps: ["Renderizador Vulkan, escala 100 % (2D ligeros 150 %).", "PPU y SPU: LLVM recompiler (si falla SPU, ASMJIT); 2 hilos SPU; bloques SPU Mega.", "Limitador Auto; compilación de shaders asíncrona.", "Juegos: carpeta con PS3_GAME o ISO en ROMs/ps3. La primera vez compila varios minutos."] },
-  { n: "Wii U", f: "wiiu", ill: "handh", t: "man", emu: "Cemu (Android, experimental)", bios: "keys.txt de tu Wii U solo para juegos cifrados (.wud/.wux)", steps: ["Gráficos: Vulkan, resolución 1x (720p).", "Prueba juegos ligeros primero."] },
+  { n: "Wii U", f: "wiiu", ill: "handh", t: "man", emu: "Fractal (fork de Cemu; Cemu como respaldo)", bios: "keys.txt de tu Wii U solo para juegos cifrados (.wud/.wux)", steps: ["Gráficos: Vulkan, resolución 1x (720p).", "Prueba juegos ligeros primero."] },
   { n: "Windows (PC)", f: "windows", ill: "pc", t: "man", emu: "Winlator Cmod", bios: "No", steps: ["Contenedor: 1280x720, VirGL (DX9/OpenGL) o DXVK 1.10.x + Vulkan (DX10/11), Box64 Performance, núcleos 4–7, 2048 MB de vídeo, audio ALSA.", "Crea el acceso del juego en Winlator › ⋮ › Exportar acceso (.desktop) y cópialo a ROMs/windows.", "Mandos: Ajustes › Controladores de entrada › Mando XInput."] },
   { n: "Arcade / Neo Geo", f: "arcade · neogeo", ill: "arcade", t: "man", emu: "MAME4droid 2024 (arcade) · NEO.emu (Neo Geo)", bios: "neogeo.zip en la misma carpeta que los juegos", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "MAME4droid necesita el romset de su misma versión de MAME."] },
   { n: "PC Engine / TurboGrafx", f: "pcengine", ill: "dogbone", t: "man", emu: "PCE.emu", bios: "Solo CD: syscard3.pce (PCE.emu te pide dónde está)", steps: ["Ábrelo una vez antes y dale acceso a la carpeta de ROMs del disco.", "Resolución nativa."] },

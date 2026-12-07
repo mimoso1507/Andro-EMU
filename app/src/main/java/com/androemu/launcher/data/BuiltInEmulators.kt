@@ -99,6 +99,12 @@ object BuiltInEmulators {
             "switch_generic", "Emulador de Switch (Abrir con…)", listOf("switch"),
             LaunchSpec("", action = LaunchAction.VIEW, data = "%ROMURI%", chooser = true),
         ),
+        // Fractal (fork de Cemu para Android): el que va fluido en la X5 Pro. Abre con VIEW + content://.
+        EmulatorDef(
+            "fractal", "Fractal", listOf("wiiu"),
+            LaunchSpec("dev.dfd.fractal", "dev.dfd.fractal.emulation.EmulationActivity", LaunchAction.VIEW, data = "%ROMSAF%"),
+            altPackages = listOf("dev.dfd.fractal.teste", "dev.dfd.fractal.debug"),
+        ),
         EmulatorDef(
             "cemu", "Cemu", listOf("wiiu"),
             LaunchSpec("info.cemu.cemu", "info.cemu.cemu.emulation.EmulationActivity", LaunchAction.VIEW, data = "%ROMSAF%"),

@@ -176,7 +176,7 @@ figure.shot figcaption{font-size:13px;color:var(--dim);margin-top:6px}
 <ul>
 <li>Encuentra solo tus juegos en la memoria interna, en tarjetas SD, pendrives y discos USB o SATA.</li>
 <li>Los ordena por consola en un carrusel, con vista de lista, cuadrícula o carrusel de carátulas.</li>
-<li>Abre cada juego en el emulador independiente de esa consola (DuckStation, NetherSX2, Dolphin, PPSSPP, Eden, Azahar, aPS3e, Cemu, Winlator…). RetroArch solo se usa para NES y SNES, y solo si tú lo dejas.</li>
+<li>Abre cada juego en el emulador independiente de esa consola (DuckStation, NetherSX2, Dolphin, PPSSPP, Eden, Azahar, aPS3e, Fractal, Winlator…). RetroArch solo se usa para NES y SNES, y solo si tú lo dejas.</li>
 <li>Descarga carátulas, vídeos, logos y descripciones (scraper), o usa las imágenes y vídeos que tú ya tengas.</li>
 <li>Identifica un juego por su huella y le pone el nombre oficial.</li>
 <li>Favoritos, colecciones, búsqueda, filtros, temas, control parental, salvapantallas, Netplay y comprobación de BIOS.</li>
@@ -618,7 +618,7 @@ Andro-EMU/media/psx/videos/Crash Team Racing (USA).mkv</pre>
 <tr><td>PS3</td><td>aPS3e</td><td>GitHub (aenu1)</td></tr>
 <tr><td>PSP</td><td>PPSSPP (o Gold)</td><td>Google Play / ppsspp.org</td></tr>
 <tr><td>GameCube y Wii</td><td>Dolphin (versión de desarrollo)</td><td>dolphin-emu.org</td></tr>
-<tr><td>Wii U</td><td>Cemu (Android, experimental)</td><td>GitHub (SSimco)</td></tr>
+<tr><td>Wii U</td><td>Fractal (fork de Cemu, el más fluido); Cemu como respaldo</td><td>GitHub (dfdx047/Fractal)</td></tr>
 <tr><td>Switch</td><td>Eden</td><td>eden-emu.dev</td></tr>
 <tr><td>3DS</td><td>Azahar</td><td>azahar-emu.org</td></tr>
 <tr><td>DS</td><td>DraStic (pago) o melonDS</td><td>Google Play / GitHub</td></tr>
@@ -637,7 +637,7 @@ Andro-EMU/media/psx/videos/Crash Team Racing (USA).mkv</pre>
 <ul>
 <li><b>PPSSPP: aplicar ajustes X5 Pro</b>: Vulkan, resolución 3x y sin controles táctiles. Se escriben solos en <code>PSP/SYSTEM/ppsspp.ini</code> (se guarda copia <code>.bak</code>). Cierra PPSSPP antes.</li>
 <li><b>Dolphin</b>: un paso: Dolphin › Configuración › Datos de usuario › Importar › <code>dolphin-x5pro.zip</code> (está en el zip de Releases).</li>
-<li><b>Los demás</b> (Azahar, Eden, DuckStation, NetherSX2, aPS3e, Cemu, Winlator…) se ajustan desde su propio menú. Android no deja a otra app escribir en sus carpetas. El paquete de configuraciones trae guías con los valores para la X5 Pro.</li>
+<li><b>Los demás</b> (Azahar, Eden, DuckStation, NetherSX2, aPS3e, Fractal, Winlator…) se ajustan desde su propio menú. Android no deja a otra app escribir en sus carpetas. El paquete de configuraciones trae guías con los valores para la X5 Pro.</li>
 </ul>
 </section>
 
@@ -1034,7 +1034,7 @@ Andro-EMU/media/psx/videos/Crash Team Racing (USA).mkv</pre>
 <tr><td>GameCube</td><td><code>gc</code></td><td>gc, gamecube, ngc</td><td>iso, gcm, gcz, rvz, ciso, wbfs, dol, elf</td><td>Dolphin, Dolphin MMJR2, <i>RetroArch</i></td></tr>
 <tr><td>Wii</td><td><code>wii</code></td><td>wii</td><td>iso, wbfs, rvz, gcz, ciso, wad, wia</td><td>Dolphin, Dolphin MMJR2, <i>RetroArch</i></td></tr>
 <tr><td>Nintendo Switch</td><td><code>switch</code></td><td>switch</td><td>nsp, xci, nca, nro</td><td>Eden, Emulador de Switch (Abrir con…)</td></tr>
-<tr><td>Wii U</td><td><code>wiiu</code></td><td>wiiu</td><td>wua, wud, wux, rpx</td><td>Cemu</td></tr>
+<tr><td>Wii U</td><td><code>wiiu</code></td><td>wiiu</td><td>wua, wud, wux, wuhb, rpx, iso, elf</td><td>Fractal, Cemu</td></tr>
 <tr><td>Virtual Boy</td><td><code>virtualboy</code></td><td>virtualboy</td><td>vb, zip, 7z</td><td><i>RetroArch</i></td></tr>
 <tr><td>Pokémon mini</td><td><code>pokemini</code></td><td>pokemini</td><td>min, zip, 7z</td><td><i>RetroArch</i></td></tr>
 <tr><td>Master System</td><td><code>mastersystem</code></td><td>mastersystem</td><td>sms, zip, 7z</td><td>MD.emu, Pizza Boy SC, <i>RetroArch</i></td></tr>
@@ -1079,7 +1079,8 @@ Andro-EMU/media/psx/videos/Crash Team Racing (USA).mkv</pre>
 <tr><td>GameCube / Wii (Dolphin)</td><td>Bien a 1x–2x con Vulkan. Importa <code>dolphin-x5pro.zip</code>.</td></tr>
 <tr><td>3DS (Azahar)</td><td>Bien a 1x–2x.</td></tr>
 <tr><td>Switch (Eden)</td><td>Juegos ligeros bien. Los pesados (Super Mario Odyssey) no llegan a 30 FPS: es el límite del Mali-G610. Modo dock apagado, sin antialiasing, resolución 0.75x, y deja que se compilen los shaders la primera vez.</td></tr>
-<tr><td>PS3 (aPS3e) y Wii U (Cemu)</td><td>Experimentales: pocos juegos jugables.</td></tr>
+<tr><td>Wii U (Fractal)</td><td>Fractal es el que va fluido en la X5 Pro. Cemu queda como respaldo.</td></tr>
+<tr><td>PS3 (aPS3e)</td><td>Experimental: pocos juegos jugables.</td></tr>
 </table>
 <div class="warn"><b>No uses drivers Turnip ni Freedreno</b> en la X5 Pro: son para GPU Adreno (Qualcomm) y no funcionan con Mali. Sirven en un celular con Adreno, no en la caja.</div>
 <ul>
