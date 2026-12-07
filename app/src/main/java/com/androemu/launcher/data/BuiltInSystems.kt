@@ -56,7 +56,7 @@ object BuiltInSystems {
             listOf("nsp", "xci", "nca", "nro"), emptyList(), listOf("eden", "switch_generic"),
             ss = 225, tgdb = 4971, short = "Switch", archives = false),
         sys("wiiu", "Wii U", "Nintendo", 2012, "#00A9E0",
-            listOf("wua", "wud", "wux", "rpx"), emptyList(), listOf("cemu"),
+            listOf("wua", "wud", "wux", "wuhb", "rpx", "iso", "elf"), emptyList(), listOf("fractal", "cemu"),
             ss = 18, tgdb = 38, short = "Wii U", archives = false),
         sys("virtualboy", "Virtual Boy", "Nintendo", 1995, "#B71C1C",
             listOf("vb"), listOf("mednafen_vb"), ss = 11, tgdb = 4918, short = "VB"),

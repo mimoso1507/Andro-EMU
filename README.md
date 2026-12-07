@@ -33,7 +33,7 @@ Diseño propio (no usa recursos de ES-DE ni de Batocera).
 ## Novedades: gran actualización
 
 - **Discos externos**: pendrive, SD y disco USB/SATA se detectan solos (carpeta `ROMs`, `Juegos`… o sistemas en la raíz). Reescaneo al conectar; los juegos de un disco desconectado conservan favoritos y estadísticas.
-- **Nuevos sistemas**: PS3 (aPS3e, carpeta o ISO), Wii U (Cemu), Windows (Winlator Cmod con accesos `.desktop`). Intenciones de lanzamiento corregidas para PPSSPP, DuckStation, Azahar, DraStic, Eden, Dolphin (TV), MAME4droid y melonDS.
+- **Nuevos sistemas**: PS3 (aPS3e, carpeta o ISO), Wii U (Fractal o Cemu), Windows (Winlator Cmod con accesos `.desktop`). Intenciones de lanzamiento corregidas para PPSSPP, DuckStation, Azahar, DraStic, Eden, Dolphin (TV), MAME4droid y melonDS.
 - **Ajustes de RetroArch por consola y "Por defecto"**: tipo de mando (Wiimote vertical/horizontal, + Nunchuk, Classic, Wiimote real…), proporción, resolución interna (nativa, 2x, 3x, 4x), latencia, partidas, combos… y cualquier clave de `retroarch.cfg` u opción de core. Lo de la consola manda sobre lo global. Andro-EMU genera un `.cfg` por lanzamiento con `#include` de tu `retroarch.cfg` (no lo modifica).
 - **Multijugador por consola**: número de jugadores (hasta 8) y multitap de PS1 en el puerto 1, 2 o ambos (SwanStation, PCSX-ReARMed, Beetle PSX) y Super Multitap de SNES. En PS2 se activa dentro de NetherSX2 (guía en el paquete).
 - **Remapeo de todos los botones** por jugador (J1–J8) para RetroArch, con atajo estilo Nintendo.

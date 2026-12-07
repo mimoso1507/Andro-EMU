@@ -119,13 +119,16 @@ const EMUS = [
     { name: "GBA.emu", tag: "paid", note: "Recomendado.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.GbaEmu"]] },
     { name: "Pizza Boy GBA", tag: "paid", note: "Alternativa.", links: [["Google Play", "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboygbapro"]] } ] },
   { sys: "Mega Drive · Master System · Sega CD", folder: "ROMs/megadrive · ROMs/mastersystem · ROMs/segacd", items: [
+    { name: "RetroArch · Genesis Plus GX", tag: "community", note: "Mega Drive, Master System, Game Gear y Sega CD (este con BIOS). 32X: PicoDrive. Core en RetroArch › Actualizador en línea › Descargador de cores.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] },
     { name: "MD.emu", tag: "paid", note: "Recomendado. Sega CD necesita BIOS.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.MdEmu"]] },
     { name: "Pizza Boy SC", tag: "paid", note: "También Game Gear.", links: [["Google Play", "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboyscpro"]] } ] },
   { sys: "PC Engine / TurboGrafx", folder: "ROMs/pcengine", items: [
     { name: "PCE.emu", tag: "paid", note: "Cartuchos y CD (CD necesita syscard3.pce).", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.PceEmu"]] } ] },
   { sys: "Neo Geo", folder: "ROMs/neogeo", items: [
+    { name: "RetroArch · FBNeo", tag: "community", note: "Necesita neogeo.zip junto a los juegos. Core en RetroArch › Actualizador en línea › Descargador de cores.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] },
     { name: "NEO.emu", tag: "paid", note: "Necesita neogeo.zip junto a los juegos.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.NeoEmu"]] } ] },
   { sys: "Neo Geo Pocket · WonderSwan · Lynx", folder: "ROMs/ngp · ROMs/wonderswan · ROMs/lynx", items: [
+    { name: "RetroArch · Beetle NeoPop y Handy", tag: "community", note: "Neo Geo Pocket (Beetle NeoPop) y Atari Lynx (Handy, con lynxboot.img). Core en RetroArch › Actualizador en línea › Descargador de cores.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] },
     { name: "NGP.emu", note: "Neo Geo Pocket / Color.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.NgpEmu"]] },
     { name: "Swan.emu", note: "WonderSwan / Color.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.SwanEmu"]] },
     { name: "Lynx.emu", note: "Atari Lynx.", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.explusalpha.LynxEmu"]] } ] },
@@ -144,7 +147,8 @@ const EMUS = [
   { sys: "GameCube y Wii", folder: "ROMs/gc · ROMs/wii", items: [
     { name: "Dolphin", note: "Usa la versión de desarrollo más reciente. Importa dolphin-x5pro.zip del paquete.", links: [["Web oficial", "https://dolphin-emu.org/download/"], ["Google Play", "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu"]] } ] },
   { sys: "Wii U", folder: "ROMs/wiiu", items: [
-    { name: "Cemu (Android)", tag: "community", note: "Experimental en Mali.", links: [["GitHub", "https://github.com/SSimco/Cemu/releases"]] } ] },
+    { name: "Fractal", tag: "community", note: "Recomendado: fork de Cemu, el más fluido en la X5 Pro.", links: [["GitHub", "https://github.com/dfdx047/Fractal/releases"]] },
+    { name: "Cemu (Android)", tag: "community", note: "Experimental en Mali. Mejor Fractal.", links: [["GitHub", "https://github.com/SSimco/Cemu/releases"]] } ] },
   { sys: "Nintendo 3DS", folder: "ROMs/n3ds", items: [
     { name: "Azahar", links: [["Web oficial", "https://azahar-emu.org/"]] } ] },
   { sys: "Nintendo Switch", folder: "ROMs/switch", items: [
@@ -155,14 +159,19 @@ const EMUS = [
   { sys: "Nintendo 64", folder: "ROMs/n64", items: [
     { name: "M64Plus FZ", note: "Recomendado para N64.", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita"]] } ] },
   { sys: "Dreamcast", folder: "ROMs/dreamcast", items: [
+    { name: "RetroArch · Flycast", tag: "community", note: "Necesita dc_boot.bin y dc_flash.bin en system/dc. Core en RetroArch › Actualizador en línea › Descargador de cores.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] },
     { name: "Redream", links: [["Google Play", "https://play.google.com/store/apps/details?id=io.recompiled.redream"], ["Web", "https://redream.io/download"]] },
     { name: "Flycast", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.flycast.emulator"], ["GitHub", "https://github.com/flyinghead/flycast/releases"]] } ] },
   { sys: "Saturn", folder: "ROMs/saturn", items: [
+    { name: "RetroArch · Yaba Sanshiro", tag: "community", note: "Mejor con la BIOS de Saturn. Core en RetroArch › Actualizador en línea › Descargador de cores.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] },
     { name: "Yaba Sanshiro 2", links: [["Google Play", "https://play.google.com/store/apps/details?id=org.devmiyax.yabasanshioro2"]] } ] },
   { sys: "Arcade", folder: "ROMs/arcade", items: [
     { name: "MAME4droid 2024", links: [["Google Play", "https://play.google.com/store/apps/details?id=com.seleuco.mame4d2024"], ["GitHub", "https://github.com/seleuco/MAME4droid-2024/releases"]] } ] },
-  { sys: "Respaldo solo para NES y Super Nintendo", folder: "ROMs/nes · ROMs/snes", items: [
-    { name: "RetroArch", note: "Opcional. Solo se usa si no tienes NES.emu o Snes9x EX+. Versión Android 64 bits (aarch64); cores FCEUmm y Snes9x en Actualizador en línea.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] } ] },
+  { sys: "Atari 2600 · Atari 7800", folder: "ROMs/atari2600 · ROMs/atari7800", items: [
+    { name: "RetroArch · Stella", tag: "community", note: "Atari 2600. Core en RetroArch › Actualizador en línea › Descargador de cores.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] },
+    { name: "RetroArch · ProSystem", tag: "community", note: "Atari 7800. Core en RetroArch › Actualizador en línea › Descargador de cores.", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] } ] },
+  { sys: "RetroArch: NES, SNES y todas las de Sega, Neo Geo y Atari", folder: "nes · snes · megadrive · mastersystem · gamegear · segacd · sega32x · saturn · dreamcast · neogeo · ngp · atari2600 · atari7800 · lynx", items: [
+    { name: "RetroArch", note: "Versión Android 64 bits (aarch64). Andro-EMU usa primero el emulador suelto si lo tienes; si no, RetroArch. Cores: FCEUmm (NES), Snes9x (SNES), Genesis Plus GX (Sega 8/16 bits y Sega CD), PicoDrive (32X), Yaba Sanshiro (Saturn), Flycast (Dreamcast), FBNeo (Neo Geo), Beetle NeoPop (Neo Geo Pocket), Stella (2600), ProSystem (7800), Handy (Lynx).", links: [["Web oficial", "https://www.retroarch.com/?page=platforms"]] } ] },
   { sys: "Juegos de Windows", folder: "ROMs/windows (.desktop)", items: [
     { name: "Winlator Cmod", tag: "community", note: "Mejor soporte de mandos. Ver winlator/LEEME.md del paquete.", links: [["GitHub", "https://github.com/coffincolors/winlator/releases"]] } ] },
   { sys: "Netplay en las laptops (Windows 10)", folder: "netplay-kit.zip", items: [
@@ -192,7 +201,7 @@ const FIRM = [
   { name: "Firmware de PS3 (PS3UPDAT.PUP)", note: "Oficial y gratuito. Se instala dentro de aPS3e.", links: [["PlayStation (oficial)", "https://www.playstation.com/support/hardware/ps3/system-software/"]] },
   { name: "BIOS de PS2", note: "Sácala de tu PS2. NetherSX2 la pide al primer arranque.", links: [] },
   { name: "prod.keys y firmware de Switch", note: "Solo de tu propia consola. Se instalan dentro de Eden.", links: [] },
-  { name: "keys.txt de Wii U", note: "Solo para juegos cifrados (.wud/.wux) en Cemu.", links: [] },
+  { name: "keys.txt de Wii U", note: "Solo para juegos cifrados (.wud/.wux) en Fractal o Cemu.", links: [] },
   { name: "neogeo.zip, naomi.zip, awbios.zip", note: "Van con los ROMs de arcade; la versión debe coincidir con tu romset.", links: [] },
 ];
 
