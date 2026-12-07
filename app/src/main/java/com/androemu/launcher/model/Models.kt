@@ -89,6 +89,8 @@ enum class LaunchAction(val intentAction: String) {
  *  %ROM%        ruta absoluta del archivo
  *  %ROMURI%     content:// a través del FileProvider de Andro-EMU (con permiso de lectura)
  *  %ROMSAF%     content:// del proveedor de almacenamiento de Android (como lo usa el selector de archivos)
+ *  %ROMTREE%    content:// del juego dentro de la carpeta que el emulador ya tiene permitida
+ *               (la que se añadió en su lista de juegos); si no hay ninguna, igual que %ROMSAF%
  *  %ROMFILE%    file:// de la ruta
  *  %BASENAME%   nombre sin extensión
  *  %FILENAME%   nombre con extensión

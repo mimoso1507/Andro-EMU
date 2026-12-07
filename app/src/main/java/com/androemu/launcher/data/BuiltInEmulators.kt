@@ -61,7 +61,7 @@ object BuiltInEmulators {
         ),
         EmulatorDef(
             "nethersx2", "NetherSX2 / AetherSX2", listOf("ps2"),
-            LaunchSpec("xyz.aethersx2.android", "xyz.aethersx2.android.EmulationActivity", LaunchAction.MAIN, extras = mapOf("bootPath" to "%ROMSAF%")),
+            LaunchSpec("xyz.aethersx2.android", "xyz.aethersx2.android.EmulationActivity", LaunchAction.MAIN, extras = mapOf("bootPath" to "%ROMTREE%")),
         ),
         EmulatorDef(
             "dolphin", "Dolphin", listOf("gc", "wii"),

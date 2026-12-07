@@ -72,6 +72,16 @@ class GameLauncher(private val context: Context) {
             }
         }
         val intent = buildIntent(emu, pkg, game, settings, cfgPath)
+        if (usesTree(emu) && treeUriFor(File(game.path), pkg) == null) {
+            val folder = File(game.path).parentFile?.name ?: "de juegos"
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                android.widget.Toast.makeText(
+                    context,
+                    "Si ${emu.name} dice que el juego no existe: añada una vez la carpeta \"$folder\" del disco dentro de ${emu.name} (Lista de juegos › Añadir carpeta)",
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
         val err = start(intent, emu.name)
         // Si Android rechaza el enlace de almacenamiento (el emulador no tiene permiso sobre ese
         // documento), se reintenta con el enlace propio de Andro-EMU, que sí podemos compartir.
@@ -99,10 +109,12 @@ class GameLauncher(private val context: Context) {
         val providerUri: Uri? = runCatching {
             FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         }.getOrNull()
+        val romSaf = (if (settings.romUriViaSaf) safUriFor(file) else null) ?: providerUri?.toString() ?: safUriFor(file) ?: safUri(file.absolutePath)
         val vars = mapOf(
             "%ROM%" to file.absolutePath,
             "%ROMURI%" to (providerUri?.toString() ?: Uri.fromFile(file).toString()),
-            "%ROMSAF%" to ((if (settings.romUriViaSaf) safUriFor(file) else null) ?: providerUri?.toString() ?: safUriFor(file) ?: safUri(file.absolutePath)),
+            "%ROMSAF%" to romSaf,
+            "%ROMTREE%" to ((if (usesTree(emu)) treeUriFor(file, pkg) else null) ?: romSaf),
             "%ROMFILE%" to Uri.fromFile(file).toString(),
             "%BASENAME%" to file.nameWithoutExtension,
             "%FILENAME%" to file.name,
@@ -138,6 +150,63 @@ class GameLauncher(private val context: Context) {
         }
         return if (spec.chooser) Intent.createChooser(intent, "Abrir ${game.name} con…").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) else intent
     }
+
+    private fun usesTree(emu: EmulatorDef) =
+        emu.spec.extras.values.any { "%ROMTREE%" in it } || emu.spec.data?.contains("%ROMTREE%") == true
+
+    /**
+     * Enlace del juego "dentro de la carpeta" que el emulador ya tiene permitida (la que se añadió en
+     * su propia lista de juegos), igual que el que usa el emulador al abrir el juego desde su lista:
+     * content://com.android.externalstorage.documents/tree/<carpeta>/document/<juego>.
+     * NetherSX2 abre bien los juegos desde su propia lista, pero con el enlace de Andro-EMU dice
+     * "does not exist". Se busca, subiendo desde la carpeta del juego hasta la raíz del disco, una
+     * carpeta sobre la que Android diga que el emulador tiene permiso. null si no hay ninguna.
+     */
+    private fun treeUriFor(file: File, pkg: String): String? = runCatching {
+        val uid = context.packageManager.getApplicationInfo(pkg, 0).uid
+        val auth = "com.android.externalstorage.documents"
+        val path = file.absolutePath
+        // (identificador del volumen, raíz del volumen en el sistema de archivos)
+        val roots = buildList {
+            runCatching {
+                val sm = context.getSystemService(android.os.storage.StorageManager::class.java)
+                val vol = sm?.getStorageVolume(file)
+                if (vol != null) {
+                    val dir = if (android.os.Build.VERSION.SDK_INT >= 30) vol.directory?.absolutePath else null
+                    val id = if (vol.isPrimary) "primary" else vol.uuid
+                    if (id != null && dir != null) add(id to dir)
+                }
+            }
+            when {
+                path.startsWith("/storage/emulated/0/") -> add("primary" to "/storage/emulated/0")
+                path.startsWith("/sdcard/") -> add("primary" to "/sdcard")
+                path.startsWith("/storage/") -> {
+                    val id = path.removePrefix("/storage/").substringBefore('/')
+                    add(id to "/storage/$id")
+                    add(id.uppercase() to "/storage/$id")
+                }
+                path.startsWith("/mnt/media_rw/") -> {
+                    val id = path.removePrefix("/mnt/media_rw/").substringBefore('/')
+                    add(id to "/mnt/media_rw/$id")
+                }
+            }
+        }.distinct()
+        for ((id, root) in roots) {
+            if (!path.startsWith("$root/")) continue
+            val rel = path.removePrefix("$root/")
+            val docId = "$id:$rel"
+            var dir = rel.substringBeforeLast('/', "")
+            while (true) {
+                val tree = android.provider.DocumentsContract.buildTreeDocumentUri(auth, "$id:$dir")
+                val granted = context.checkUriPermission(tree, -1, uid, Intent.FLAG_GRANT_READ_URI_PERMISSION) ==
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                if (granted) return@runCatching android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, docId).toString()
+                if (dir.isEmpty()) break
+                dir = dir.substringBeforeLast('/', "")
+            }
+        }
+        null
+    }.getOrNull()
 
     /**
      * URI de documento SAF con el identificador real de la unidad según Android (StorageVolume.uuid).
