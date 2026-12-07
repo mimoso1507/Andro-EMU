@@ -57,7 +57,7 @@
     <li>Instalar Andro-EMU</li>
     <li>Carpetas de juegos y BIOS</li>
     <li>Mandos, botones y teclas rápidas</li>
-    <li>RetroArch (opcional, solo NES y SNES)</li>
+    <li>RetroArch (NES, SNES y todas las consolas Sega, Neo Geo y Atari)</li>
     <li>Emuladores aparte, uno por uno</li>
     <li>Comprobar BIOS</li>
     <li>Multijugador y juego en red</li>
@@ -147,8 +147,8 @@ Descarga <b>Andro-EMU-todo.zip</b> y descomprímelo en <code>Download/Andro-EMU<
 </table>
 <p class="small">Estas teclas rápidas valen para RetroArch. Para los emuladores aparte, mira <code>config-pack/mandos/hotkeys.md</code>.</p>
 
-<h2>6. RetroArch (opcional: respaldo para NES y SNES)</h2>
-<div class="box">Andro-EMU usa siempre primero el emulador suelto de cada consola. RetroArch solo puede emular NES y Super Nintendo, y solo si no tienes NES.emu o Snes9x EX+ (Ajustes › Emuladores › Consolas que puede emular RetroArch). Si no lo vas a usar, sáltate este paso.</div>
+<h2>6. RetroArch (NES, SNES, Sega, Neo Geo y Atari)</h2>
+<div class="box">Andro-EMU usa siempre primero el emulador suelto de cada consola. RetroArch se usa en NES, Super Nintendo y todas las consolas Sega (Master System, Mega Drive, Game Gear, Sega CD, 32X, Saturn, Dreamcast), Neo Geo, Neo Geo Pocket y Atari (2600, 7800, Lynx) cuando no hay emulador suelto, o si lo eliges en Select › Emulador del sistema. Se cambia en Ajustes › Emuladores › Consolas que puede emular RetroArch.</div>
 <div class="card">
   <h3><span class="step">1</span> Descargar</h3>
   <div class="kv"><b>Web oficial</b><a href="https://www.retroarch.com/?page=platforms">retroarch.com/?page=platforms</a><b>Versión</b><span>Android <b>64 bits (aarch64)</b>. Instala el APK.</span></div>
@@ -156,7 +156,9 @@ Descarga <b>Andro-EMU-todo.zip</b> y descomprímelo en <code>Download/Andro-EMU<
   <p>RetroArch › Menú principal › <b>Actualizador en línea › Descargador de cores</b>:</p>
   <table>
     <tr><th>Consola</th><th>Core</th><th>Resolución recomendada</th></tr>
-    <tr><td>NES, SNES, Mega Drive, GB, GBA</td><td>FCEUmm, Snes9x, Genesis Plus GX, Gambatte, mGBA</td><td>Nativa + run-ahead 1 frame</td></tr>
+    <tr><td>NES, SNES, Master System, Mega Drive, Game Gear, Sega CD</td><td>FCEUmm, Snes9x, Genesis Plus GX</td><td>Nativa + run-ahead 1 frame</td></tr>
+    <tr><td>32X</td><td>PicoDrive</td><td>Nativa</td></tr>
+    <tr><td>Neo Geo Pocket, Atari 2600, 7800, Lynx</td><td>Beetle NeoPop, Stella, ProSystem, Handy</td><td>Nativa</td></tr>
     <tr><td>PlayStation</td><td>SwanStation (y PCSX-ReARMed para Netplay)</td><td>4x</td></tr>
     <tr><td>Nintendo 64</td><td>Mupen64Plus-Next</td><td>2x</td></tr>
     <tr><td>Dreamcast</td><td>Flycast</td><td>3x</td></tr>

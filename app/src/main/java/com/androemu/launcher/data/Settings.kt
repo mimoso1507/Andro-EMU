@@ -165,7 +165,9 @@ data class AppSettings(
     /** Si es false, Andro-EMU no ofrece núcleos de RetroArch: solo emuladores sueltos. */
     val useRetroArch: Boolean = true,
     /** Consolas que RetroArch puede emular (siempre detrás de los emuladores sueltos). */
-    val retroarchSystems: Set<String> = setOf("nes", "snes"),
+    val retroarchSystems: Set<String> = RETROARCH_DEFAULT_SYSTEMS,
+    /** Versión de la lista de consolas de RetroArch ya aplicada (para añadir las nuevas a quien actualiza). */
+    val retroarchSystemsVersion: Int = 0,
     /**
      * Pasar los juegos con el documento SAF de Android (com.android.externalstorage.documents) en vez
      * del enlace de Andro-EMU. Apagado por defecto: en la X5 Pro los discos USB no se resuelven por SAF.
@@ -276,7 +278,12 @@ class SettingsRepository(private val context: Context) {
     val current: AppSettings get() = _state.value
 
     private fun load(): AppSettings = runCatching {
-        if (file.exists()) AppJson.decodeFromString(AppSettings.serializer(), file.readText()) else AppSettings()
+        (if (file.exists()) AppJson.decodeFromString(AppSettings.serializer(), file.readText()) else AppSettings()).let { st ->
+            // Quien actualiza recibe las consolas nuevas de RetroArch (Sega, SNK, Atari) sin perder las que ya eligió.
+            if (st.retroarchSystemsVersion < RETROARCH_SYSTEMS_VERSION)
+                st.copy(retroarchSystems = st.retroarchSystems + RETROARCH_DEFAULT_SYSTEMS, retroarchSystemsVersion = RETROARCH_SYSTEMS_VERSION)
+            else st
+        }
     }.getOrElse { AppSettings() }
 
     fun update(block: (AppSettings) -> AppSettings) {
@@ -316,4 +323,13 @@ val AppJson = Json {
 }
 
 /** True si RetroArch puede emular [systemId] según los ajustes. */
+/** Nintendo (NES, SNES) y todas las consolas Sega, SNK (Neo Geo) y Atari. */
+val RETROARCH_DEFAULT_SYSTEMS: Set<String> = setOf(
+    "nes", "snes",
+    "mastersystem", "megadrive", "gamegear", "segacd", "sega32x", "saturn", "dreamcast",
+    "neogeo", "ngp",
+    "atari2600", "atari7800", "lynx",
+)
+const val RETROARCH_SYSTEMS_VERSION = 2
+
 fun AppSettings.retroarchAllowed(systemId: String): Boolean = useRetroArch && systemId in retroarchSystems

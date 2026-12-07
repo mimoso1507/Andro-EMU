@@ -176,7 +176,7 @@ figure.shot figcaption{font-size:13px;color:var(--dim);margin-top:6px}
 <ul>
 <li>Encuentra solo tus juegos en la memoria interna, en tarjetas SD, pendrives y discos USB o SATA.</li>
 <li>Los ordena por consola en un carrusel, con vista de lista, cuadrícula o carrusel de carátulas.</li>
-<li>Abre cada juego en el emulador independiente de esa consola (DuckStation, NetherSX2, Dolphin, PPSSPP, Eden, Azahar, aPS3e, Fractal, Winlator…). RetroArch solo se usa para NES y SNES, y solo si tú lo dejas.</li>
+<li>Abre cada juego en el emulador independiente de esa consola (DuckStation, NetherSX2, Dolphin, PPSSPP, Eden, Azahar, aPS3e, Fractal, Winlator…). RetroArch se usa para NES, SNES y todas las consolas Sega, Neo Geo y Atari, y solo si tú lo dejas.</li>
 <li>Descarga carátulas, vídeos, logos y descripciones (scraper), o usa las imágenes y vídeos que tú ya tengas.</li>
 <li>Identifica un juego por su huella y le pone el nombre oficial.</li>
 <li>Favoritos, colecciones, búsqueda, filtros, temas, control parental, salvapantallas, Netplay y comprobación de BIOS.</li>
@@ -581,12 +581,12 @@ Andro-EMU/media/psx/videos/Crash Team Racing (USA).mkv</pre>
 <li>Si el juego tiene <b>Emulador para este juego</b>, usa ese.</li>
 <li>Si la consola tiene <b>Emulador del sistema</b> elegido, usa ese.</li>
 <li>Si no, <b>Automático</b>: el primer emulador independiente instalado de la lista de esa consola.</li>
-<li>RetroArch solo entra como respaldo, y solo en las consolas marcadas en <span class="path">Ajustes › Emuladores › Consolas que puede emular RetroArch</span> (de serie: NES y SNES).</li>
+<li>RetroArch solo entra como respaldo, y solo en las consolas marcadas en <span class="path">Ajustes › Emuladores › Consolas que puede emular RetroArch</span> (de serie: NES, SNES, Master System, Mega Drive, Game Gear, Sega CD, 32X, Saturn, Dreamcast, Neo Geo, Neo Geo Pocket, Atari 2600, Atari 7800 y Lynx).</li>
 </ol>
 <h3>Ajustes › Emuladores</h3>
 <table>
 <tr><th>Ajuste</th><th>Qué hace</th></tr>
-<tr><td>Consolas que puede emular RetroArch</td><td>Marca las consolas donde RetroArch puede usarse como respaldo</td></tr>
+<tr><td>Consolas que puede emular RetroArch</td><td>Marca las consolas donde RetroArch puede usarse (de serie NES, SNES y todas las Sega, Neo Geo y Atari)</td></tr>
 <tr><td>Paquete de RetroArch</td><td>Qué RetroArch abrir (de serie la versión de 64 bits de retroarch.com)</td></tr>
 <tr><td>Confirmar antes de lanzar</td><td>Pregunta "¿Jugar a…?" antes de abrir</td></tr>
 <tr><td>Contar partidas y última vez jugado</td><td>Necesario para Recientes y Más jugados</td></tr>
@@ -631,7 +631,8 @@ Andro-EMU/media/psx/videos/Crash Team Racing (USA).mkv</pre>
 <tr><td>Mega Drive, Master System, Game Gear, Sega CD</td><td>MD.emu o Pizza Boy SC</td><td>Google Play</td></tr>
 <tr><td>Arcade / Neo Geo</td><td>MAME4droid 2024, NEO.emu</td><td>GitHub / Google Play</td></tr>
 <tr><td>Windows</td><td>Winlator Cmod</td><td>GitHub (coffincolors)</td></tr>
-<tr><td>RetroArch</td><td>Versión 64 bits (aarch64)</td><td>retroarch.com (no la de Play Store)</td></tr>
+<tr><td>Atari 2600, 7800 y Lynx</td><td>RetroArch (Stella, ProSystem, Handy) o Lynx.emu</td><td>retroarch.com / Google Play</td></tr>
+<tr><td>RetroArch</td><td>Versión 64 bits (aarch64). Cores: FCEUmm, Snes9x, Genesis Plus GX, PicoDrive, Yaba Sanshiro, Flycast, FBNeo, Beetle NeoPop, Stella, ProSystem, Handy</td><td>retroarch.com (no la de Play Store)</td></tr>
 </table>
 <h3>Ajustes automáticos</h3>
 <ul>
@@ -1020,7 +1021,7 @@ Andro-EMU/media/psx/videos/Crash Team Racing (USA).mkv</pre>
 <!-- ===================================================== 27 -->
 <section id="lista-sistemas">
 <h2 class="sec"><span class="n">27.</span>Sistemas y emuladores reconocidos <a class="top" href="#inicio">↑ índice</a></h2>
-<p>La carpeta de cada consola puede llamarse con cualquiera de los nombres de la tercera columna (mayúsculas o minúsculas). Donde dice zip, 7z, el juego puede estar comprimido. <i>RetroArch</i> significa que hay núcleo de RetroArch, pero de serie solo se usa en NES y SNES.</p>
+<p>La carpeta de cada consola puede llamarse con cualquiera de los nombres de la tercera columna (mayúsculas o minúsculas). Donde dice zip, 7z, el juego puede estar comprimido. <i>RetroArch</i> significa que hay núcleo de RetroArch, y de serie se usa en NES, SNES y las consolas Sega, Neo Geo y Atari.</p>
 <table>
 <tr><th>Consola</th><th>id</th><th>Nombres de carpeta</th><th>Extensiones</th><th>Emuladores que reconoce</th></tr>
 <tr><td>Nintendo Entertainment System</td><td><code>nes</code></td><td>nes, famicom, fds</td><td>nes, fds, unf, unif, zip, 7z</td><td>NES.emu, iNES, Nesoid, <i>RetroArch</i></td></tr>
@@ -1115,7 +1116,7 @@ Andro-EMU/media/psx/videos/Crash Team Racing (USA).mkv</pre>
 <details><summary><b>Dice "falta emulador"</b></summary><p>Instálalo desde <span class="path">Ajustes › Instalar emuladores</span>. Si ya lo tienes, puede ser otra versión (otro nombre de paquete): elígelo en <kbd>SELECT</kbd> › Emulador del sistema.</p></details>
 <details><summary><b>Mi Citra no sale como opción</b></summary><p>Andro-EMU reconoce Citra oficial, Canary, Nightly y varios forks. Si el tuyo es otro, dime su nombre de paquete. Azahar es el sucesor recomendado.</p></details>
 <details><summary><b>¿Cómo salgo de un juego?</b></summary><p>Depende del emulador (ver <a href="#emuladores">capítulo 14</a>). En RetroArch: <kbd>Home</kbd> + <kbd>START</kbd>. En Eden: Atrás › Salir. Si nada responde, el botón Home del control remoto de la caja siempre vuelve a la pantalla de inicio.</p></details>
-<details><summary><b>¿Por qué no se usa RetroArch para todo?</b></summary><p>Porque los emuladores independientes van mejor en cada consola. RetroArch está limitado de serie a NES y SNES; cámbialo en <span class="path">Ajustes › Emuladores › Consolas que puede emular RetroArch</span>.</p></details>
+<details><summary><b>¿Por qué no se usa RetroArch para todo?</b></summary><p>Porque los emuladores independientes van mejor en cada consola. RetroArch está limitado de serie a NES, SNES y las consolas Sega, Neo Geo y Atari; cámbialo en <span class="path">Ajustes › Emuladores › Consolas que puede emular RetroArch</span>.</p></details>
 <details><summary><b>RetroArch abre en negro</b></summary><p>Usa el RetroArch de 64 bits de retroarch.com (no el de Play Store), dale permiso de todos los archivos y descarga el core desde su Actualizador en línea. Para descartar, apaga "Aplicar ajustes de Andro-EMU".</p></details>
 <details><summary><b>¿Un juego con otro emulador distinto al de su consola?</b></summary><p><kbd>SELECT</kbd> › Emulador para este juego.</p></details>
 
